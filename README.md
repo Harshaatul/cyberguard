@@ -21,7 +21,11 @@ Random Forest threat detector. Built as a BCA final-year project.
 | Frontend | HTML, CSS, vanilla JavaScript modules, Jinja2 layouts, Lucide icons, self-hosted fonts |
 | Machine learning (Phase 5) | scikit-learn Random Forest, pandas, NumPy, joblib |
 
-## Setup on Windows (Command Prompt)
+## Quick start on Windows
+
+Double-click `run.bat` in the project folder. It sets everything up on the first run and starts the server every time. Stop it with `Ctrl + C`.
+
+## Setup on Windows, step by step (Command Prompt)
 
 Run these from the project folder (the folder containing `requirements.txt`).
 

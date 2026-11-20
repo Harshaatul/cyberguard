@@ -74,3 +74,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The HTML "hidden" attribute must always win, even over classes that set display. */
+[hidden] { display: none !important; }

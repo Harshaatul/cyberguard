@@ -20,6 +20,7 @@ from sqlalchemy.orm import sessionmaker  # noqa: E402
 
 import app.models  # noqa: E402,F401
 from app.database import Base, build_engine, get_db  # noqa: E402
+from app.gamification.seed import sync_badges  # noqa: E402
 from app.main import app  # noqa: E402
 from app.security.rate_limit import ALL_LIMITERS  # noqa: E402
 
@@ -29,6 +30,8 @@ def db_session_factory(tmp_path):
     engine = build_engine(f"sqlite:///{tmp_path / 'test.db'}")
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    with factory() as db:
+        sync_badges(db)  # the server does this at startup; tests do it per database
     yield factory
     engine.dispose()
 
@@ -62,3 +65,8 @@ def register(client: TestClient, username="defender_07", email="def@example.com"
         json={"username": username, "email": email, "password": password},
         headers=csrf_headers(client),
     )
+
+
+def complete_onboarding(client: TestClient, avatar_key="netrunner"):
+    return client.post("/api/onboarding/complete", json={"avatar_key": avatar_key},
+                       headers=csrf_headers(client))

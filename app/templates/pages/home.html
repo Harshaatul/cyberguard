@@ -7,80 +7,92 @@
   <div>
     <span class="eyebrow">Command Center</span>
     <h1>{{ "Welcome back" if user.last_login_at else "Welcome" }}, {{ user.profile.display_name }}</h1>
-    <p>Your cybersecurity journey begins here.</p>
+    <p>Your SOC at a glance. Every number here comes from your own activity.</p>
   </div>
 </div>
 
-<div class="home-grid">
-  <section class="card player-card" aria-label="Player profile">
-    <div class="player-head">
-      <span class="avatar avatar--lg">{{ user.username[:2] }}</span>
-      <div class="player-id">
-        <div class="player-name">{{ user.profile.display_name }}</div>
-        <div class="player-tags">
-          <span class="tag tag--lime"><i data-lucide="shield-check"></i>{{ progress.rank_title }}</span>
-          {% if user.is_admin %}<span class="tag tag--purple">Admin</span>{% endif %}
-        </div>
-      </div>
-      <div class="hex hex--lg" title="Level {{ progress.level }}">{{ progress.level }}</div>
-    </div>
+<div class="grid-12 dash" id="dashboard">
 
-    <div class="player-progress">
-      <div class="player-progress-row">
-        <span class="hud-label">Level {{ progress.level }} progress</span>
-        <span class="mono muted">
-          {% if progress.xp_for_next %}{{ progress.xp_into_level }} / {{ progress.xp_for_next }} XP{% else %}Max level{% endif %}
-        </span>
-      </div>
-      <div class="progress progress--xp progress--lg">
-        <div class="progress-fill" data-progress="{{ progress.percent }}"></div>
-      </div>
-      {% if progress.next_rank_title %}
-        <p class="player-next">Next rank: <strong>{{ progress.next_rank_title }}</strong></p>
-      {% endif %}
-    </div>
-
-    <div class="stat-row">
-      <div class="stat"><span class="stat-label">Total XP</span><span class="stat-value">{{ user.profile.total_xp }}</span></div>
-      <div class="stat"><span class="stat-label">Coins</span><span class="stat-value stat-value--coin">{{ user.profile.coins }}</span></div>
-      <div class="stat"><span class="stat-label">Streak</span><span class="stat-value">{{ user.profile.current_streak }}</span></div>
-      <div class="stat"><span class="stat-label">Level</span><span class="stat-value">{{ progress.level }}</span></div>
-    </div>
+  <!-- Player card: filled by dashboard.js from GET /api/dashboard -->
+  <section class="card player-card span-8" id="player-card" aria-label="Your player profile" aria-busy="true">
+    <div class="skeleton skeleton--block"></div>
   </section>
 
-  <section class="card modules-card" aria-label="Platform modules">
+  <section class="card reward-card span-4" id="next-reward" aria-label="Next reward" aria-busy="true">
+    <div class="skeleton skeleton--block"></div>
+  </section>
+
+  <!-- Training Academy preview: the five learning paths from the blueprint -->
+  <section class="card span-8" aria-label="Training Academy">
     <div class="card-header">
-      <h2 class="card-title"><i data-lucide="server"></i>Platform modules</h2>
-      <span class="tag tag--cyan">Phase {{ current_phase }} of 10</span>
+      <h2 class="card-title"><i data-lucide="graduation-cap"></i>Training Academy</h2>
+      <span class="tag tag--muted"><i data-lucide="lock"></i>Opens in Phase 3</span>
     </div>
-    <ul class="module-list">
-      {% for item in modules %}
-        <li class="module {% if item.is_live %}is-live{% endif %}">
-          <i data-lucide="{{ item.icon }}"></i>
-          <span class="module-name">{{ item.label }}</span>
-          {% if item.is_live %}
-            <span class="module-status module-status--live"><span class="pulse"></span>Online</span>
-          {% else %}
-            <span class="module-status">In development</span>
-          {% endif %}
+    <ol class="path-track">
+      {% for title, icon in [("Cybersecurity Fundamentals", "shield"), ("Network Security", "network"), ("Web Application Security", "globe"), ("Common Cyberattacks", "crosshair"), ("Security Operations", "radar")] %}
+        <li class="path-node{% if loop.first %} is-next{% endif %}">
+          <span class="path-dot"><i data-lucide="{{ icon }}"></i></span>
+          <span class="path-number mono">PATH {{ loop.index }}</span>
+          <span class="path-title">{{ title }}</span>
         </li>
       {% endfor %}
-    </ul>
+    </ol>
+    <p class="card-foot muted">Path 1 will be your starting point: six step-by-step lessons on how attacks and defences work.</p>
   </section>
 
-  <section class="card security-card" aria-label="Account security">
+  <section class="card span-4" aria-label="Daily missions">
     <div class="card-header">
-      <h2 class="card-title"><i data-lucide="fingerprint"></i>Account security</h2>
+      <h2 class="card-title"><i data-lucide="calendar-check"></i>Daily missions</h2>
     </div>
-    <dl class="kv">
-      <div><dt>Signed in as</dt><dd class="mono">{{ user.username }}</dd></div>
-      <div><dt>Role</dt><dd>{{ user.role | capitalize }}</dd></div>
-      <div><dt>Member since</dt><dd><time data-local-time="{{ user.created_at.isoformat() }}">{{ user.created_at.strftime('%d %b %Y') }}</time></dd></div>
-      <div><dt>This sign-in</dt><dd>
-        {% if user.last_login_at %}<time data-local-time="{{ user.last_login_at.isoformat() }}">{{ user.last_login_at.strftime('%d %b %Y, %H:%M UTC') }}</time>{% else %}Just registered{% endif %}
-      </dd></div>
-    </dl>
-    <a class="btn btn--secondary btn--sm" href="/account"><i data-lucide="key-round"></i>Change password</a>
+    <div class="locked-panel">
+      <i data-lucide="target"></i>
+      <strong>Mission Center opens in Phase 4</strong>
+      <p>Each day you will get 3 missions, such as "triage 10 simulated events", worth 20–40 XP each.</p>
+    </div>
+  </section>
+
+  <section class="card span-8" aria-label="Weekly XP">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="chart-column"></i>XP earned, last 7 days</h2>
+      <span class="mono muted" id="week-total"></span>
+    </div>
+    <div class="chart-box"><canvas id="weekly-chart" aria-label="Bar chart of XP earned on each of the last 7 days"></canvas></div>
+    <table class="visually-hidden" id="weekly-table"><caption>XP earned per day</caption><thead><tr><th>Day</th><th>XP</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="card span-4" id="leaderboard" aria-label="Leaderboard preview">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="trophy"></i>Leaderboard</h2>
+      <span class="tag tag--muted">All time</span>
+    </div>
+    <div class="leaderboard-body"><div class="skeleton skeleton--block"></div></div>
+  </section>
+
+  <section class="card span-4 span-md-6" id="activity" aria-label="Recent activity">
+    <div class="card-header"><h2 class="card-title"><i data-lucide="history"></i>Recent activity</h2></div>
+    <div class="activity-body"><div class="skeleton skeleton--block"></div></div>
+  </section>
+
+  <section class="card span-4 span-md-6" id="achievements" aria-label="Achievement progress">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="award"></i>Achievements</h2>
+      <span class="mono muted" id="badge-count"></span>
+    </div>
+    <div class="achievements-body"><div class="skeleton skeleton--block"></div></div>
+  </section>
+
+  <section class="card span-4" aria-label="Threat analytics">
+    <div class="card-header"><h2 class="card-title"><i data-lucide="shield-alert"></i>Threat analytics</h2></div>
+    <div class="locked-panel">
+      <i data-lucide="radar"></i>
+      <strong>No security events yet</strong>
+      <p>Attacks you detect in the Live Simulation Lab (Phase 6) will be counted and charted here.</p>
+    </div>
   </section>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script type="module" src="/static/js/pages/dashboard.js"></script>
 {% endblock %}

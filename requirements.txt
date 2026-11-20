@@ -21,3 +21,6 @@ pytest==9.2.0
 httpx==0.28.1                  # used by FastAPI's TestClient
 
 # Machine learning packages (scikit-learn, pandas, numpy, joblib) are added in Phase 5.
+
+# Time-zone data. Windows has no built-in time-zone database; streaks need it.
+tzdata==2025.3

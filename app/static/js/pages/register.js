@@ -45,7 +45,7 @@ form.addEventListener("submit", async (event) => {
       method: "POST",
       body: { username: values.username, email: values.email, password: values.password },
     });
-    window.location.href = "/";
+    window.location.href = "/onboarding";
   } catch (error) {
     const fields = (error.data?.errors || []).map((e) => e.field).filter(Boolean);
     if (error.status === 409) fields.push(error.message.includes("email") ? "email" : "username");

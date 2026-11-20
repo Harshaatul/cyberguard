@@ -15,11 +15,13 @@ def test_login_and_register_pages_render(client):
     assert "Create your account" in client.get("/register").text
 
 
-def test_home_renders_for_logged_in_user(client):
+def test_new_player_is_sent_to_onboarding_first(client):
     register(client)
-    page = client.get("/")
-    assert page.status_code == 200
-    assert "defender_07" in page.text
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 303
+    assert response.headers["location"] == "/onboarding"
+    page = client.get("/onboarding")
+    assert "Welcome to CyberGuard" in page.text
     assert "Cyber Rookie" in page.text
 
 

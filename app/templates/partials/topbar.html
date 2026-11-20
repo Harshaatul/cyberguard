@@ -56,19 +56,23 @@
     <div class="dropdown">
       <button class="icon-btn" type="button" data-dropdown="notifications" aria-label="Notifications" aria-expanded="false">
         <i data-lucide="bell"></i>
-        <span class="notif-dot" hidden></span>
+        <span class="notif-dot" {% if not unread_notifications %}hidden{% endif %}></span>
       </button>
-      <div class="dropdown-panel" id="dropdown-notifications" hidden>
-        <div class="dropdown-empty">
-          <i data-lucide="bell"></i>
-          No notifications yet. Level-ups, badges and missions will appear here.
+      <div class="dropdown-panel dropdown-panel--wide" id="dropdown-notifications" hidden>
+        <div class="notif-head">
+          <span class="card-title">Notifications</span>
+          <span class="tag tag--muted" id="notif-count">{{ unread_notifications }} new</span>
         </div>
+        <ul class="notif-list" id="notif-list">
+          <li class="dropdown-empty">Loading…</li>
+        </ul>
       </div>
     </div>
 
     <div class="dropdown">
       <button class="user-button" type="button" data-dropdown="user" aria-expanded="false">
-        <span class="avatar">{{ user.username[:2] }}</span>
+        {% set av = avatar_for(user.profile.avatar_key) %}
+        <span class="avatar avatar--{{ av.key }}"><i data-lucide="{{ av.icon }}"></i></span>
         <span class="user-meta">
           <span class="user-name">{{ user.profile.display_name }}</span>
           <span class="user-role">{{ "Administrator" if user.is_admin else progress.rank_title }}</span>

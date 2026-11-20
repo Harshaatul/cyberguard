@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/pages/onboarding.css">{% endblock %}
+
+{% block body %}
+<div class="onboard">
+  <header class="onboard-top">
+    <a class="brand brand--onboard" href="/onboarding">
+      <img src="/static/img/logo-mark.svg" alt="">
+      <span class="brand-text"><span class="brand-name">CYBER<span>GUARD</span></span><span class="brand-sub">AI Security Lab</span></span>
+    </a>
+    <ol class="onboard-steps" aria-label="Onboarding progress">
+      <li class="is-current" data-step-marker="1"><span>1</span>Welcome</li>
+      <li data-step-marker="2"><span>2</span>Avatar</li>
+      <li data-step-marker="3"><span>3</span>How XP works</li>
+    </ol>
+  </header>
+
+  <form class="onboard-card card" id="onboard-form" novalidate>
+    <div class="alert alert--error" id="form-error" role="alert" hidden><i data-lucide="circle-alert"></i><span></span></div>
+
+    <!-- STEP 1: Welcome -->
+    <section class="onboard-step" data-step="1" aria-labelledby="step1-title">
+      <div class="welcome-grid">
+        <div>
+          <span class="eyebrow">Operator {{ user.username }} · clearance granted</span>
+          <h1 id="step1-title" class="onboard-title">Welcome to CyberGuard.<br><span>Your cybersecurity journey begins here.</span></h1>
+          <p class="muted onboard-lead">You join the CyberGuard Security Operations Center as a trainee. You will learn how real attacks work, practise them safely, and earn your way up ten ranks.</p>
+          <div class="start-rank">
+            <div class="hex hex--lg">1</div>
+            <div>
+              <span class="hud-label">Your starting rank</span>
+              <div class="start-rank-title">{{ ranks[0][1] }}</div>
+              <span class="muted">Level 1 · 0 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <ol class="rank-ladder" aria-label="All ranks">
+          {% for level, title, xp in ranks|reverse %}
+            <li class="{% if level == 1 %}is-current{% endif %}">
+              <span class="rank-level">{{ level }}</span>
+              <span class="rank-name">{{ title }}</span>
+              <span class="rank-xp mono">{{ "{:,}".format(xp) }} XP</span>
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    <!-- STEP 2: Avatar -->
+    <section class="onboard-step" data-step="2" hidden aria-labelledby="step2-title">
+      <span class="eyebrow">Step 2 of 3</span>
+      <h2 id="step2-title" class="onboard-title onboard-title--sm">Choose your operator emblem</h2>
+      <p class="muted onboard-lead">It appears on your profile and the leaderboard. You can change it later.</p>
+      <div class="avatar-grid" role="radiogroup" aria-label="Avatars">
+        {% for av in avatars %}
+          <label class="avatar-option">
+            <input type="radio" name="avatar_key" value="{{ av.key }}" {% if loop.first %}checked{% endif %}>
+            <span class="avatar avatar--xl avatar--{{ av.key }}"><i data-lucide="{{ av.icon }}"></i></span>
+            <span class="avatar-name">{{ av.name }}</span>
+            <span class="avatar-tagline">{{ av.tagline }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- STEP 3: How XP works -->
+    <section class="onboard-step" data-step="3" hidden aria-labelledby="step3-title">
+      <span class="eyebrow">Step 3 of 3</span>
+      <h2 id="step3-title" class="onboard-title onboard-title--sm">How progress works</h2>
+      <div class="xp-explainer">
+        <article class="xp-card">
+          <i data-lucide="zap" class="xp-card-icon xp-card-icon--xp"></i>
+          <h3>Earn XP by doing</h3>
+          <p>XP comes from real actions, checked by the server: finishing lesson steps, running attacks in the sandbox, completing missions.</p>
+          <ul class="xp-values">
+            <li><span>Lesson step completed</span><b>+10 XP</b></li>
+            <li><span>Lesson completed</span><b>+50 XP</b></li>
+            <li><span>Practical challenge</span><b>+75 XP</b></li>
+            <li><span>Course completed</span><b>+200 XP</b></li>
+          </ul>
+        </article>
+        <article class="xp-card">
+          <i data-lucide="chevrons-up" class="xp-card-icon xp-card-icon--level"></i>
+          <h3>Level up through 10 ranks</h3>
+          <p>Each level needs a little more XP than the last. Reach 8,100 XP to become a <strong>Cyber Legend</strong>. Train on consecutive days to build a streak and earn bonus XP.</p>
+        </article>
+        <article class="xp-card">
+          <i data-lucide="coins" class="xp-card-icon xp-card-icon--coin"></i>
+          <h3>Coins are for style</h3>
+          <p>Coins buy avatar frames, themes and titles in the shop. They never lock a lesson: all learning content is free to everyone.</p>
+        </article>
+      </div>
+      <div class="first-reward">
+        <div class="badge-hex"><i data-lucide="log-in"></i></div>
+        <div>
+          <strong>Your first reward is waiting</strong>
+          <span class="muted">Finish onboarding to earn the <b>First Login</b> badge: +50 XP and +10 coins.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="onboard-actions">
+      <button class="btn btn--ghost" type="button" id="back-btn" hidden><i data-lucide="arrow-left"></i>Back</button>
+      <button class="btn btn--primary" type="button" id="next-btn">Next<i data-lucide="arrow-right"></i></button>
+      <button class="btn btn--primary" type="submit" id="finish-btn" hidden>
+        <span class="spinner" aria-hidden="true"></span><i data-lucide="rocket"></i>Enter the Command Center
+      </button>
+    </footer>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/onboarding.js"></script>{% endblock %}

@@ -9,18 +9,27 @@ This file wires everything together: middleware, static files, routers and error
 It contains no business logic itself.
 """
 
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import BASE_DIR, get_settings
+from app.database import SessionLocal
+from app.gamification.seed import sync_badges
 from app.routers import pages
 from app.routers.api import auth as auth_api
+from app.routers.api import player as player_api
 from app.routers.api import system as system_api
 from app.security.headers import SecurityHeadersMiddleware
 from app.templating import render
+
+logger = logging.getLogger("cyberguard")
 
 ERROR_TEXT = {
     403: ("Access denied", "You do not have permission to open this page."),
@@ -29,9 +38,21 @@ ERROR_TEXT = {
 }
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Runs once when the server starts: load content files (badges) into the database."""
+    try:
+        with SessionLocal() as db:
+            sync_badges(db)
+    except OperationalError:
+        logger.warning("Database tables are missing. Run:  alembic upgrade head")
+    yield
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
+        lifespan=lifespan,
         title="CyberGuard API",
         version="0.1.0",
         # Interactive API docs only in development; never expose them in production.
@@ -45,6 +66,7 @@ def create_app() -> FastAPI:
 
     app.include_router(pages.router)
     app.include_router(auth_api.router)
+    app.include_router(player_api.router)
     app.include_router(system_api.router)
 
     _register_error_handlers(app)

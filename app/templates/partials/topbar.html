@@ -1,0 +1,85 @@
+<header class="topbar">
+  <button class="icon-btn sidebar-toggle" type="button" data-action="open-sidebar" aria-label="Open menu">
+    <i data-lucide="menu"></i>
+  </button>
+
+  <div class="hud" aria-label="Player status">
+    <div class="hud-block hud-block--level" title="Level {{ progress.level }}">
+      <div class="hex">{{ progress.level }}</div>
+      <div class="hud-stack">
+        <span class="hud-label">Level</span>
+        <span class="hud-value">{{ progress.level }}</span>
+      </div>
+    </div>
+
+    <div class="hud-block hud-xp">
+      <div class="hud-stack">
+        <div class="hud-xp-row">
+          <span class="hud-label">XP</span>
+          <span class="hud-xp-numbers">
+            {% if progress.xp_for_next %}{{ progress.xp_into_level }} / {{ progress.xp_for_next }}{% else %}MAX{% endif %}
+          </span>
+        </div>
+        <div class="progress progress--xp" role="progressbar" aria-label="XP to next level"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.percent }}">
+          <div class="progress-fill" data-progress="{{ progress.percent }}"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-block hud-block--rank">
+      <i data-lucide="shield-check" class="hud-icon"></i>
+      <div class="hud-stack">
+        <span class="hud-label">Rank</span>
+        <span class="hud-value">{{ progress.rank_title }}</span>
+      </div>
+    </div>
+
+    <div class="hud-block hud-block--coins">
+      <i data-lucide="coins" class="hud-icon hud-icon--coin"></i>
+      <div class="hud-stack">
+        <span class="hud-label">Coins</span>
+        <span class="hud-value">{{ user.profile.coins }}</span>
+      </div>
+    </div>
+
+    <div class="hud-block hud-block--streak">
+      <i data-lucide="flame" class="hud-icon hud-icon--flame"></i>
+      <div class="hud-stack">
+        <span class="hud-label">Streak</span>
+        <span class="hud-value">{{ user.profile.current_streak }} {{ "day" if user.profile.current_streak == 1 else "days" }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar-actions">
+    <div class="dropdown">
+      <button class="icon-btn" type="button" data-dropdown="notifications" aria-label="Notifications" aria-expanded="false">
+        <i data-lucide="bell"></i>
+        <span class="notif-dot" hidden></span>
+      </button>
+      <div class="dropdown-panel" id="dropdown-notifications" hidden>
+        <div class="dropdown-empty">
+          <i data-lucide="bell"></i>
+          No notifications yet. Level-ups, badges and missions will appear here.
+        </div>
+      </div>
+    </div>
+
+    <div class="dropdown">
+      <button class="user-button" type="button" data-dropdown="user" aria-expanded="false">
+        <span class="avatar">{{ user.username[:2] }}</span>
+        <span class="user-meta">
+          <span class="user-name">{{ user.profile.display_name }}</span>
+          <span class="user-role">{{ "Administrator" if user.is_admin else progress.rank_title }}</span>
+        </span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+      <div class="dropdown-panel" id="dropdown-user" hidden>
+        <a class="dropdown-item" href="/account"><i data-lucide="user"></i>Account &amp; Security</a>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" type="button" data-action="logout"><i data-lucide="log-out"></i>Log out</button>
+      </div>
+    </div>
+  </div>
+</header>

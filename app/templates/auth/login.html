@@ -1,0 +1,44 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Sign in{% endblock %}
+
+{% block form %}
+<div class="auth-card-head">
+  <span class="eyebrow">Operator access</span>
+  <h1>Sign in</h1>
+  <p class="muted">Welcome back, defender. Your training is waiting.</p>
+</div>
+
+<form id="login-form" novalidate>
+  <div class="alert alert--error" id="form-error" role="alert" hidden>
+    <i data-lucide="circle-alert"></i><span></span>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="login">Username or email</label>
+    <div class="input-wrap">
+      <i data-lucide="user"></i>
+      <input class="input" id="login" name="login" autocomplete="username" required autofocus maxlength="254">
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="password">Password</label>
+    <div class="input-wrap">
+      <i data-lucide="key-round"></i>
+      <input class="input" id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+      <button class="input-action" type="button" data-toggle-password="password" aria-label="Show password">
+        <i data-lucide="eye"></i>
+      </button>
+    </div>
+  </div>
+
+  <button class="btn btn--primary btn--block" type="submit">
+    <span class="spinner" aria-hidden="true"></span>
+    <i data-lucide="log-in"></i><span>Sign in</span>
+  </button>
+</form>
+
+<p class="auth-switch">New to CyberGuard? <a href="/register">Create an account</a></p>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/login.js"></script>{% endblock %}

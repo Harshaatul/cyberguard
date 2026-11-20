@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block styles %}<link rel="stylesheet" href="/static/css/pages/auth.css">{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block body %}
+<div class="auth">
+  <section class="auth-brand" aria-hidden="true">
+    <div class="auth-brand-inner">
+      <a class="brand brand--auth" href="/login" tabindex="-1">
+        <img src="/static/img/logo-mark.svg" alt="">
+        <span class="brand-text">
+          <span class="brand-name">CYBER<span>GUARD</span></span>
+          <span class="brand-sub">AI Security Lab</span>
+        </span>
+      </a>
+
+      <h2 class="auth-headline">Learn how attacks work.<br><span>Then learn to stop them.</span></h2>
+      <p class="auth-lead">Watch real attack techniques step by step, run them yourself in a safe sandbox, and catch them with an AI threat detector.</p>
+
+      <ul class="auth-features">
+        <li><i data-lucide="crosshair"></i><span><strong>Attack walkthroughs</strong> SQL injection, XSS, brute force and more, replayed request by request</span></li>
+        <li><i data-lucide="terminal"></i><span><strong>CyberGuard OS</strong> a built-in terminal where you type the commands yourself</span></li>
+        <li><i data-lucide="brain-circuit"></i><span><strong>AI threat detection</strong> a Random Forest model that explains what it flagged</span></li>
+        <li><i data-lucide="trophy"></i><span><strong>Missions and ranks</strong> earn XP from Cyber Rookie to Cyber Legend</span></li>
+      </ul>
+
+      <div class="auth-terminal">
+        <div class="auth-terminal-bar"><span></span><span></span><span></span><em>cgOS — analyst-ws</em></div>
+        <pre><span class="t-prompt">trainee@analyst-ws:~$</span> grep -c "Failed password" /var/log/auth.log
+<span class="t-out">47</span>
+<span class="t-prompt">trainee@analyst-ws:~$</span> <span class="t-cursor"></span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      {% block form %}{% endblock %}
+    </div>
+    <p class="auth-legal">Everything in CyberGuard runs locally on generated data. No real systems are ever attacked.</p>
+  </section>
+</div>
+{% endblock %}

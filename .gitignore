@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environment
+venv/
+.venv/
+
+# Secrets - never commit these
+.env
+
+# Local database and model files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+ml_models/*.joblib
+
+# Raw datasets (download them with the scripts instead)
+data/raw/*
+!data/raw/.gitkeep
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

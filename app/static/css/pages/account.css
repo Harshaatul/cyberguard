@@ -1,0 +1,12 @@
+/* Account & Security page */
+
+.account-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-5); align-items: start; }
+.account-grid form { max-width: 460px; }
+.account-note { font-size: var(--text-sm); margin-bottom: var(--space-5); max-width: 60ch; }
+
+.kv { display: grid; gap: var(--space-3); margin: 0; }
+.kv > div { display: flex; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px dashed var(--line-1); font-size: var(--text-sm); }
+.kv dt { color: var(--text-3); }
+.kv dd { margin: 0; text-align: right; word-break: break-all; }
+
+@media (max-width: 960px) { .account-grid { grid-template-columns: 1fr; } }

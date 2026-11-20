@@ -1,0 +1,35 @@
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <a class="brand" href="/">
+    <img src="/static/img/logo-mark.svg" alt="">
+    <span class="brand-text">
+      <span class="brand-name">CYBER<span>GUARD</span></span>
+      <span class="brand-sub">AI Security Lab</span>
+    </span>
+  </a>
+
+  <nav class="nav">
+    {% for group, items in nav %}
+      <div class="nav-group">
+        <div class="nav-group-label">{{ group }}</div>
+        {% for item in items %}
+          {% if item.is_live %}
+            <a class="nav-item{% if active == item.key %} is-active{% endif %}" href="{{ item.url }}"
+               {% if active == item.key %}aria-current="page"{% endif %}>
+              <i data-lucide="{{ item.icon }}"></i><span class="nav-label">{{ item.label }}</span>
+            </a>
+          {% else %}
+            <span class="nav-item is-locked" title="This module is built in Phase {{ item.phase }}">
+              <i data-lucide="{{ item.icon }}"></i><span class="nav-label">{{ item.label }}</span>
+              <i data-lucide="lock" class="nav-lock" aria-label="Locked until Phase {{ item.phase }}"></i>
+            </span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </nav>
+
+  <div class="sidebar-foot">
+    <span>CyberGuard v0.1</span>
+    <span class="mono">offline lab</span>
+  </div>
+</aside>

@@ -1,0 +1,220 @@
+/* =========================================================================
+   Reusable components. Pages combine these; they do not invent new ones.
+   Naming: .component, .component-part, .component--variant, .is-state
+   ========================================================================= */
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  height: 42px; padding: 0 var(--space-5);
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  font-family: var(--font-display); font-weight: 600; font-size: var(--text-md);
+  letter-spacing: 0.04em; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+  transition: background var(--dur-fast), border-color var(--dur-fast),
+              box-shadow var(--dur-med) var(--ease-out), transform var(--dur-fast);
+}
+.btn:hover { text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn[disabled], .btn.is-busy { cursor: not-allowed; opacity: 0.6; }
+
+.btn--primary { background: var(--lime-500); color: var(--text-on-accent); }
+.btn--primary:hover { background: var(--lime-400); box-shadow: var(--glow-lime); }
+
+.btn--secondary { background: var(--surface-2); border-color: var(--line-2); color: var(--text-1); }
+.btn--secondary:hover { border-color: var(--cyan-400); background: var(--surface-3); }
+
+.btn--ghost { background: transparent; color: var(--text-2); }
+.btn--ghost:hover { color: var(--text-1); background: var(--surface-2); }
+
+.btn--block { width: 100%; }
+.btn--sm { height: 34px; padding: 0 var(--space-4); font-size: var(--text-sm); }
+
+.btn .spinner { display: none; }
+.btn.is-busy .spinner { display: inline-block; }
+
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.icon-btn {
+  display: inline-grid; place-items: center;
+  width: 40px; height: 40px; border-radius: var(--radius-md);
+  border: 1px solid var(--line-1); background: var(--surface-1); color: var(--text-2);
+  cursor: pointer; position: relative;
+  transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
+}
+.icon-btn:hover { color: var(--text-1); border-color: var(--line-2); background: var(--surface-2); }
+
+/* ---------- Cards ---------- */
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 40%), var(--surface-1);
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5);
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.card-title {
+  font-family: var(--font-display); font-size: var(--text-md); font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-1);
+  display: flex; align-items: center; gap: var(--space-2);
+}
+.card-title .lucide { color: var(--cyan-400); }
+
+/* ---------- Forms ---------- */
+.field { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.field-label { font-size: var(--text-sm); font-weight: 500; color: var(--text-2); }
+.field-hint { font-size: var(--text-xs); color: var(--text-3); }
+
+.input-wrap { position: relative; display: flex; align-items: center; }
+.input-wrap > .lucide { position: absolute; left: 14px; color: var(--text-3); pointer-events: none; }
+
+.input {
+  width: 100%; height: 46px; padding: 0 var(--space-4);
+  background: var(--surface-inset); border: 1px solid var(--line-2); border-radius: var(--radius-md);
+  color: var(--text-1); font-size: var(--text-md);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.input-wrap > .lucide + .input { padding-left: 42px; }
+.input::placeholder { color: var(--text-3); }
+.input:hover { border-color: #2e4672; }
+.input:focus { outline: none; border-color: var(--line-focus); box-shadow: var(--ring-focus); }
+.input[aria-invalid="true"] { border-color: var(--red-500); }
+
+.input-action {
+  position: absolute; right: 6px; display: grid; place-items: center;
+  width: 34px; height: 34px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-3); cursor: pointer;
+}
+.input-action:hover { color: var(--text-1); background: var(--surface-2); }
+
+/* ---------- Alerts ---------- */
+.alert {
+  display: flex; gap: var(--space-3); align-items: flex-start;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+  border: 1px solid; font-size: var(--text-sm); margin-bottom: var(--space-4);
+}
+.alert[hidden] { display: none; }
+.alert--error { background: var(--red-tint); border-color: rgba(244, 63, 94, 0.4); color: #ffc2c9; }
+.alert--success { background: var(--green-tint); border-color: rgba(52, 211, 153, 0.4); color: #b4f5dc; }
+.alert .lucide { margin-top: 2px; }
+
+/* ---------- Tags / chips ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-sm);
+  font-family: var(--font-display); font-size: 0.6875rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid;
+}
+.tag--lime { color: var(--lime-400); background: var(--lime-tint); border-color: rgba(143, 214, 31, 0.35); }
+.tag--cyan { color: var(--cyan-400); background: var(--cyan-tint); border-color: rgba(56, 189, 248, 0.35); }
+.tag--muted { color: var(--text-3); background: transparent; border-color: var(--line-2); }
+.tag--purple { color: var(--purple-400); background: var(--purple-tint); border-color: rgba(139, 92, 246, 0.4); }
+.tag--red { color: var(--red-400); background: var(--red-tint); border-color: rgba(244, 63, 94, 0.4); }
+
+/* ---------- Progress bar ---------- */
+.progress {
+  height: 8px; border-radius: var(--radius-pill); overflow: hidden;
+  background: var(--surface-inset); border: 1px solid var(--line-1);
+}
+.progress-fill {
+  height: 100%; width: 0; border-radius: inherit;
+  background: linear-gradient(90deg, var(--lime-600), var(--lime-400));
+  transition: width 700ms var(--ease-out);
+}
+.progress--xp .progress-fill { background: linear-gradient(90deg, #f59e0b, var(--amber-400)); }
+
+/* ---------- Stat tile ---------- */
+.stat {
+  display: grid; gap: var(--space-1);
+  padding: var(--space-4); border-radius: var(--radius-md);
+  background: var(--surface-2); border: 1px solid var(--line-1);
+}
+.stat-label { font-size: var(--text-xs); color: var(--text-3); letter-spacing: 0.1em; text-transform: uppercase; font-family: var(--font-display); font-weight: 600; }
+.stat-value { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; line-height: 1; }
+
+/* ---------- Avatar ---------- */
+.avatar {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #2b4a7a, #0f1d36 70%);
+  border: 2px solid var(--lime-500);
+  font-family: var(--font-display); font-weight: 700; color: var(--lime-300);
+  text-transform: uppercase;
+}
+.avatar--lg { width: 88px; height: 88px; font-size: var(--text-2xl); border-width: 3px; }
+
+/* ---------- Hexagon level badge ---------- */
+.hex {
+  display: grid; place-items: center; width: 40px; height: 44px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(160deg, var(--purple-400), var(--purple-500) 55%, #4c2a9e);
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-lg); color: #fff;
+}
+
+/* ---------- Dropdown menu ---------- */
+.dropdown { position: relative; }
+.dropdown-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 40;
+  min-width: 240px; padding: var(--space-2);
+  background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+}
+.dropdown-panel[hidden] { display: none; }
+.dropdown-item {
+  display: flex; align-items: center; gap: var(--space-3); width: 100%;
+  padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text-2); text-align: left; cursor: pointer; font-size: var(--text-sm);
+}
+.dropdown-item:hover { background: var(--surface-3); color: var(--text-1); text-decoration: none; }
+.dropdown-divider { height: 1px; margin: var(--space-2) 0; background: var(--line-1); }
+.dropdown-empty { padding: var(--space-4); text-align: center; color: var(--text-3); font-size: var(--text-sm); }
+
+/* ---------- Empty state ---------- */
+.empty {
+  display: grid; justify-items: center; gap: var(--space-2); text-align: center;
+  padding: var(--space-6) var(--space-4); color: var(--text-3);
+}
+.empty .lucide { width: 28px; height: 28px; color: var(--text-3); }
+
+/* ---------- Password strength meter ---------- */
+.strength { display: grid; gap: var(--space-2); margin-top: var(--space-1); }
+.strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.strength-bars span { height: 4px; border-radius: 2px; background: var(--line-1); transition: background var(--dur-med); }
+.strength[data-score="1"] .strength-bars span:nth-child(-n+1) { background: var(--red-500); }
+.strength[data-score="2"] .strength-bars span:nth-child(-n+2) { background: var(--amber-400); }
+.strength[data-score="3"] .strength-bars span:nth-child(-n+3) { background: var(--lime-500); }
+.strength[data-score="4"] .strength-bars span { background: var(--green-400); }
+.strength-rules {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2px var(--space-3);
+  font-size: var(--text-xs); color: var(--text-3);
+}
+.strength-rules li { display: flex; align-items: center; gap: 6px; }
+.strength-rules .lucide { width: 12px; height: 12px; }
+.strength-rules li.is-met { color: var(--green-400); }
+.strength-rules .rule-on, .strength-rules li.is-met .rule-off { display: none; }
+.strength-rules li.is-met .rule-on { display: block; }
+@media (max-width: 420px) { .strength-rules { grid-template-columns: 1fr; } }
+
+/* ---------- Toasts ---------- */
+.toast-region {
+  position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 100;
+  display: grid; gap: var(--space-2);
+}
+.toast {
+  display: flex; gap: var(--space-3); align-items: center; min-width: 260px; max-width: 380px;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+  background: var(--surface-2); border: 1px solid var(--line-2); box-shadow: var(--shadow-pop);
+  font-size: var(--text-sm); animation: toast-in var(--dur-med) var(--ease-out);
+}
+.toast--success { border-left: 3px solid var(--green-400); }
+.toast--error { border-left: 3px solid var(--red-500); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }

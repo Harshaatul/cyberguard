@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Command Center{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/pages/home.css">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Command Center</span>
+    <h1>{{ "Welcome back" if user.last_login_at else "Welcome" }}, {{ user.profile.display_name }}</h1>
+    <p>Your cybersecurity journey begins here.</p>
+  </div>
+</div>
+
+<div class="home-grid">
+  <section class="card player-card" aria-label="Player profile">
+    <div class="player-head">
+      <span class="avatar avatar--lg">{{ user.username[:2] }}</span>
+      <div class="player-id">
+        <div class="player-name">{{ user.profile.display_name }}</div>
+        <div class="player-tags">
+          <span class="tag tag--lime"><i data-lucide="shield-check"></i>{{ progress.rank_title }}</span>
+          {% if user.is_admin %}<span class="tag tag--purple">Admin</span>{% endif %}
+        </div>
+      </div>
+      <div class="hex hex--lg" title="Level {{ progress.level }}">{{ progress.level }}</div>
+    </div>
+
+    <div class="player-progress">
+      <div class="player-progress-row">
+        <span class="hud-label">Level {{ progress.level }} progress</span>
+        <span class="mono muted">
+          {% if progress.xp_for_next %}{{ progress.xp_into_level }} / {{ progress.xp_for_next }} XP{% else %}Max level{% endif %}
+        </span>
+      </div>
+      <div class="progress progress--xp progress--lg">
+        <div class="progress-fill" data-progress="{{ progress.percent }}"></div>
+      </div>
+      {% if progress.next_rank_title %}
+        <p class="player-next">Next rank: <strong>{{ progress.next_rank_title }}</strong></p>
+      {% endif %}
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><span class="stat-label">Total XP</span><span class="stat-value">{{ user.profile.total_xp }}</span></div>
+      <div class="stat"><span class="stat-label">Coins</span><span class="stat-value stat-value--coin">{{ user.profile.coins }}</span></div>
+      <div class="stat"><span class="stat-label">Streak</span><span class="stat-value">{{ user.profile.current_streak }}</span></div>
+      <div class="stat"><span class="stat-label">Level</span><span class="stat-value">{{ progress.level }}</span></div>
+    </div>
+  </section>
+
+  <section class="card modules-card" aria-label="Platform modules">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="server"></i>Platform modules</h2>
+      <span class="tag tag--cyan">Phase {{ current_phase }} of 10</span>
+    </div>
+    <ul class="module-list">
+      {% for item in modules %}
+        <li class="module {% if item.is_live %}is-live{% endif %}">
+          <i data-lucide="{{ item.icon }}"></i>
+          <span class="module-name">{{ item.label }}</span>
+          {% if item.is_live %}
+            <span class="module-status module-status--live"><span class="pulse"></span>Online</span>
+          {% else %}
+            <span class="module-status">In development</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card security-card" aria-label="Account security">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="fingerprint"></i>Account security</h2>
+    </div>
+    <dl class="kv">
+      <div><dt>Signed in as</dt><dd class="mono">{{ user.username }}</dd></div>
+      <div><dt>Role</dt><dd>{{ user.role | capitalize }}</dd></div>
+      <div><dt>Member since</dt><dd><time data-local-time="{{ user.created_at.isoformat() }}">{{ user.created_at.strftime('%d %b %Y') }}</time></dd></div>
+      <div><dt>This sign-in</dt><dd>
+        {% if user.last_login_at %}<time data-local-time="{{ user.last_login_at.isoformat() }}">{{ user.last_login_at.strftime('%d %b %Y, %H:%M UTC') }}</time>{% else %}Just registered{% endif %}
+      </dd></div>
+    </dl>
+    <a class="btn btn--secondary btn--sm" href="/account"><i data-lucide="key-round"></i>Change password</a>
+  </section>
+</div>
+{% endblock %}

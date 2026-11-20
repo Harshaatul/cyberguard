@@ -1,0 +1,90 @@
+"""
+CyberGuard application entry point.
+
+Run it with:   uvicorn app.main:app --reload
+Then open:     http://127.0.0.1:8000
+API docs:      http://127.0.0.1:8000/docs   (development only)
+
+This file wires everything together: middleware, static files, routers and error pages.
+It contains no business logic itself.
+"""
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.config import BASE_DIR, get_settings
+from app.routers import pages
+from app.routers.api import auth as auth_api
+from app.routers.api import system as system_api
+from app.security.headers import SecurityHeadersMiddleware
+from app.templating import render
+
+ERROR_TEXT = {
+    403: ("Access denied", "You do not have permission to open this page."),
+    404: ("Page not found", "This page does not exist, or it has moved."),
+    500: ("Something went wrong", "An unexpected error happened. It has been logged."),
+}
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title="CyberGuard API",
+        version="0.1.0",
+        # Interactive API docs only in development; never expose them in production.
+        docs_url="/docs" if settings.is_development else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if settings.is_development else None,
+    )
+
+    app.add_middleware(SecurityHeadersMiddleware)
+    app.mount("/static", StaticFiles(directory=BASE_DIR / "app" / "static"), name="static")
+
+    app.include_router(pages.router)
+    app.include_router(auth_api.router)
+    app.include_router(system_api.router)
+
+    _register_error_handlers(app)
+    return app
+
+
+def _wants_json(request: Request) -> bool:
+    return request.url.path.startswith("/api")
+
+
+def _register_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        if _wants_json(request):
+            return JSONResponse({"detail": exc.detail}, status_code=exc.status_code,
+                                headers=getattr(exc, "headers", None))
+        title, text = ERROR_TEXT.get(exc.status_code, ("Error", str(exc.detail)))
+        return render(request, "errors/error.html", status_code=exc.status_code,
+                      code=exc.status_code, title=title, text=text)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        # Turn Pydantic's technical errors into one friendly sentence plus the full list.
+        errors = [
+            {"field": ".".join(str(p) for p in e["loc"][1:]),
+             "message": str(e["msg"]).removeprefix("Value error, ")}
+            for e in exc.errors()
+        ]
+        first = errors[0]["message"] if errors else "Invalid input."
+        return JSONResponse({"detail": first, "errors": errors}, status_code=422)
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(request: Request, exc: Exception):
+        # Never show stack traces to users: they can reveal file paths and code.
+        # Uvicorn still prints the full error in your terminal for debugging.
+        if _wants_json(request):
+            return JSONResponse({"detail": "Internal server error."}, status_code=500)
+        title, text = ERROR_TEXT[500]
+        return render(request, "errors/error.html", status_code=500, code=500,
+                      title=title, text=text)
+
+
+app = create_app()

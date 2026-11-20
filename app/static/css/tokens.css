@@ -1,0 +1,113 @@
+/* =========================================================================
+   CyberGuard design tokens
+   -------------------------------------------------------------------------
+   EVERY colour, size, radius, shadow and font used in the app is defined here.
+   Other CSS files only use var(--token-name). To retheme the whole app,
+   change values in this one file.
+   ========================================================================= */
+
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-display: swap;
+  src: url("../fonts/chakra-petch-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: swap;
+  src: url("../fonts/chakra-petch-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 700; font-display: swap;
+  src: url("../fonts/chakra-petch-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+
+:root {
+  /* ---- Surfaces (darkest to lightest) ---- */
+  --bg-app: #060a12;
+  --bg-sidebar: #080e1a;
+  --surface-1: #0d1526;      /* cards */
+  --surface-2: #111c31;      /* raised: inputs, hover */
+  --surface-3: #17243d;      /* pressed, selected */
+  --surface-inset: #050912;  /* terminals, code */
+
+  /* ---- Lines ---- */
+  --line-1: #1a2740;
+  --line-2: #24375a;
+  --line-focus: #38bdf8;
+
+  /* ---- Text ---- */
+  --text-1: #e8eef8;   /* primary */
+  --text-2: #a3b3cc;   /* secondary */
+  --text-3: #6c7e9c;   /* muted, labels */
+  --text-on-accent: #0a1400;
+
+  /* ---- Brand and meaning ---- */
+  --lime-300: #c4f26b;
+  --lime-400: #a9e63e;
+  --lime-500: #8fd61f;   /* primary action */
+  --lime-600: #74b80f;
+  --cyan-400: #38bdf8;   /* information, links, focus */
+  --cyan-500: #0ea5e9;
+  --red-400: #ff6b78;
+  --red-500: #f43f5e;    /* threats, errors */
+  --amber-400: #fbbf24;  /* coins, warnings */
+  --purple-400: #b18cff;
+  --purple-500: #8b5cf6; /* special rewards */
+  --green-400: #34d399;  /* success, detected */
+
+  /* Transparent tints, for chips and backgrounds */
+  --lime-tint: rgba(143, 214, 31, 0.12);
+  --cyan-tint: rgba(56, 189, 248, 0.12);
+  --red-tint: rgba(244, 63, 94, 0.12);
+  --amber-tint: rgba(251, 191, 36, 0.12);
+  --purple-tint: rgba(139, 92, 246, 0.14);
+  --green-tint: rgba(52, 211, 153, 0.12);
+
+  /* ---- Typography ---- */
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.8125rem;  /* 13px */
+  --text-md: 0.9375rem;  /* 15px - body */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.375rem;   /* 22px */
+  --text-2xl: 1.75rem;   /* 28px */
+  --text-3xl: 2.25rem;   /* 36px */
+
+  /* ---- Spacing (4px scale) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ---- Shape ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* ---- Depth and glow (glow is used ONLY for: active nav, primary CTA, live threats) ---- */
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --glow-lime: 0 0 0 1px rgba(143, 214, 31, 0.55), 0 0 22px rgba(143, 214, 31, 0.28);
+  --glow-red: 0 0 0 1px rgba(244, 63, 94, 0.55), 0 0 22px rgba(244, 63, 94, 0.3);
+  --ring-focus: 0 0 0 3px rgba(56, 189, 248, 0.35);
+
+  /* ---- Layout ---- */
+  --sidebar-width: 256px;
+  --topbar-height: 68px;
+  --content-max: 1440px;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 220ms;
+}

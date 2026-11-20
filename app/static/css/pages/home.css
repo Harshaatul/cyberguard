@@ -1,0 +1,68 @@
+/* Command Center (Phase 1 version). Phase 2 replaces this with the full dashboard. */
+
+.home-grid {
+  display: grid; gap: var(--space-5);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-areas: "player modules" "security modules";
+  align-items: start;
+}
+.player-card { grid-area: player; }
+.modules-card { grid-area: modules; }
+.security-card { grid-area: security; }
+
+/* ---------- Player card ---------- */
+.player-card {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(500px 220px at 100% 0%, rgba(139, 92, 246, 0.14), transparent 70%),
+    radial-gradient(400px 200px at 0% 100%, rgba(143, 214, 31, 0.08), transparent 70%),
+    var(--surface-1);
+}
+.player-head { display: flex; align-items: center; gap: var(--space-4); }
+.player-id { flex: 1; min-width: 0; }
+.player-name { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 700; }
+.player-tags { display: flex; gap: var(--space-2); margin-top: var(--space-2); flex-wrap: wrap; }
+.player-tags .lucide { width: 12px; height: 12px; }
+.hex--lg { width: 64px; height: 72px; font-size: var(--text-2xl); }
+
+.player-progress { margin: var(--space-5) 0; }
+.player-progress-row { display: flex; justify-content: space-between; margin-bottom: var(--space-2); font-size: var(--text-sm); }
+.player-progress .hud-label { color: var(--amber-400); }
+.progress--lg { height: 12px; }
+.player-next { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--text-2); }
+.player-next strong { color: var(--purple-400); }
+
+.stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.stat-value--coin { color: var(--amber-400); }
+
+/* ---------- Modules list ---------- */
+.module-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.module {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm);
+  color: var(--text-3); font-size: var(--text-sm);
+}
+.module:nth-child(odd) { background: rgba(255, 255, 255, 0.015); }
+.module.is-live { color: var(--text-1); }
+.module.is-live > .lucide { color: var(--lime-400); }
+.module-name { flex: 1; }
+.module-status { font-family: var(--font-mono); font-size: var(--text-xs); }
+.module-status--live { display: inline-flex; align-items: center; gap: 6px; color: var(--green-400); }
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green-400); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
+
+/* ---------- Key/value list ---------- */
+.kv { display: grid; gap: var(--space-3); margin: 0 0 var(--space-5); }
+.kv > div { display: flex; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px dashed var(--line-1); font-size: var(--text-sm); }
+.kv dt { color: var(--text-3); }
+.kv dd { margin: 0; text-align: right; }
+
+@media (max-width: 1100px) {
+  .home-grid { grid-template-columns: 1fr; grid-template-areas: "player" "security" "modules"; }
+}
+@media (max-width: 560px) {
+  .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .player-name { font-size: var(--text-xl); }
+  .avatar--lg { width: 64px; height: 64px; font-size: var(--text-xl); }
+  .hex--lg { width: 48px; height: 54px; font-size: var(--text-xl); }
+}

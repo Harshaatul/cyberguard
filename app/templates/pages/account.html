@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Account &amp; Security{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/pages/account.css">{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <span class="eyebrow">Account &amp; Security</span>
+    <h1>Your account</h1>
+    <p>Manage your sign-in details. Profile customisation arrives with the shop in Phase 8.</p>
+  </div>
+</div>
+
+<div class="account-grid">
+  <section class="card" aria-label="Account details">
+    <div class="card-header"><h2 class="card-title"><i data-lucide="user"></i>Details</h2></div>
+    <dl class="kv">
+      <div><dt>Username</dt><dd class="mono">{{ user.username }}</dd></div>
+      <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+      <div><dt>Role</dt><dd>{{ user.role | capitalize }}</dd></div>
+      <div><dt>Member since</dt><dd><time data-local-time="{{ user.created_at.isoformat() }}">{{ user.created_at.strftime('%d %b %Y') }}</time></dd></div>
+    </dl>
+  </section>
+
+  <section class="card" aria-label="Change password">
+    <div class="card-header"><h2 class="card-title"><i data-lucide="key-round"></i>Change password</h2></div>
+    <p class="muted account-note">Changing your password signs you out on every other device. This works because each login token carries a version number that changes with your password.</p>
+
+    <form id="password-form" novalidate data-username="{{ user.username }}">
+      <div class="alert alert--error" id="form-error" role="alert" hidden><i data-lucide="circle-alert"></i><span></span></div>
+      <div class="alert alert--success" id="form-success" role="status" hidden><i data-lucide="circle-check"></i><span></span></div>
+
+      <div class="field">
+        <label class="field-label" for="current_password">Current password</label>
+        <div class="input-wrap">
+          <i data-lucide="lock"></i>
+          <input class="input" id="current_password" name="current_password" type="password" autocomplete="current-password" required maxlength="128">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="new_password">New password</label>
+        <div class="input-wrap">
+          <i data-lucide="key-round"></i>
+          <input class="input" id="new_password" name="new_password" type="password" autocomplete="new-password" required maxlength="128">
+          <button class="input-action" type="button" data-toggle-password="new_password" aria-label="Show password"><i data-lucide="eye"></i></button>
+        </div>
+        {% with strength_for="new_password" %}{% include "partials/password_strength.html" %}{% endwith %}
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="confirm">Confirm new password</label>
+        <div class="input-wrap">
+          <i data-lucide="key-round"></i>
+          <input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" required maxlength="128">
+        </div>
+      </div>
+
+      <button class="btn btn--primary" type="submit">
+        <span class="spinner" aria-hidden="true"></span><i data-lucide="shield-check"></i><span>Update password</span>
+      </button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/account.js"></script>{% endblock %}

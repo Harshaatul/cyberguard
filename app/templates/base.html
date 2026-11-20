@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Command Center{% endblock %} · CyberGuard</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/logo-mark.svg">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/shell.css">
+  {% block styles %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% block body %}
+  <div class="app-shell">
+    {% include "partials/sidebar.html" %}
+    <div class="sidebar-backdrop" data-action="close-sidebar"></div>
+    <div class="app-main">
+      {% include "partials/topbar.html" %}
+      <main class="page" id="main">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+{% endblock %}
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <!-- No inline JavaScript anywhere: our Content-Security-Policy only allows files from /static. -->
+  <script src="/static/vendor/lucide.min.js"></script>
+  <script type="module" src="/static/js/core/shell.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

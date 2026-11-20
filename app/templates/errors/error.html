@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/pages/error.css">{% endblock %}
+
+{% block body %}
+<main class="error-page">
+  <img class="error-logo" src="/static/img/logo-mark.svg" alt="CyberGuard">
+  <div class="error-code mono">ERR_{{ code }}</div>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ text }}</p>
+  <a class="btn btn--primary" href="/"><i data-lucide="layout-dashboard"></i>Back to Command Center</a>
+</main>
+{% endblock %}

@@ -1,0 +1,64 @@
+"""
+Shared test setup (pytest loads this file automatically).
+
+Every test gets:
+- a brand-new temporary SQLite database (so tests never touch your real cyberguard.db),
+- a TestClient that talks to the app without starting a real server,
+- clean rate-limiter memory.
+"""
+
+import os
+import secrets
+
+# Settings must exist BEFORE the app is imported.
+os.environ.setdefault("SECRET_KEY", secrets.token_urlsafe(48))
+os.environ["DATABASE_URL"] = "sqlite://"  # placeholder; each test swaps in its own database
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy.orm import sessionmaker  # noqa: E402
+
+import app.models  # noqa: E402,F401
+from app.database import Base, build_engine, get_db  # noqa: E402
+from app.main import app  # noqa: E402
+from app.security.rate_limit import ALL_LIMITERS  # noqa: E402
+
+
+@pytest.fixture()
+def db_session_factory(tmp_path):
+    engine = build_engine(f"sqlite:///{tmp_path / 'test.db'}")
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    yield factory
+    engine.dispose()
+
+
+@pytest.fixture()
+def client(db_session_factory):
+    def override_get_db():
+        db = db_session_factory()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    for limiter in ALL_LIMITERS:
+        limiter.reset()
+    with TestClient(app) as test_client:
+        test_client.get("/login")  # receive the CSRF cookie like a real browser would
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+def csrf_headers(client: TestClient) -> dict:
+    return {"X-CSRF-Token": client.cookies.get("cg_csrf", "")}
+
+
+def register(client: TestClient, username="defender_07", email="def@example.com",
+             password="Str0ng-pass-phrase"):
+    return client.post(
+        "/api/auth/register",
+        json={"username": username, "email": email, "password": password},
+        headers=csrf_headers(client),
+    )

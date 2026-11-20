@@ -1,0 +1,63 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Create account{% endblock %}
+
+{% block form %}
+<div class="auth-card-head">
+  <span class="eyebrow">New trainee</span>
+  <h1>Create your account</h1>
+  <p class="muted">You start as a <strong>Cyber Rookie</strong>. Ten ranks to go.</p>
+</div>
+
+<form id="register-form" novalidate>
+  <div class="alert alert--error" id="form-error" role="alert" hidden>
+    <i data-lucide="circle-alert"></i><span></span>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="username">Username</label>
+    <div class="input-wrap">
+      <i data-lucide="user"></i>
+      <input class="input" id="username" name="username" autocomplete="username" required
+             minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autofocus>
+    </div>
+    <span class="field-hint">3–20 characters: letters, numbers or underscore. Shown on the leaderboard.</span>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="email">Email</label>
+    <div class="input-wrap">
+      <i data-lucide="mail"></i>
+      <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="password">Password</label>
+    <div class="input-wrap">
+      <i data-lucide="key-round"></i>
+      <input class="input" id="password" name="password" type="password" autocomplete="new-password" required maxlength="128">
+      <button class="input-action" type="button" data-toggle-password="password" aria-label="Show password">
+        <i data-lucide="eye"></i>
+      </button>
+    </div>
+    {% include "partials/password_strength.html" %}
+  </div>
+
+  <div class="field">
+    <label class="field-label" for="confirm">Confirm password</label>
+    <div class="input-wrap">
+      <i data-lucide="key-round"></i>
+      <input class="input" id="confirm" name="confirm" type="password" autocomplete="new-password" required maxlength="128">
+    </div>
+  </div>
+
+  <button class="btn btn--primary btn--block" type="submit">
+    <span class="spinner" aria-hidden="true"></span>
+    <i data-lucide="user-plus"></i><span>Create account</span>
+  </button>
+</form>
+
+<p class="auth-switch">Already training? <a href="/login">Sign in</a></p>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/register.js"></script>{% endblock %}

@@ -1,0 +1,53 @@
+"""
+Reusable FastAPI dependencies.
+
+A dependency is a function FastAPI runs before your endpoint. For example, an endpoint
+declared with `user: User = Depends(get_current_user)` only runs if the visitor is logged in,
+and receives the logged-in user as an argument. This keeps security checks in ONE place.
+"""
+
+from fastapi import Depends, HTTPException, Request, status
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.database import get_db
+from app.models.user import User
+from app.security.tokens import decode_access_token
+
+
+def client_ip(request: Request) -> str:
+    """The visitor's IP address (used for rate limiting and audit logs)."""
+    return request.client.host if request.client else "unknown"
+
+
+def get_optional_user(request: Request, db: Session = Depends(get_db)) -> User | None:
+    """Return the logged-in user, or None for anonymous visitors."""
+    token = request.cookies.get(get_settings().access_cookie_name)
+    if not token:
+        return None
+    payload = decode_access_token(token)
+    if payload is None:
+        return None
+    try:
+        user_id = int(payload["sub"])
+    except (KeyError, ValueError):
+        return None
+    user = db.get(User, user_id)
+    # Reject tokens for deleted/disabled users, or issued before the last password change.
+    if user is None or not user.is_active or payload.get("tv") != user.token_version:
+        return None
+    return user
+
+
+def get_current_user(user: User | None = Depends(get_optional_user)) -> User:
+    """Like get_optional_user, but answers 401 Unauthorized when nobody is logged in."""
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Please log in.")
+    return user
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    """Only administrators get past this. Everyone else receives 403 Forbidden."""
+    if not user.is_admin:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrators only.")
+    return user

@@ -1,0 +1,23 @@
+# CyberGuard - Python dependencies
+# Install with:  pip install -r requirements.txt
+# Versions are pinned so everyone (you, your examiner) gets the exact same behaviour.
+
+# --- Web server and API ---
+fastapi==0.165.0
+uvicorn[standard]==0.54.0      # [standard] adds WebSocket support we need later
+jinja2==3.1.6                  # HTML templates with a shared layout
+
+# --- Database ---
+SQLAlchemy==2.1.9              # ORM: Python classes <-> database tables
+alembic==1.20.1                # database migrations (safe schema upgrades)
+
+# --- Configuration and security ---
+pydantic-settings==2.16.3      # reads secrets from the .env file
+pwdlib[argon2]==0.4.2          # Argon2 password hashing
+PyJWT==2.15.1                  # JSON Web Tokens for login sessions
+
+# --- Testing ---
+pytest==9.2.0
+httpx==0.28.1                  # used by FastAPI's TestClient
+
+# Machine learning packages (scikit-learn, pandas, numpy, joblib) are added in Phase 5.

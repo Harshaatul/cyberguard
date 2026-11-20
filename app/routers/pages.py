@@ -41,6 +41,34 @@ def onboarding(request: Request, user: User | None = Depends(get_optional_user))
     return render(request, "pages/onboarding.html", user=user, avatars=AVATARS, ranks=ranks)
 
 
+@router.get("/academy")
+def academy(request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _redirect("/login")
+    return render(request, "academy/paths.html", user=user, active="academy")
+
+
+@router.get("/academy/course/{slug}")
+def course(slug: str, request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _redirect("/login")
+    return render(request, "academy/course.html", user=user, active="academy", course_slug=slug)
+
+
+@router.get("/academy/lesson/{slug}")
+def lesson(slug: str, request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _redirect("/login")
+    return render(request, "academy/lesson.html", user=user, active="academy", lesson_slug=slug)
+
+
+@router.get("/academy/self-check/{chapter}")
+def self_check(chapter: str, request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _redirect("/login")
+    return render(request, "academy/quiz.html", user=user, active="academy", chapter_slug=chapter)
+
+
 @router.get("/account")
 def account(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:

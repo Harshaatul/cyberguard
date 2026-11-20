@@ -5,11 +5,17 @@ Alembic and the test setup import `app.models` to discover all tables,
 so a model that is not imported here would be invisible to migrations.
 """
 
+from app.models.academy import (
+    Chapter, Course, LearningPath, Lesson, LessonStep, Question, Quiz, QuizAttempt,
+    UserLessonProgress, UserStepProgress,
+)
 from app.models.gamification import ActivityDay, Badge, Notification, UserBadge, XPLedger
 from app.models.system import AuditLog
 from app.models.user import Role, User, UserProfile
 
 __all__ = [
+    "Chapter", "Course", "LearningPath", "Lesson", "LessonStep", "Question", "Quiz", "QuizAttempt",
+    "UserLessonProgress", "UserStepProgress",
     "ActivityDay", "AuditLog", "Badge", "Notification", "Role", "User", "UserBadge",
     "UserProfile", "XPLedger",
 ]

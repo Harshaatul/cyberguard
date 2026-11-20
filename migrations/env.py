@@ -16,8 +16,18 @@ from app.config import get_settings
 from app.database import Base
 
 config = context.config
-config.set_main_option("sqlalchemy.url", get_settings().database_url.replace("%", "%%"))
+# Tests pass their own temporary database in config.attributes; normally we use .env.
+database_url = config.attributes.get("database_url") or get_settings().database_url
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 target_metadata = Base.metadata
+
+
+def render_item(type_, obj, autogen_context):
+    """Write our custom UTCDateTime column type as a plain DateTime in migration files,
+    so migrations never need to import app code (that broke migration 0003 once)."""
+    if type_ == "type" and type(obj).__name__ == "UTCDateTime":
+        return "sa.DateTime(timezone=True)"
+    return False
 
 
 def run_migrations_offline() -> None:
@@ -26,6 +36,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         render_as_batch=True,
+        render_item=render_item,
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -41,7 +52,8 @@ def run_migrations_online() -> None:
         # render_as_batch: SQLite cannot ALTER most columns in place, so Alembic
         # copies the table, changes it and swaps it back. This flag switches that on.
         context.configure(
-            connection=connection, target_metadata=target_metadata, render_as_batch=True
+            connection=connection, target_metadata=target_metadata, render_as_batch=True,
+            render_item=render_item,
         )
         with context.begin_transaction():
             context.run_migrations()

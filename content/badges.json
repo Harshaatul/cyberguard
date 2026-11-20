@@ -1,17 +1,181 @@
 {
   "_comment": "Badge catalogue. Loaded into the 'badges' table at startup (app/gamification/seed.py). Edit here, restart the server, and the database follows. criteria_type tells the badge engine when to grant it.",
   "badges": [
-    {"code": "first-login", "name": "First Login", "description": "Finished onboarding and joined the CyberGuard SOC.", "rarity": "common", "icon": "log-in", "criteria_type": "ONBOARDING_DONE", "criteria_params": {}, "xp_reward": 50, "coin_reward": 10},
-    {"code": "first-mission", "name": "First Mission", "description": "Completed Mission M-001: First Response.", "rarity": "common", "icon": "flag", "criteria_type": "MISSION_COMPLETED", "criteria_params": {"mission": "M-001"}, "xp_reward": 50, "coin_reward": 10},
-    {"code": "sql-defender", "name": "SQL Defender", "description": "Completed Mission M-002 and stopped a SQL injection.", "rarity": "rare", "icon": "database", "criteria_type": "MISSION_COMPLETED", "criteria_params": {"mission": "M-002"}, "xp_reward": 100, "coin_reward": 20},
-    {"code": "xss-hunter", "name": "XSS Hunter", "description": "Completed Mission M-003 and found unsafe user input.", "rarity": "rare", "icon": "code-xml", "criteria_type": "MISSION_COMPLETED", "criteria_params": {"mission": "M-003"}, "xp_reward": 100, "coin_reward": 20},
-    {"code": "brute-force-analyst", "name": "Brute Force Analyst", "description": "Completed Mission M-004 and traced a password-guessing attack.", "rarity": "rare", "icon": "key-round", "criteria_type": "MISSION_COMPLETED", "criteria_params": {"mission": "M-004"}, "xp_reward": 100, "coin_reward": 20},
-    {"code": "network-guardian", "name": "Network Guardian", "description": "Completed the Networks and Defence course.", "rarity": "rare", "icon": "network", "criteria_type": "COURSE_COMPLETED", "criteria_params": {"course": "networks-and-defence"}, "xp_reward": 100, "coin_reward": 20},
-    {"code": "quiz-master", "name": "Quiz Master", "description": "Scored 100% on 5 different self-checks.", "rarity": "epic", "icon": "brain", "criteria_type": "PERFECT_QUIZZES", "criteria_params": {"count": 5}, "xp_reward": 150, "coin_reward": 40},
-    {"code": "seven-day-streak", "name": "Seven-Day Streak", "description": "Trained 7 days in a row.", "rarity": "epic", "icon": "flame", "criteria_type": "STREAK_REACHED", "criteria_params": {"days": 7}, "xp_reward": 150, "coin_reward": 40},
-    {"code": "ai-threat-hunter", "name": "AI Threat Hunter", "description": "Made 50 correct triage calls in the Simulation Lab.", "rarity": "epic", "icon": "radar", "criteria_type": "TRIAGE_CORRECT", "criteria_params": {"count": 50}, "xp_reward": 150, "coin_reward": 40},
-    {"code": "command-line-cadet", "name": "Command Line Cadet", "description": "Ran 100 valid commands in CyberGuard OS.", "rarity": "rare", "icon": "terminal", "criteria_type": "COMMANDS_RUN", "criteria_params": {"count": 100}, "xp_reward": 100, "coin_reward": 20},
-    {"code": "log-detective", "name": "Log Detective", "description": "Finished every log challenge in CyberGuard OS.", "rarity": "epic", "icon": "file-search", "criteria_type": "LOG_CHALLENGES_DONE", "criteria_params": {}, "xp_reward": 150, "coin_reward": 40},
-    {"code": "cyber-champion", "name": "Cyber Champion", "description": "Completed all five Academy courses.", "rarity": "legendary", "icon": "crown", "criteria_type": "ALL_COURSES_COMPLETED", "criteria_params": {}, "xp_reward": 300, "coin_reward": 100}
+    {
+      "code": "first-login",
+      "name": "First Login",
+      "description": "Finished onboarding and joined the CyberGuard SOC.",
+      "rarity": "common",
+      "icon": "log-in",
+      "criteria_type": "ONBOARDING_DONE",
+      "criteria_params": {},
+      "xp_reward": 50,
+      "coin_reward": 10
+    },
+    {
+      "code": "first-mission",
+      "name": "First Mission",
+      "description": "Completed Mission M-001: First Response.",
+      "rarity": "common",
+      "icon": "flag",
+      "criteria_type": "MISSION_COMPLETED",
+      "criteria_params": {
+        "mission": "M-001"
+      },
+      "xp_reward": 50,
+      "coin_reward": 10
+    },
+    {
+      "code": "sql-defender",
+      "name": "SQL Defender",
+      "description": "Completed Mission M-002 and stopped a SQL injection.",
+      "rarity": "rare",
+      "icon": "database",
+      "criteria_type": "MISSION_COMPLETED",
+      "criteria_params": {
+        "mission": "M-002"
+      },
+      "xp_reward": 100,
+      "coin_reward": 20
+    },
+    {
+      "code": "xss-hunter",
+      "name": "XSS Hunter",
+      "description": "Completed Mission M-003 and found unsafe user input.",
+      "rarity": "rare",
+      "icon": "code-xml",
+      "criteria_type": "MISSION_COMPLETED",
+      "criteria_params": {
+        "mission": "M-003"
+      },
+      "xp_reward": 100,
+      "coin_reward": 20
+    },
+    {
+      "code": "brute-force-analyst",
+      "name": "Brute Force Analyst",
+      "description": "Completed Mission M-004 and traced a password-guessing attack.",
+      "rarity": "rare",
+      "icon": "key-round",
+      "criteria_type": "MISSION_COMPLETED",
+      "criteria_params": {
+        "mission": "M-004"
+      },
+      "xp_reward": 100,
+      "coin_reward": 20
+    },
+    {
+      "code": "foundations-graduate",
+      "name": "Foundations Graduate",
+      "description": "Completed the Security Foundations course.",
+      "rarity": "rare",
+      "icon": "graduation-cap",
+      "criteria_type": "COURSE_COMPLETED",
+      "criteria_params": {
+        "course": "security-foundations"
+      },
+      "xp_reward": 100,
+      "coin_reward": 20
+    },
+    {
+      "code": "attack-analyst",
+      "name": "Attack Analyst",
+      "description": "Completed the Attack Patterns course.",
+      "rarity": "epic",
+      "icon": "crosshair",
+      "criteria_type": "COURSE_COMPLETED",
+      "criteria_params": {
+        "course": "attack-patterns"
+      },
+      "xp_reward": 150,
+      "coin_reward": 40
+    },
+    {
+      "code": "network-guardian",
+      "name": "Network Guardian",
+      "description": "Completed the Networks and Defence course.",
+      "rarity": "rare",
+      "icon": "network",
+      "criteria_type": "COURSE_COMPLETED",
+      "criteria_params": {
+        "course": "networks-and-defence"
+      },
+      "xp_reward": 100,
+      "coin_reward": 20
+    },
+    {
+      "code": "quiz-master",
+      "name": "Quiz Master",
+      "description": "Scored 100% on 5 different self-checks.",
+      "rarity": "epic",
+      "icon": "brain",
+      "criteria_type": "PERFECT_QUIZZES",
+      "criteria_params": {
+        "count": 5
+      },
+      "xp_reward": 150,
+      "coin_reward": 40
+    },
+    {
+      "code": "seven-day-streak",
+      "name": "Seven-Day Streak",
+      "description": "Trained 7 days in a row.",
+      "rarity": "epic",
+      "icon": "flame",
+      "criteria_type": "STREAK_REACHED",
+      "criteria_params": {
+        "days": 7
+      },
+      "xp_reward": 150,
+      "coin_reward": 40
+    },
+    {
+      "code": "ai-threat-hunter",
+      "name": "AI Threat Hunter",
+      "description": "Made 50 correct triage calls in the Simulation Lab.",
+      "rarity": "epic",
+      "icon": "radar",
+      "criteria_type": "TRIAGE_CORRECT",
+      "criteria_params": {
+        "count": 50
+      },
+      "xp_reward": 150,
+      "coin_reward": 40
+    },
+    {
+      "code": "command-line-cadet",
+      "name": "Command Line Cadet",
+      "description": "Ran 100 valid commands in CyberGuard OS.",
+      "rarity": "rare",
+      "icon": "terminal",
+      "criteria_type": "COMMANDS_RUN",
+      "criteria_params": {
+        "count": 100
+      },
+      "xp_reward": 100,
+      "coin_reward": 20
+    },
+    {
+      "code": "log-detective",
+      "name": "Log Detective",
+      "description": "Finished every log challenge in CyberGuard OS.",
+      "rarity": "epic",
+      "icon": "file-search",
+      "criteria_type": "LOG_CHALLENGES_DONE",
+      "criteria_params": {},
+      "xp_reward": 150,
+      "coin_reward": 40
+    },
+    {
+      "code": "cyber-champion",
+      "name": "Cyber Champion",
+      "description": "Completed all five Academy courses.",
+      "rarity": "legendary",
+      "icon": "crown",
+      "criteria_type": "ALL_COURSES_COMPLETED",
+      "criteria_params": {},
+      "xp_reward": 300,
+      "coin_reward": 100
+    }
   ]
 }

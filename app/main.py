@@ -21,8 +21,10 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import BASE_DIR, get_settings
 from app.database import SessionLocal
+from app.academy.content import ContentError, sync_academy
 from app.gamification.seed import sync_badges
-from app.routers import pages
+from app.routers import pages, sandbox_pages
+from app.routers.api import academy as academy_api
 from app.routers.api import auth as auth_api
 from app.routers.api import player as player_api
 from app.routers.api import system as system_api
@@ -40,12 +42,15 @@ ERROR_TEXT = {
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Runs once when the server starts: load content files (badges) into the database."""
+    """Runs once when the server starts: load content files (badges, lessons) into the database."""
     try:
         with SessionLocal() as db:
             sync_badges(db)
+            sync_academy(db)
     except OperationalError:
         logger.warning("Database tables are missing. Run:  alembic upgrade head")
+    except ContentError as error:
+        logger.error("Academy content problem: %s", error)
     yield
 
 
@@ -67,6 +72,8 @@ def create_app() -> FastAPI:
     app.include_router(pages.router)
     app.include_router(auth_api.router)
     app.include_router(player_api.router)
+    app.include_router(academy_api.router)
+    app.include_router(sandbox_pages.router)
     app.include_router(system_api.router)
 
     _register_error_handlers(app)

@@ -1,0 +1,79 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "Protecting access self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "scenario",
+      "prompt": "Changing /invoices/1041 to /invoices/1042 shows another customer's invoice. What is missing?",
+      "options": [
+        "Authentication",
+        "Authorization check",
+        "Encryption",
+        "Hashing"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: the user is logged in (authenticated) but the server never checks they OWN invoice 1042.",
+      "explanation_incorrect": "Correct: the user is logged in (authenticated) but the server never checks they OWN invoice 1042.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q2",
+      "type": "mcq",
+      "prompt": "Which is NOT a form of encryption?",
+      "options": [
+        "AES",
+        "Base64",
+        "TLS",
+        "RSA"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: Base64 is encoding. Anyone can reverse it without a key.",
+      "explanation_incorrect": "Correct: Base64 is encoding. Anyone can reverse it without a key.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q3",
+      "type": "mcq",
+      "prompt": "Why do password systems add a random salt before hashing?",
+      "options": [
+        "To make hashing faster",
+        "So identical passwords get different hashes",
+        "So the password can be decrypted later",
+        "To shorten the hash"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: salts stop attackers cracking many users at once with precomputed tables.",
+      "explanation_incorrect": "Correct: salts stop attackers cracking many users at once with precomputed tables.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "Which password survives an offline attack longest?",
+      "options": [
+        "P@ssw0rd!",
+        "Tr0ub4dor&3",
+        "river-candle-orbit-mango-42",
+        "qwerty12345678"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: length dominates. Four random words plus a number is long and not on any list.",
+      "explanation_incorrect": "Correct: length dominates. Four random words plus a number is long and not on any list.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q5",
+      "type": "true_false",
+      "prompt": "True or false: SHA-256 is a good choice for storing user passwords.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: SHA-256 is too FAST, so attackers can try billions of guesses per second. Use slow algorithms like Argon2 or bcrypt.",
+      "explanation_incorrect": "SHA-256 is a fine hash for integrity, but password storage needs a deliberately slow hash.",
+      "difficulty": "hard"
+    }
+  ]
+}

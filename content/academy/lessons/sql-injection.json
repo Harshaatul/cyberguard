@@ -1,0 +1,314 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "sql-injection",
+  "title": "SQL Injection",
+  "difficulty": "intermediate",
+  "est_minutes": 20,
+  "summary": "Log in as admin without a password by turning a login form's input into SQL code. Then find it in the logs and fix it.",
+  "objectives": [
+    "Explain how user input becomes part of a SQL query",
+    "Bypass a vulnerable login in a sandbox",
+    "Find SQL injection attempts in a web server log",
+    "Fix it with a parameterised query"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "The admin account nobody logged in to",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "ShopKart's admin dashboard shows a login at 02:14 last night. The admin was asleep, and nobody else knows the password, which is long and random."
+        },
+        {
+          "type": "text",
+          "text": "The attacker never needed the password. They typed a few special characters into the username box, and the database let them in."
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "Still in the OWASP Top 10",
+          "text": "Injection has been a top web risk for over 20 years. It has caused breaches at companies of every size."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "When input becomes code",
+      "blocks": [
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "Login form",
+              "sub": "username + password",
+              "tone": "cyan"
+            },
+            {
+              "label": "Server",
+              "sub": "builds a SQL string",
+              "tone": "amber"
+            },
+            {
+              "label": "Database",
+              "sub": "runs it",
+              "tone": "cyan"
+            },
+            {
+              "label": "Result",
+              "sub": "user found or not",
+              "tone": "muted"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The vulnerable server glues the input straight into the SQL text:"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "title": "Vulnerable login (Python)",
+          "code": "query = f\"SELECT * FROM users WHERE username = '{username}' AND password = '{password}'\"\nrow = db.execute(query).fetchone()",
+          "highlight": [
+            1
+          ]
+        },
+        {
+          "type": "text",
+          "text": "In SQL a single quote **'** ends a piece of text, and **--** starts a comment, so everything after it is ignored. If the username contains those characters, the attacker is no longer giving data. They are writing part of the query."
+        },
+        {
+          "type": "reveal",
+          "items": [
+            {
+              "front": "Username: admin' --",
+              "back": "Query becomes: ... WHERE username = 'admin' --' AND password = '...'  -> the password check is commented out."
+            },
+            {
+              "front": "Username: ' OR '1'='1' --",
+              "back": "Query becomes: ... WHERE username = '' OR '1'='1' --  -> '1'='1' is always true, so every user matches and the first one (admin) is returned."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: logging in as admin",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Step through the attack and watch the query in the third column change."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "SQL injection login bypass",
+        "frames": [
+          {
+            "caption": "A normal login looks like this.",
+            "attacker": "username: priya\npassword: sunflower88",
+            "request": "POST /login\nusername=priya&password=sunflower88",
+            "server": "SELECT * FROM users\nWHERE username = 'priya'\nAND password = 'sunflower88'",
+            "data": "1 row: priya (customer)",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "Now the attacker types admin, a quote, and a comment.",
+            "attacker": "username: admin' --\npassword: anything",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false,
+            "reset": true
+          },
+          {
+            "caption": "The browser sends it exactly as typed.",
+            "attacker": "",
+            "request": "POST /login\nusername=admin'--&password=anything",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "The server glues it into the query. The quote closes the text early, and -- comments out the password check.",
+            "attacker": "",
+            "request": "",
+            "server": "SELECT * FROM users\nWHERE username = 'admin' --' AND password = 'anything'",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "The database only sees: WHERE username = 'admin'. It returns the admin row.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "1 row: admin (role: admin)",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "The attacker is logged in as admin, with full access to orders and customers.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Logged in as admin",
+            "focus": "data",
+            "alert": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker types",
+          "request": "HTTP request",
+          "server": "Server code",
+          "data": "Database / result"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Bypass the login yourself",
+      "xp": 75,
+      "coins": 15,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "bypass_admin"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "This sandbox is a real (throwaway) database with 3 fake users. You do not know the admin's password. Log in as **admin** anyway. The box shows the exact query your input built."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Stuck?",
+          "text": "Close the username's quote yourself, then comment out the rest with two dashes."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "sqli_login",
+        "mode": "vulnerable",
+        "title": "ShopKart staff login (vulnerable)"
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Find the attacker in the access log",
+      "check": {
+        "type": "ip_block",
+        "answer": "185.220.101.47",
+        "success_text": "Correct. 185.220.101.47 sent quotes, OR 1=1 and UNION SELECT in its requests, which are classic injection signatures. Two of them returned 200 OK, so the attack worked.",
+        "failure_text": "Look again: that address only browses products. Search the log for quotes ('), OR 1=1 or UNION SELECT."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "You are now the analyst. This is ShopKart's web server log from the night of the attack. Use the filter to search it, find the IP address sending injection attempts, and block it."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "What to look for",
+          "text": "Quotes, -- comments, OR 1=1, and UNION SELECT inside URLs or form fields. Also check the status codes: 500 means the attacker broke a query."
+        }
+      ],
+      "panel": {
+        "type": "log_hunt",
+        "file": "/var/log/nginx/shopkart-access.log",
+        "lines": [
+          "203.0.113.9 - - [18/Nov/2026:02:10:10 +0530] \"GET /products?category=laptops HTTP/1.1\" 200 2806",
+          "198.51.100.23 - - [18/Nov/2026:02:10:27 +0530] \"GET /cart HTTP/1.1\" 200 5267",
+          "198.51.100.23 - - [18/Nov/2026:02:10:35 +0530] \"POST /login HTTP/1.1\" 200 1567",
+          "172.16.40.12 - - [18/Nov/2026:02:10:51 +0530] \"POST /cart/add HTTP/1.1\" 200 5731",
+          "172.16.40.12 - - [18/Nov/2026:02:10:55 +0530] \"POST /cart/add HTTP/1.1\" 200 4236",
+          "172.16.40.12 - - [18/Nov/2026:02:11:12 +0530] \"GET /account/orders HTTP/1.1\" 200 3078",
+          "185.220.101.47 - - [18/Nov/2026:02:11:15 +0530] \"POST /login username=admin'-- HTTP/1.1\" 200 463",
+          "203.0.113.9 - - [18/Nov/2026:02:11:45 +0530] \"GET / HTTP/1.1\" 200 2073",
+          "198.51.100.23 - - [18/Nov/2026:02:12:01 +0530] \"GET / HTTP/1.1\" 200 1559",
+          "185.220.101.47 - - [18/Nov/2026:02:12:28 +0530] \"POST /login username=' OR '1'='1 HTTP/1.1\" 500 399",
+          "172.16.40.12 - - [18/Nov/2026:02:12:53 +0530] \"GET / HTTP/1.1\" 200 2966",
+          "172.16.40.12 - - [18/Nov/2026:02:12:58 +0530] \"GET /account/orders HTTP/1.1\" 200 1822",
+          "172.16.40.12 - - [18/Nov/2026:02:13:25 +0530] \"GET /products/1042 HTTP/1.1\" 200 3201",
+          "185.220.101.47 - - [18/Nov/2026:02:13:51 +0530] \"GET /search?q=laptop' UNION SELECT username,password FROM users-- HTTP/1.1\" 500 891",
+          "198.51.100.23 - - [18/Nov/2026:02:14:06 +0530] \"GET /products/1042 HTTP/1.1\" 200 2666",
+          "192.0.2.144 - - [18/Nov/2026:02:14:27 +0530] \"GET /products/1042 HTTP/1.1\" 200 1627",
+          "100.64.12.7 - - [18/Nov/2026:02:14:54 +0530] \"GET /search?q=wireless+mouse HTTP/1.1\" 200 3788",
+          "185.220.101.47 - - [18/Nov/2026:02:15:07 +0530] \"GET /products?id=1042 OR 1=1 HTTP/1.1\" 500 679",
+          "203.0.113.9 - - [18/Nov/2026:02:15:32 +0530] \"POST /cart/add HTTP/1.1\" 200 1384",
+          "192.0.2.144 - - [18/Nov/2026:02:15:45 +0530] \"POST /cart/add HTTP/1.1\" 200 4586",
+          "172.16.40.12 - - [18/Nov/2026:02:16:12 +0530] \"GET /search?q=wireless+mouse HTTP/1.1\" 200 2599",
+          "185.220.101.47 - - [18/Nov/2026:02:16:35 +0530] \"POST /login username=admin'-- HTTP/1.1\" 200 357",
+          "203.0.113.9 - - [18/Nov/2026:02:16:52 +0530] \"GET /products?category=laptops HTTP/1.1\" 200 4086",
+          "192.0.2.144 - - [18/Nov/2026:02:17:12 +0530] \"GET /products/1042 HTTP/1.1\" 200 5446",
+          "100.64.12.7 - - [18/Nov/2026:02:17:35 +0530] \"POST /cart/add HTTP/1.1\" 200 4041",
+          "203.0.113.9 - - [18/Nov/2026:02:18:07 +0530] \"GET /cart HTTP/1.1\" 200 1943"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Fix it with a parameterised query",
+      "xp": 25,
+      "coins": 5,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "blocked_injection"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The fix is not to filter quotes. It is to stop mixing code and data. A **parameterised query** sends the SQL and the values separately, so the database always treats your input as data, never as SQL."
+        },
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Vulnerable",
+              "lang": "python",
+              "code": "query = f\"SELECT * FROM users WHERE username = '{username}' AND password = '{password}'\"\nrow = db.execute(query).fetchone()",
+              "tone": "bad"
+            },
+            {
+              "label": "Fixed",
+              "lang": "python",
+              "code": "query = \"SELECT * FROM users WHERE username = ? AND password = ?\"\nrow = db.execute(query, (username, password)).fetchone()",
+              "tone": "good"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The sandbox below now uses the fixed code. Run the same attack again and confirm it fails."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "SQLAlchemy, which CyberGuard uses for every query, always sends parameters separately. That is why our own login cannot be injected."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "sqli_login",
+        "mode": "safe",
+        "title": "ShopKart staff login (fixed)"
+      }
+    }
+  ]
+}

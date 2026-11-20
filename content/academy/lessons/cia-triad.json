@@ -1,0 +1,254 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "cia-triad",
+  "title": "The CIA Triad",
+  "difficulty": "beginner",
+  "est_minutes": 12,
+  "summary": "Confidentiality, integrity and availability: the three things every security control protects.",
+  "objectives": [
+    "Define confidentiality, integrity and availability",
+    "Classify real incidents by which one they break",
+    "Match common controls to the property they protect"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Three bad days at City Hospital",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "**Monday:** a nurse's laptop is stolen from her car. It holds 3,000 patient records. **Tuesday:** someone changes a patient's medicine dose in the system from 5 mg to 50 mg. **Wednesday:** ransomware locks every computer, and doctors go back to paper."
+        },
+        {
+          "type": "text",
+          "text": "Three very different attacks. Security professionals describe them with three words, known as the **CIA triad**. Here CIA means Confidentiality, Integrity and Availability, nothing to do with the spy agency."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Confidentiality, integrity, availability",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "eye-off",
+              "title": "Confidentiality",
+              "text": "Only the right people can SEE the data. Broken by leaks, theft, eavesdropping."
+            },
+            {
+              "icon": "file-check",
+              "title": "Integrity",
+              "text": "Data is CORRECT and has not been changed without permission. Broken by tampering."
+            },
+            {
+              "icon": "server",
+              "title": "Availability",
+              "text": "Systems and data WORK when needed. Broken by outages, DDoS, ransomware."
+            }
+          ]
+        },
+        {
+          "type": "reveal",
+          "items": [
+            {
+              "front": "Stolen laptop with patient records",
+              "back": "Confidentiality: the data was exposed to the wrong person."
+            },
+            {
+              "front": "Medicine dose changed from 5 mg to 50 mg",
+              "back": "Integrity: the data is no longer correct."
+            },
+            {
+              "front": "Ransomware locks every computer",
+              "back": "Availability: nobody can use the system. (Modern ransomware often steals data too, breaking confidentiality as well.)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: a quiet integrity attack",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Integrity attacks are dangerous because nothing looks broken. Watch a student change a grade."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Changing a grade",
+        "frames": [
+          {
+            "caption": "Arjun watched a teacher type her password and remembered it.",
+            "attacker": "Has the teacher's password",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "He logs in to the school portal from the library.",
+            "attacker": "",
+            "request": "POST /login user=ms.kapoor",
+            "server": "Login OK",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "He opens the marks page for his class.",
+            "attacker": "",
+            "request": "GET /marks/class-12b",
+            "server": "Shows 42 students",
+            "data": "arjun: 38 / 100",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "He changes one number and saves.",
+            "attacker": "",
+            "request": "POST /marks/arjun  score=83",
+            "server": "Saved, no approval needed",
+            "data": "arjun: 83 / 100",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Nothing crashed and nothing leaked, but the data is wrong. That is an integrity failure.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Wrong grade on the report card",
+            "focus": "data",
+            "alert": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "Action",
+          "server": "School portal",
+          "data": "Marks database"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Classify the incidents",
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "c",
+          "b": "i",
+          "c": "a",
+          "d": "c",
+          "e": "i",
+          "f": "a"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Each incident mainly breaks one property. Place it in the right column."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Which property does it break first?",
+        "buckets": [
+          {
+            "id": "c",
+            "label": "Confidentiality",
+            "icon": "eye-off"
+          },
+          {
+            "id": "i",
+            "label": "Integrity",
+            "icon": "file-check"
+          },
+          {
+            "id": "a",
+            "label": "Availability",
+            "icon": "server"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "Salary spreadsheet emailed to the whole company by mistake"
+          },
+          {
+            "id": "b",
+            "text": "Attacker changes the bank account number on an invoice"
+          },
+          {
+            "id": "c",
+            "text": "Online exam portal crashes under a flood of fake traffic"
+          },
+          {
+            "id": "d",
+            "text": "Someone reads unencrypted Wi-Fi traffic in a cafe"
+          },
+          {
+            "id": "e",
+            "text": "Malware silently edits the website's download link"
+          },
+          {
+            "id": "f",
+            "text": "Database server deleted with no backup"
+          }
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "One control, one property",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Every control you will meet in CyberGuard protects at least one letter of CIA:"
+        },
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Confidentiality",
+              "lang": "text",
+              "code": "Encryption (HTTPS, encrypted disks)\nAccess control: only the right roles can open data\nMulti-factor authentication",
+              "tone": "good"
+            },
+            {
+              "label": "Integrity",
+              "lang": "text",
+              "code": "Hashing and digital signatures detect changes\nAudit logs record who changed what\nInput validation stops injected data",
+              "tone": "good"
+            },
+            {
+              "label": "Availability",
+              "lang": "text",
+              "code": "Backups (tested!) and redundancy\nRate limiting and DDoS protection\nPatching to avoid crashes",
+              "tone": "good"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "CyberGuard example",
+          "text": "The audit_logs table you created in Phase 1 is an integrity control: it records every login and password change."
+        }
+      ]
+    }
+  ]
+}

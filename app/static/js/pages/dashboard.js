@@ -172,9 +172,32 @@ function renderLeaderboard({ leaderboard }) {
   ]);
 }
 
+function renderAcademy({ academy }) {
+  const track = el("ol", { class: "path-track" }, academy.paths.map((path) => {
+    const isNext = academy.continue && path.unlocked && path.percent < 100 && path.written > 0 &&
+      academy.paths.find((p) => p.unlocked && p.percent < 100 && p.written > 0) === path;
+    const state = path.percent === 100 ? " is-done" : isNext ? " is-next" : !path.unlocked ? " is-locked" : "";
+    return el("li", { class: `path-node${state}` }, [
+      el("span", { class: "path-dot" }, icon(path.percent === 100 ? "circle-check" : path.unlocked ? path.icon : "lock")),
+      el("span", { class: "path-number mono" }, `PATH ${path.number} · ${path.percent}%`),
+      el("span", { class: "path-title" }, path.title),
+    ]);
+  }));
+  const cont = academy.continue;
+  mount($("#academy-card .academy-body"), [
+    track,
+    el("div", { class: "academy-continue" }, cont
+      ? [el("div", {}, [el("span", { class: "hud-label" }, `Up next · ${cont.course}`), el("strong", {}, cont.title),
+        el("span", { class: "muted" }, `${cont.est_minutes} min · ${cont.xp} XP available`)]),
+      el("a", { class: "btn btn--primary btn--sm", href: `/academy/lesson/${cont.slug}` }, [cont.status === "in_progress" ? "Continue" : "Start lesson", icon("arrow-right")])]
+      : [el("span", { class: "muted" }, `${academy.lessons_completed} lessons completed. New lessons are on the way.`)]),
+  ]);
+}
+
 function activityKind(reason) {
   if (reason.startsWith("Badge")) return ["award", "activity-icon--badge"];
   if (reason.includes("streak")) return ["flame", "activity-icon--streak"];
+  if (reason.startsWith("Lesson") || reason.startsWith("Course")) return ["graduation-cap", ""];
   return ["zap", ""];
 }
 
@@ -234,6 +257,7 @@ async function load() {
     const data = await api("/api/dashboard");
     renderPlayer(data);
     renderNextReward(data);
+    renderAcademy(data);
     renderWeeklyChart(data);
     renderLeaderboard(data);
     renderActivity(data);

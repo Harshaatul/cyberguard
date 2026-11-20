@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Self-check{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/pages/academy.css">{% endblock %}
+
+{% block content %}
+<div id="quiz-app" class="quiz" data-chapter="{{ chapter_slug }}" aria-busy="true"><div class="card skeleton skeleton--block"></div></div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/quiz.js"></script>{% endblock %}

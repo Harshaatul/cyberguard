@@ -6,10 +6,11 @@ Random Forest threat detector. Built as a BCA final-year project.
 
 > Everything runs locally on generated data. CyberGuard never attacks or scans real systems.
 
-**Status:** Phase 2 of 10 complete.
+**Status:** Phase 3 of 10 complete.
 
 - Phase 1: project structure, database, secure authentication, app shell.
 - Phase 2: XP ledger and reward engine, levels and ranks, badges, streaks, notifications, onboarding, Command Center dashboard.
+- Phase 3: Training Academy: 5 learning paths, 9 step-by-step lessons (Path 1 and the SQL injection, XSS and brute-force attack lessons), attack replays, 5 server-verified sandboxes, log-analysis exercises, optional self-checks, course badges.
 
 ## Tech stack
 
@@ -96,9 +97,10 @@ app/
   services/          business logic (auth, audit, users)
   security/          hashing, tokens, CSRF, rate limiting, headers
   gamification/      reward engine: levels, XP ledger, badges, streaks, events, avatars
+  academy/           content loader and the safe sandboxes (SQLi, XSS, brute force, crypto, passwords)
   templates/         HTML layouts and pages
   static/            css/, js/, fonts/, img/, vendor/
-content/             badges.json (later: lessons, missions)
+content/             badges.json, academy/ (catalogue, lessons, self-checks as JSON)
 migrations/          Alembic database migrations
 scripts/             command-line tools (create_admin.py)
 tests/               pytest test suite

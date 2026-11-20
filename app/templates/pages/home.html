@@ -22,22 +22,13 @@
     <div class="skeleton skeleton--block"></div>
   </section>
 
-  <!-- Training Academy preview: the five learning paths from the blueprint -->
-  <section class="card span-8" aria-label="Training Academy">
+  <!-- Training Academy: live progress per path, filled by dashboard.js -->
+  <section class="card span-8" id="academy-card" aria-label="Training Academy">
     <div class="card-header">
       <h2 class="card-title"><i data-lucide="graduation-cap"></i>Training Academy</h2>
-      <span class="tag tag--muted"><i data-lucide="lock"></i>Opens in Phase 3</span>
+      <a class="tag tag--cyan" href="/academy">Open the Academy</a>
     </div>
-    <ol class="path-track">
-      {% for title, icon in [("Cybersecurity Fundamentals", "shield"), ("Network Security", "network"), ("Web Application Security", "globe"), ("Common Cyberattacks", "crosshair"), ("Security Operations", "radar")] %}
-        <li class="path-node{% if loop.first %} is-next{% endif %}">
-          <span class="path-dot"><i data-lucide="{{ icon }}"></i></span>
-          <span class="path-number mono">PATH {{ loop.index }}</span>
-          <span class="path-title">{{ title }}</span>
-        </li>
-      {% endfor %}
-    </ol>
-    <p class="card-foot muted">Path 1 will be your starting point: six step-by-step lessons on how attacks and defences work.</p>
+    <div class="academy-body"><div class="skeleton skeleton--block"></div></div>
   </section>
 
   <section class="card span-4" aria-label="Daily missions">

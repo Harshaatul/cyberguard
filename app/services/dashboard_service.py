@@ -17,6 +17,7 @@ from app.gamification.rewards import STREAK_MILESTONES, compute_streak
 from app.models.gamification import Badge, UserBadge, XPLedger
 from app.models.user import User, UserProfile
 from app.navigation import NAV_ITEMS
+from app.services import academy_service
 
 
 def avatar_dict(key: str | None) -> dict:
@@ -143,6 +144,7 @@ def build_dashboard(db: Session, user: User) -> dict:
             "badge": badge_info["next"][0] if badge_info["next"] else None,
             "streak": next_streak_milestone(streak),
         },
+        "academy": academy_service.dashboard_summary(db, user),
         "weekly_xp": weekly_xp(db, user),
         "recent_activity": recent_activity(db, user),
         "achievements": badge_info,

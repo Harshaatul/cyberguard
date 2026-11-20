@@ -1,0 +1,280 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "brute-force",
+  "title": "Brute Force Attacks",
+  "difficulty": "intermediate",
+  "est_minutes": 18,
+  "summary": "Run a dictionary attack against a weak account, spot it in an auth log, then stop it with lockout.",
+  "objectives": [
+    "Tell brute force, dictionary, credential stuffing and password spraying apart",
+    "Watch a dictionary attack crack a weak password",
+    "Identify an attacker in an SSH auth log",
+    "Stop the attack with rate limiting and lockout"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Hundreds of failed logins overnight",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The IT admin arrives on Thursday to find 412 failed logins on the staff portal between 01:40 and 01:58, then one success, for the account **neha**. Neha was asleep."
+        },
+        {
+          "type": "text",
+          "text": "Nobody hacked the server in a clever way. Someone simply guessed Neha's password, very quickly, using a list."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Four ways to guess passwords",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "hash",
+              "title": "Pure brute force",
+              "text": "Try every combination: aaaa, aaab, ... Only practical for short passwords."
+            },
+            {
+              "icon": "book-open",
+              "title": "Dictionary attack",
+              "text": "Try the most common passwords first. Shockingly effective."
+            },
+            {
+              "icon": "copy",
+              "title": "Credential stuffing",
+              "text": "Try email/password pairs leaked from other sites."
+            },
+            {
+              "icon": "spray-can",
+              "title": "Password spraying",
+              "text": "Try ONE common password against MANY accounts, to avoid lockouts."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Online attacks guess against a live login page, so they are slow and visible in logs. Offline attacks work on a stolen hash, are very fast, and leave no trace."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: a dictionary attack",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Watch an automated tool work through a list of common passwords."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Dictionary attack on the staff portal",
+        "frames": [
+          {
+            "caption": "The attacker's tool loads a list of the most common passwords.",
+            "attacker": "wordlist: 123456, password, qwerty, admin, welcome ...",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "It tries them one by one against the account neha.",
+            "attacker": "",
+            "request": "POST /login user=neha pass=123456\nPOST /login user=neha pass=password",
+            "server": "401 Failed\n401 Failed",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "Two attempts per second. No lockout, no delay, no alert.",
+            "attacker": "",
+            "request": "... attempt 17: pass=princess",
+            "server": "401 Failed",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "Attempt 18 is 'sunshine'.",
+            "attacker": "",
+            "request": "POST /login user=neha pass=sunshine",
+            "server": "200 OK, welcome neha",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "Account taken over in 9 seconds.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Attacker logged in as neha",
+            "focus": "data",
+            "alert": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker's tool",
+          "request": "Login requests",
+          "server": "Portal response",
+          "data": "Result"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Run the attack (simulated)",
+      "xp": 75,
+      "coins": 15,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "cracked_weak"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Choose a target account and launch a dictionary attack with the 30 most common passwords. Everything is simulated on the server; no real login is attacked. Try the admin account too and compare."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Goal",
+          "text": "Crack the weak account."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "brute_force",
+        "mode": "vulnerable",
+        "title": "Staff portal (no protection)"
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Read the SSH auth log",
+      "check": {
+        "type": "ip_block",
+        "answer": "203.0.113.77",
+        "success_text": "Correct. 203.0.113.77 made 16 failed attempts on neha within seconds, then one Accepted. That pattern, many failures and then a success, means the attack worked and the account must be reset now.",
+        "failure_text": "That address has a few normal logins and the odd typo. Look for one address with many failures in a few seconds."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "This is the portal's authentication log. Normal users mistype sometimes. Find the address making rapid repeated failures and block it."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Pattern",
+          "text": "Many \"Failed password\" lines from one IP, seconds apart, often followed by one \"Accepted\"."
+        }
+      ],
+      "panel": {
+        "type": "log_hunt",
+        "file": "/var/log/auth.log",
+        "lines": [
+          "Nov 20 01:44:21 portal sshd[2751]: Accepted password for priya from 100.64.20.15 port 59247 ssh2",
+          "Nov 20 01:46:28 portal sshd[2624]: Accepted password for priya from 192.0.2.71 port 46100 ssh2",
+          "Nov 20 01:47:46 portal sshd[2103]: Failed password for rahul from 198.51.100.8 port 41372 ssh2",
+          "Nov 20 01:53:20 portal sshd[2260]: Accepted password for priya from 198.51.100.8 port 45160 ssh2",
+          "Nov 20 01:59:09 portal sshd[1389]: Failed password for neha from 192.0.2.71 port 47927 ssh2",
+          "Nov 20 02:04:46 portal sshd[2210]: Accepted password for priya from 192.0.2.71 port 46400 ssh2",
+          "Nov 20 02:09:41 portal sshd[2356]: Accepted password for rahul from 192.0.2.71 port 42784 ssh2",
+          "Nov 20 02:14:05 portal sshd[2128]: Accepted password for rahul from 100.64.20.15 port 42726 ssh2",
+          "Nov 20 02:14:07 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50008 ssh2",
+          "Nov 20 02:14:09 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50009 ssh2",
+          "Nov 20 02:14:10 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50010 ssh2",
+          "Nov 20 02:14:12 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50011 ssh2",
+          "Nov 20 02:14:13 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50012 ssh2",
+          "Nov 20 02:14:14 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50013 ssh2",
+          "Nov 20 02:14:15 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50014 ssh2",
+          "Nov 20 02:14:17 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50015 ssh2",
+          "Nov 20 02:14:18 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50016 ssh2",
+          "Nov 20 02:14:20 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50017 ssh2",
+          "Nov 20 02:14:22 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50018 ssh2",
+          "Nov 20 02:14:23 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50019 ssh2",
+          "Nov 20 02:14:24 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50020 ssh2",
+          "Nov 20 02:14:25 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50021 ssh2",
+          "Nov 20 02:14:26 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50022 ssh2",
+          "Nov 20 02:14:27 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50023 ssh2",
+          "Nov 20 02:14:28 portal sshd[2214]: Accepted password for neha from 203.0.113.77 port 50024 ssh2",
+          "Nov 20 02:18:58 portal sshd[2159]: Accepted password for priya from 198.51.100.8 port 46504 ssh2",
+          "Nov 20 02:25:13 portal sshd[1681]: Failed password for rahul from 198.51.100.8 port 40496 ssh2",
+          "Nov 20 02:29:12 portal sshd[1206]: Failed password for admin from 192.0.2.71 port 40358 ssh2",
+          "Nov 20 02:30:12 portal sshd[2145]: Failed password for priya from 198.51.100.8 port 46173 ssh2",
+          "Nov 20 02:34:31 portal sshd[2575]: Accepted password for admin from 100.64.20.15 port 44291 ssh2"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Switch on lockout",
+      "xp": 25,
+      "coins": 5,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "attack_stopped"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The portal now locks an account after 5 failed attempts. Run the same attack again."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "lock",
+              "title": "Lockout and rate limiting",
+              "text": "Few guesses allowed per minute: online attacks become hopeless."
+            },
+            {
+              "icon": "smartphone",
+              "title": "Multi-factor authentication",
+              "text": "A guessed password alone is not enough."
+            },
+            {
+              "icon": "key-round",
+              "title": "Strong, unique passwords",
+              "text": "Not on any list, so dictionaries fail."
+            },
+            {
+              "icon": "bell",
+              "title": "Alerting",
+              "text": "10 failures in a minute should page someone, not wait for Thursday."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "Your own login uses the same defence: 5 failures per account per 15 minutes (app/security/rate_limit.py). You saw it in Phase 1's tests."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "brute_force",
+        "mode": "safe",
+        "title": "Staff portal (lockout enabled)"
+      }
+    }
+  ]
+}

@@ -20,6 +20,7 @@
 
 .btn--primary { background: var(--lime-500); color: var(--text-on-accent); }
 .btn--primary:hover { background: var(--lime-400); box-shadow: var(--glow-lime); }
+.btn--primary[disabled], .btn--primary[disabled]:hover { background: var(--surface-3); color: var(--text-3); box-shadow: none; opacity: 1; }
 
 .btn--secondary { background: var(--surface-2); border-color: var(--line-2); color: var(--text-1); }
 .btn--secondary:hover { border-color: var(--cyan-400); background: var(--surface-3); }
@@ -204,6 +205,11 @@
 .strength-rules li.is-met .rule-on { display: block; }
 @media (max-width: 420px) { .strength-rules { grid-template-columns: 1fr; } }
 
+/* ---------- Breadcrumbs ---------- */
+.breadcrumbs { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); color: var(--text-3); flex-wrap: wrap; }
+.breadcrumbs a { color: var(--text-2); }
+.breadcrumbs .lucide { width: 14px; height: 14px; }
+
 /* ---------- Toasts ---------- */
 .toast-region {
   position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 100;
@@ -289,7 +295,7 @@
 @keyframes shimmer { to { background-position: -200% 0; } }
 
 /* ---------- Lists inside cards ---------- */
-.list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
 .list-row {
   display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm);

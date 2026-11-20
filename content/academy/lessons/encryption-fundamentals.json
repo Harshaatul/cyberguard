@@ -1,0 +1,213 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "encryption-fundamentals",
+  "title": "Encryption Fundamentals",
+  "difficulty": "beginner",
+  "est_minutes": 16,
+  "summary": "Encoding, encryption and hashing are not the same thing. Crack a classic cipher and see why modern keys are huge.",
+  "objectives": [
+    "Tell encoding, encryption and hashing apart",
+    "Break a Caesar cipher by trying keys",
+    "See the avalanche effect in a hash"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "A note in the canteen",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Two students pass notes in class using a secret code: each letter is moved three places forward in the alphabet. The teacher intercepts one: **\"Phhw ph dw wkh vhuyhu urrp dw qlqh\"**."
+        },
+        {
+          "type": "text",
+          "text": "This is the **Caesar cipher**, used by Julius Caesar over 2,000 years ago. By the end of this lesson you will break it yourself."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Encode, encrypt, hash",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "repeat",
+              "title": "Encoding (e.g. Base64)",
+              "text": "Changes the format so data can be sent safely. No key: anyone can reverse it. NOT security."
+            },
+            {
+              "icon": "lock",
+              "title": "Encryption (e.g. AES)",
+              "text": "Scrambles data with a key. Only someone with the right key can read it. Reversible."
+            },
+            {
+              "icon": "fingerprint",
+              "title": "Hashing (e.g. SHA-256)",
+              "text": "A one-way fingerprint. No key and no way back. Used to check integrity and store passwords."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**Symmetric** encryption uses one shared key (fast, used for the data). **Asymmetric** encryption uses a public key and a private key (used to agree on the shared key safely). HTTPS uses both."
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "Common mistake",
+          "text": "Base64 is not encryption. Storing passwords in Base64 is the same as storing them in plain text."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: what an eavesdropper sees",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Compare the same login sent over plain HTTP and over HTTPS."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "HTTP vs HTTPS on cafe Wi-Fi",
+        "frames": [
+          {
+            "caption": "You log in to a website over plain HTTP on cafe Wi-Fi.",
+            "attacker": "Sniffing the Wi-Fi",
+            "request": "POST /login  user=anu  pass=Sunset#2026",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "The eavesdropper reads everything, including the password.",
+            "attacker": "Captured: anu / Sunset#2026",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": true
+          },
+          {
+            "caption": "Now over HTTPS. The browser and server first agree on a secret key using public-key cryptography.",
+            "attacker": "Sniffing the Wi-Fi",
+            "request": "TLS handshake: certificate + key exchange",
+            "server": "Proves its identity with a certificate",
+            "data": "",
+            "focus": "server",
+            "alert": false,
+            "reset": true
+          },
+          {
+            "caption": "Everything after that is encrypted with the shared key (AES).",
+            "attacker": "",
+            "request": "17 03 03 00 4a 8f 2c e1 9b ... (unreadable)",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "The eavesdropper still sees traffic, but only random-looking bytes.",
+            "attacker": "Captured: 8f2ce19b77d0... useless",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          }
+        ],
+        "labels": {
+          "attacker": "Eavesdropper",
+          "request": "On the network",
+          "server": "Website",
+          "data": "-"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Break the Caesar cipher",
+      "xp": 75,
+      "coins": 15,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "decrypted",
+        "expected": "Meet me at the server room at nine"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The intercepted note is loaded below. A Caesar cipher has only 25 possible keys, so try shifts until the message becomes readable English. This is a brute-force attack on the key."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "crypto_lab",
+        "mode": "caesar",
+        "title": "Cipher lab",
+        "ciphertext": "Phhw ph dw wkh vhuyhu urrp dw qlqh"
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Spot the avalanche effect",
+      "xp": 10,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "avalanche_seen"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Hash a word, then change exactly ONE character and hash it again. A good hash changes completely, so nobody can work backwards from small differences."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "crypto_lab",
+        "mode": "hash",
+        "title": "Hash lab"
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Why modern encryption holds",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "You broke Caesar in seconds because it has 25 keys. AES-256 has 2^256 possible keys. That number is so large that all the computers on Earth could not try a meaningful fraction of them before the Sun burns out."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Use well-tested algorithms: AES-256-GCM for data, TLS 1.3 for connections.",
+            "Never invent your own encryption.",
+            "Protect the keys: encryption is only as strong as where the key is kept.",
+            "Hash passwords with slow algorithms (Argon2, bcrypt), never with plain SHA-256 or MD5."
+          ],
+          "ordered": false
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "Your login token is signed with HMAC-SHA256 using SECRET_KEY from .env. If that key leaked, an attacker could forge tokens. That is why it is never committed to Git."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "_comment": "Paths -> course -> chapters -> lesson order. 'unlock' says what must be completed first. 'planned' lessons are announced as coming soon.",
+  "paths": [
+    {
+      "slug": "fundamentals",
+      "title": "Cybersecurity Fundamentals",
+      "icon": "shield",
+      "description": "The ideas every security professional uses: CIA, threats, access, passwords and encryption.",
+      "course": {
+        "slug": "security-foundations",
+        "title": "Security Foundations",
+        "difficulty": "beginner",
+        "description": "Six short lessons that give you the vocabulary and the core defences.",
+        "xp_reward": 200,
+        "coin_reward": 50,
+        "badge": "foundations-graduate",
+        "chapters": [
+          {
+            "slug": "core-ideas",
+            "title": "Core ideas",
+            "quiz": "core-ideas",
+            "lessons": [
+              "intro-to-cybersecurity",
+              "cia-triad",
+              "threats-and-vulnerabilities"
+            ]
+          },
+          {
+            "slug": "protecting-access",
+            "title": "Protecting access",
+            "quiz": "protecting-access",
+            "lessons": [
+              "authentication-vs-authorization",
+              "password-security",
+              "encryption-fundamentals"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "network-security",
+      "title": "Network Security",
+      "icon": "network",
+      "unlock": {
+        "chapter": "core-ideas"
+      },
+      "description": "How computers talk, and how to watch and defend that traffic.",
+      "course": {
+        "slug": "networks-and-defence",
+        "title": "Networks and Defence",
+        "difficulty": "beginner",
+        "description": "IP addresses, ports, protocols, DNS, firewalls and traffic analysis.",
+        "badge": "network-guardian",
+        "chapters": [
+          {
+            "slug": "how-networks-talk",
+            "title": "How networks talk",
+            "lessons": [],
+            "planned": [
+              "Introduction to networks",
+              "IP addresses",
+              "Ports and protocols",
+              "TCP and UDP"
+            ]
+          },
+          {
+            "slug": "defending-the-network",
+            "title": "Defending the network",
+            "lessons": [],
+            "planned": [
+              "DNS",
+              "Firewalls",
+              "Network traffic analysis",
+              "Intrusion detection basics"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "web-security",
+      "title": "Web Application Security",
+      "icon": "globe",
+      "unlock": {
+        "chapter": "core-ideas"
+      },
+      "description": "How websites work under the hood, and how to build them safely.",
+      "course": {
+        "slug": "inside-a-web-app",
+        "title": "Inside a Web App",
+        "difficulty": "intermediate",
+        "description": "HTTP, requests and responses, cookies and sessions, input validation and secure coding.",
+        "chapters": [
+          {
+            "slug": "how-the-web-works",
+            "title": "How the web works",
+            "lessons": [],
+            "planned": [
+              "How websites work",
+              "HTTP and HTTPS",
+              "Request and response",
+              "Cookies and sessions"
+            ]
+          },
+          {
+            "slug": "building-it-safely",
+            "title": "Building it safely",
+            "lessons": [],
+            "planned": [
+              "Authentication vulnerabilities",
+              "Input validation",
+              "Secure coding"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "common-attacks",
+      "title": "Common Cyberattacks",
+      "icon": "crosshair",
+      "unlock": {
+        "course": "security-foundations"
+      },
+      "description": "Watch real attack techniques step by step, run them in sandboxes, then detect and stop them.",
+      "course": {
+        "slug": "attack-patterns",
+        "title": "Attack Patterns",
+        "difficulty": "intermediate",
+        "description": "The attacks every SOC analyst must recognise, each with a hands-on sandbox.",
+        "xp_reward": 200,
+        "coin_reward": 50,
+        "badge": "attack-analyst",
+        "chapters": [
+          {
+            "slug": "injection-attacks",
+            "title": "Injection attacks",
+            "quiz": "injection-attacks",
+            "lessons": [
+              "sql-injection",
+              "cross-site-scripting"
+            ]
+          },
+          {
+            "slug": "access-and-availability",
+            "title": "Access and availability",
+            "lessons": [
+              "brute-force"
+            ],
+            "planned": [
+              "DDoS attacks"
+            ]
+          },
+          {
+            "slug": "people-and-networks",
+            "title": "People and networks",
+            "lessons": [],
+            "planned": [
+              "Phishing",
+              "Malware concepts",
+              "Man-in-the-Middle concepts"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "security-operations",
+      "title": "Security Operations",
+      "icon": "radar",
+      "unlock": {
+        "course": "attack-patterns"
+      },
+      "description": "Work like a SOC analyst: monitor, investigate, respond and report.",
+      "course": {
+        "slug": "soc-analyst-essentials",
+        "title": "SOC Analyst Essentials",
+        "difficulty": "advanced",
+        "description": "Event monitoring, log analysis, threat classification, incident response and risk.",
+        "chapters": [
+          {
+            "slug": "the-soc",
+            "title": "The SOC",
+            "lessons": [],
+            "planned": [
+              "What a SOC is",
+              "Security event monitoring",
+              "Log analysis"
+            ]
+          },
+          {
+            "slug": "responding",
+            "title": "Responding",
+            "lessons": [],
+            "planned": [
+              "Threat classification",
+              "Incident response",
+              "Risk assessment",
+              "Security reporting"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

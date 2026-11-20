@@ -1,0 +1,79 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "Core ideas self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "scenario",
+      "prompt": "A hospital's patient database is encrypted by ransomware and doctors cannot open it. Which property is broken FIRST?",
+      "options": [
+        "Confidentiality",
+        "Integrity",
+        "Availability",
+        "Authentication"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: nobody can use the system, which is availability. (Many ransomware gangs also steal data, which breaks confidentiality too.)",
+      "explanation_incorrect": "Think about the immediate effect: the data still exists, unchanged, but nobody can use it.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q2",
+      "type": "mcq",
+      "prompt": "An unpatched blog plugin with a published CVE is a...",
+      "options": [
+        "Threat",
+        "Vulnerability",
+        "Control",
+        "Risk"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: it is a weakness that can be exploited.",
+      "explanation_incorrect": "Correct: it is a weakness that can be exploited.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q3",
+      "type": "true_false",
+      "prompt": "True or false: an event is only a security incident if data is actually stolen.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: an incident is anything that harms OR could harm confidentiality, integrity or availability, e.g. an exposed password.",
+      "explanation_incorrect": "Incidents include events that COULD cause harm, like a password posted publicly, even before anything is stolen.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "Risk is best described as:",
+      "options": [
+        "Number of vulnerabilities",
+        "Likelihood x impact",
+        "Number of attackers",
+        "Cost of controls"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: a likely attack on something valuable is high risk.",
+      "explanation_incorrect": "Correct: a likely attack on something valuable is high risk.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q5",
+      "type": "scenario",
+      "prompt": "In the ShopKart story, which single control would have stopped the attacker even after Ravi typed his password into the fake page?",
+      "options": [
+        "A stronger firewall",
+        "Multi-factor authentication on the admin panel",
+        "Antivirus on Ravi's laptop",
+        "Longer password"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: with MFA, the stolen password alone does not open the admin panel.",
+      "explanation_incorrect": "The attacker had Ravi's real password. What stops someone who has the right password but not the device?",
+      "difficulty": "medium"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "Injection attacks self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "mcq",
+      "prompt": "What does -- do in the SQL injection payload admin' --?",
+      "options": [
+        "Deletes the admin user",
+        "Starts a comment, so the rest of the query is ignored",
+        "Encrypts the query",
+        "Ends the database connection"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: everything after -- is ignored, including the password check.",
+      "explanation_incorrect": "Correct: everything after -- is ignored, including the password check.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q2",
+      "type": "mcq",
+      "prompt": "What is the proper fix for SQL injection?",
+      "options": [
+        "Remove quotes from input",
+        "Parameterised queries",
+        "Hide database errors",
+        "Use HTTPS"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: parameters keep data and code separate. Filtering quotes can always be bypassed somehow.",
+      "explanation_incorrect": "Correct: parameters keep data and code separate. Filtering quotes can always be bypassed somehow.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q3",
+      "type": "scenario",
+      "prompt": "A search page prints whatever is in ?q= back into the page without escaping. This is:",
+      "options": [
+        "Stored XSS",
+        "Reflected XSS",
+        "SQL injection",
+        "Brute force"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: the payload comes from the URL and is reflected back in the response.",
+      "explanation_incorrect": "Correct: the payload comes from the URL and is reflected back in the response.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "Which JavaScript line is safe for displaying a user's comment?",
+      "options": [
+        "box.innerHTML = comment",
+        "box.textContent = comment",
+        "document.write(comment)",
+        "eval(comment)"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: textContent always treats the value as text, never as HTML.",
+      "explanation_incorrect": "Correct: textContent always treats the value as text, never as HTML.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q5",
+      "type": "scenario",
+      "prompt": "In a web log, which request is most likely an injection attempt?",
+      "options": [
+        "GET /products?category=laptops",
+        "GET /search?q=laptop' UNION SELECT username,password FROM users--",
+        "POST /cart/add",
+        "GET /account/orders"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: a quote, UNION SELECT and -- inside a search parameter are classic SQL injection signatures.",
+      "explanation_incorrect": "Correct: a quote, UNION SELECT and -- inside a search parameter are classic SQL injection signatures.",
+      "difficulty": "easy"
+    }
+  ]
+}

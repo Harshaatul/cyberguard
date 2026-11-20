@@ -20,7 +20,9 @@ from sqlalchemy.orm import sessionmaker  # noqa: E402
 
 import app.models  # noqa: E402,F401
 from app.database import Base, build_engine, get_db  # noqa: E402
+from app.academy.content import sync_academy  # noqa: E402
 from app.gamification.seed import sync_badges  # noqa: E402
+from app.services.academy_service import sandbox_runs  # noqa: E402
 from app.main import app  # noqa: E402
 from app.security.rate_limit import ALL_LIMITERS  # noqa: E402
 
@@ -32,6 +34,7 @@ def db_session_factory(tmp_path):
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     with factory() as db:
         sync_badges(db)  # the server does this at startup; tests do it per database
+        sync_academy(db)
     yield factory
     engine.dispose()
 
@@ -46,7 +49,7 @@ def client(db_session_factory):
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
-    for limiter in ALL_LIMITERS:
+    for limiter in (*ALL_LIMITERS, sandbox_runs):
         limiter.reset()
     with TestClient(app) as test_client:
         test_client.get("/login")  # receive the CSRF cookie like a real browser would

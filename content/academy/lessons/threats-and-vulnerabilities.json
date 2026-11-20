@@ -1,0 +1,285 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "threats-and-vulnerabilities",
+  "title": "Threats, Vulnerabilities and Risk",
+  "difficulty": "beginner",
+  "est_minutes": 12,
+  "summary": "The vocabulary every analyst uses: threat, vulnerability, control and risk.",
+  "objectives": [
+    "Tell threats, vulnerabilities and controls apart",
+    "Explain risk as likelihood times impact",
+    "See how one unpatched weakness gets found by automated bots"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "The open window",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "You leave your bedroom window open while you go to college. A thief walking past notices it. You come home and your laptop is gone."
+        },
+        {
+          "type": "text",
+          "text": "The **open window** was the vulnerability. The **thief** was the threat. **Locking the window** would have been the control. And the **risk** depended on how likely a thief was to pass by, and how much the laptop was worth."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Four words analysts use every day",
+      "blocks": [
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "Threat",
+              "sub": "who could attack",
+              "tone": "red"
+            },
+            {
+              "label": "exploits",
+              "sub": "",
+              "tone": "muted"
+            },
+            {
+              "label": "Vulnerability",
+              "sub": "a weakness",
+              "tone": "amber"
+            },
+            {
+              "label": "causing",
+              "sub": "",
+              "tone": "muted"
+            },
+            {
+              "label": "Impact",
+              "sub": "the damage",
+              "tone": "red"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "user-x",
+              "title": "Threat",
+              "text": "Someone or something that could cause harm: a criminal gang, a bot, a careless insider."
+            },
+            {
+              "icon": "bug",
+              "title": "Vulnerability",
+              "text": "A weakness that can be used: an unpatched plugin, a default password, an open storage bucket."
+            },
+            {
+              "icon": "shield-check",
+              "title": "Control",
+              "text": "Something that reduces risk: patching, MFA, firewalls, training."
+            },
+            {
+              "icon": "gauge",
+              "title": "Risk",
+              "text": "Likelihood x impact. A likely attack on something valuable is high risk."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "Vulnerabilities have names",
+          "text": "Public weaknesses get a CVE number, such as CVE-2021-44228 (Log4Shell). Attackers scan the whole internet for them within hours of publication."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: a bot finds an unpatched site",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Nobody chose to target this website. A bot scanning the internet found it automatically."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Automated exploitation",
+        "frames": [
+          {
+            "caption": "A security update for a popular blog plugin is published, along with the CVE.",
+            "attacker": "Reads CVE details",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "The attacker's bot scans millions of websites for the old plugin version.",
+            "attacker": "",
+            "request": "GET /wp-content/plugins/gallery/readme.txt",
+            "server": "Version 2.1 (vulnerable)",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The college club website never installed the update.",
+            "attacker": "",
+            "request": "",
+            "server": "Plugin 2.1, last updated 14 months ago",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "The bot sends the exploit and uploads a hidden page.",
+            "attacker": "",
+            "request": "POST /wp-admin/upload  file=shell.php",
+            "server": "Upload accepted",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "The site now spreads malware to visitors. A 5-minute update would have prevented it.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Visitors redirected to malware",
+            "focus": "data",
+            "alert": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "What travels",
+          "server": "Victim system",
+          "data": "Data at risk"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Sort the security words",
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "vuln",
+          "b": "threat",
+          "c": "control",
+          "d": "vuln",
+          "e": "threat",
+          "f": "control",
+          "g": "threat",
+          "h": "vuln"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Put each item where it belongs."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Threat, vulnerability or control?",
+        "buckets": [
+          {
+            "id": "threat",
+            "label": "Threat",
+            "icon": "user-x"
+          },
+          {
+            "id": "vuln",
+            "label": "Vulnerability",
+            "icon": "bug"
+          },
+          {
+            "id": "control",
+            "label": "Control",
+            "icon": "shield-check"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "Blog plugin not updated for a year"
+          },
+          {
+            "id": "b",
+            "text": "Ransomware gang"
+          },
+          {
+            "id": "c",
+            "text": "Weekly patching routine"
+          },
+          {
+            "id": "d",
+            "text": "Router still uses admin / admin"
+          },
+          {
+            "id": "e",
+            "text": "Disgruntled former employee"
+          },
+          {
+            "id": "f",
+            "text": "Multi-factor authentication"
+          },
+          {
+            "id": "g",
+            "text": "Phishing campaign targeting students"
+          },
+          {
+            "id": "h",
+            "text": "Cloud storage bucket readable by anyone"
+          }
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Risk decides what to fix first",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Security teams never have time to fix everything. They rank work by **risk = likelihood x impact**."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "flame",
+              "title": "High likelihood, high impact",
+              "text": "Fix now. Example: an internet-facing server with a known CVE."
+            },
+            {
+              "icon": "clock",
+              "title": "Low likelihood, high impact",
+              "text": "Plan for it. Example: a fire in the server room: backups off-site."
+            },
+            {
+              "icon": "check",
+              "title": "Low likelihood, low impact",
+              "text": "Accept or monitor. Example: the canteen menu page going offline."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Coming up",
+          "text": "In the Security Operations path you will score real risks with a risk matrix."
+        }
+      ]
+    }
+  ]
+}

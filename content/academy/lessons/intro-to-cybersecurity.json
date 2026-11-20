@@ -1,0 +1,275 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "intro-to-cybersecurity",
+  "title": "Introduction to Cybersecurity",
+  "difficulty": "beginner",
+  "est_minutes": 12,
+  "summary": "What cybersecurity protects, who attacks, and how one email can become a data breach.",
+  "objectives": [
+    "Explain what cybersecurity protects",
+    "Follow a real attack from first click to breach",
+    "Tell a security incident apart from an ordinary IT problem"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Monday morning at ShopKart",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "ShopKart is a small online store with 12 employees and 40,000 customers. On Monday morning its accountant, Ravi, gets an email that looks like it comes from the bank: **\"Unusual activity. Verify your account within 24 hours.\"**"
+        },
+        {
+          "type": "text",
+          "text": "Ravi clicks the link and types his work password into a page that looks exactly like the bank's login. By Wednesday, customer names, phone numbers and addresses are for sale online."
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "This is the most common way breaches start",
+          "text": "Most breaches involve a human step such as clicking a link, reusing a password or misconfiguring a system. Attackers go for the easiest door, not the hardest."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "What cybersecurity actually protects",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Cybersecurity is the practice of protecting **systems, data and people** from digital attacks. Every security problem has the same four parts:"
+        },
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "Attacker",
+              "sub": "wants something",
+              "tone": "red"
+            },
+            {
+              "label": "Weakness",
+              "sub": "a way in",
+              "tone": "amber"
+            },
+            {
+              "label": "Asset",
+              "sub": "what has value",
+              "tone": "cyan"
+            },
+            {
+              "label": "Impact",
+              "sub": "the damage",
+              "tone": "red"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "database",
+              "title": "Assets",
+              "text": "Anything worth protecting: customer data, money, reputation, the website staying online."
+            },
+            {
+              "icon": "user-x",
+              "title": "Threats",
+              "text": "Who or what could cause harm: criminals, insiders, automated bots, even accidents."
+            },
+            {
+              "icon": "shield-check",
+              "title": "Controls",
+              "text": "What we put in the way: passwords, MFA, backups, training, monitoring."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Remember",
+          "text": "Security is never \"done\". It is about making attacks expensive enough that attackers give up or get caught."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: from one click to a breach",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Step through the ShopKart attack one move at a time. Watch which column changes at each step."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "ShopKart breach timeline",
+        "frames": [
+          {
+            "caption": "The attacker sends a fake bank email to every address on ShopKart's website.",
+            "attacker": "Sends 12 emails: \"Verify your account\"",
+            "request": "Email with link to bank-secure-verify.example",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "Ravi clicks. The page looks real, so he types his work email and password.",
+            "attacker": "",
+            "request": "POST /login  user=ravi@shopkart  pass=Monsoon2024",
+            "server": "Fake login page saves the password",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "Ravi used the same password for the store's admin panel. The attacker tries it.",
+            "attacker": "Logs in to admin.shopkart.example as ravi",
+            "request": "",
+            "server": "Admin panel: login OK (no MFA)",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "Inside the admin panel, exporting customers is one button.",
+            "attacker": "",
+            "request": "",
+            "server": "Export customers.csv",
+            "data": "40,000 rows: name, phone, address",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Two days later a customer reports spam calls and the data appears on a forum. The breach is discovered.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Customer data for sale online",
+            "focus": "data",
+            "alert": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "What travels",
+          "server": "Victim system",
+          "data": "Data at risk"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Spot the security incidents",
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "incident",
+          "b": "normal",
+          "c": "incident",
+          "d": "normal",
+          "e": "incident",
+          "f": "normal"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Not every IT problem is a security incident. An **incident** is an event that harms, or could harm, the confidentiality, integrity or availability of data or systems. Drag each card, or click it and then a column."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Incident or normal IT problem?",
+        "buckets": [
+          {
+            "id": "incident",
+            "label": "Security incident",
+            "icon": "shield-alert"
+          },
+          {
+            "id": "normal",
+            "label": "Normal IT problem",
+            "icon": "wrench"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "An employee's password is posted on a public website"
+          },
+          {
+            "id": "b",
+            "text": "The office printer is out of toner"
+          },
+          {
+            "id": "c",
+            "text": "Thousands of login attempts hit the admin page overnight"
+          },
+          {
+            "id": "d",
+            "text": "A laptop is slow after a Windows update"
+          },
+          {
+            "id": "e",
+            "text": "A former employee can still open the company's cloud drive"
+          },
+          {
+            "id": "f",
+            "text": "The website is down because the hosting bill was not paid"
+          }
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "How ShopKart could have stopped it",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "No single control stops every attack. Security teams use **defence in depth**: several layers, so one failure is caught by the next."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "mail-warning",
+              "title": "Training",
+              "text": "Ravi learns to check the real web address before typing a password."
+            },
+            {
+              "icon": "key-round",
+              "title": "Unique passwords",
+              "text": "A different password for the admin panel means the stolen one opens nothing else."
+            },
+            {
+              "icon": "smartphone",
+              "title": "Multi-factor authentication",
+              "text": "Even with the password, the attacker lacks Ravi's phone code."
+            },
+            {
+              "icon": "radar",
+              "title": "Monitoring",
+              "text": "An alert on \"40,000 rows exported at 2 am\" catches it in minutes, not days."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "Every one of these layers has its own lesson or lab later. You will build the monitoring side yourself in the Security Events module."
+        }
+      ]
+    }
+  ]
+}

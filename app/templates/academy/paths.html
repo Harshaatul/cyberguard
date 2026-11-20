@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Training Academy{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/pages/academy.css">{% endblock %}
+
+{% block content %}
+<div class="academy-hero">
+  <div>
+    <span class="eyebrow">Training Academy</span>
+    <h1>Learn it. Run it. Catch it.</h1>
+    <p class="muted">Five learning paths. Every attack lesson takes you from the story, through a replay and a live sandbox, to detecting and fixing it.</p>
+  </div>
+  <div class="academy-stats" id="academy-stats"></div>
+</div>
+<div class="path-grid" id="path-grid" aria-busy="true">
+  <div class="card skeleton skeleton--block"></div><div class="card skeleton skeleton--block"></div><div class="card skeleton skeleton--block"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/academy-paths.js"></script>{% endblock %}

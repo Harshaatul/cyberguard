@@ -1,0 +1,267 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "authentication-vs-authorization",
+  "title": "Authentication vs Authorization",
+  "difficulty": "beginner",
+  "est_minutes": 14,
+  "summary": "Proving who you are versus what you are allowed to do, and the bug that happens when apps forget the second.",
+  "objectives": [
+    "Explain authentication and authorization with an everyday example",
+    "Recognise broken access control (IDOR)",
+    "Read the one line of code that fixes it"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "The hotel key card",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "At a hotel, the front desk checks your ID before giving you a key card. That is **authentication**: proving who you are."
+        },
+        {
+          "type": "text",
+          "text": "Your card then opens room 304 and the gym, but not room 305 or the manager's office. That is **authorization**: deciding what you are allowed to do."
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "The most common web flaw",
+          "text": "Broken access control, where apps authenticate you correctly but forget to check authorization, has been number 1 on the OWASP Top 10 since 2021."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Who are you? What can you do?",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "key-round",
+              "title": "Something you know",
+              "text": "Password, PIN, security question"
+            },
+            {
+              "icon": "smartphone",
+              "title": "Something you have",
+              "text": "Phone with an OTP app, hardware key, smart card"
+            },
+            {
+              "icon": "fingerprint",
+              "title": "Something you are",
+              "text": "Fingerprint, face, voice"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Using two different kinds together is **multi-factor authentication (MFA)**. A stolen password alone is then not enough."
+        },
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "Log in",
+              "sub": "authentication",
+              "tone": "cyan"
+            },
+            {
+              "label": "Get token",
+              "sub": "proves identity",
+              "tone": "muted"
+            },
+            {
+              "label": "Each request",
+              "sub": "authorization check",
+              "tone": "lime"
+            },
+            {
+              "label": "Allow or deny",
+              "sub": "",
+              "tone": "muted"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "Your login cookie proves who you are. Then require_admin() in app/dependencies.py checks your role on EVERY admin request: that is authorization."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: reading someone else's invoice",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Priya is a real customer and is properly logged in. Watch what happens when she changes one number in the address bar."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Insecure Direct Object Reference (IDOR)",
+        "frames": [
+          {
+            "caption": "Priya logs in normally. Authentication works.",
+            "attacker": "priya (a normal customer)",
+            "request": "POST /login",
+            "server": "Password correct, token issued",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "She opens her own invoice.",
+            "attacker": "",
+            "request": "GET /invoices/1041",
+            "server": "SELECT * FROM invoices WHERE id = 1041",
+            "data": "Invoice 1041: Priya, Rs 2,499",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "She notices the number in the address bar and changes 1041 to 1042.",
+            "attacker": "Edits the URL",
+            "request": "GET /invoices/1042",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "The server checks that she is logged in, but not WHOSE invoice it is.",
+            "attacker": "",
+            "request": "",
+            "server": "SELECT * FROM invoices WHERE id = 1042",
+            "data": "Invoice 1042: Rahul, address, phone",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "A script could now download all 50,000 invoices. Authentication was fine; authorization was missing.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Every customer's invoice exposed",
+            "focus": "data",
+            "alert": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "HTTP request",
+          "server": "Server code",
+          "data": "Database"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Authentication or authorization?",
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "authn",
+          "b": "authz",
+          "c": "authn",
+          "d": "authz",
+          "e": "authn",
+          "f": "authz"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Decide whether each check answers \"who are you?\" or \"what may you do?\"."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Which question does it answer?",
+        "buckets": [
+          {
+            "id": "authn",
+            "label": "Authentication: who are you?",
+            "icon": "fingerprint"
+          },
+          {
+            "id": "authz",
+            "label": "Authorization: what may you do?",
+            "icon": "lock"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "Typing your password on the login page"
+          },
+          {
+            "id": "b",
+            "text": "Hiding the Admin Panel from trainees"
+          },
+          {
+            "id": "c",
+            "text": "Unlocking your phone with your face"
+          },
+          {
+            "id": "d",
+            "text": "You can read a shared file but not edit it"
+          },
+          {
+            "id": "e",
+            "text": "Entering the 6-digit code from your OTP app"
+          },
+          {
+            "id": "f",
+            "text": "Checking that invoice 1042 belongs to the logged-in user"
+          }
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "The fix is one condition",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The fix is to check ownership on every request. Never trust an id just because it came from a logged-in user."
+        },
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Vulnerable",
+              "lang": "python",
+              "code": "@router.get(\"/invoices/{invoice_id}\")\ndef get_invoice(invoice_id: int, user = Depends(get_current_user)):\n    # Logged in? Yes. Whose invoice? Never checked!\n    return db.get(Invoice, invoice_id)",
+              "tone": "bad"
+            },
+            {
+              "label": "Fixed",
+              "lang": "python",
+              "code": "@router.get(\"/invoices/{invoice_id}\")\ndef get_invoice(invoice_id: int, user = Depends(get_current_user)):\n    invoice = db.get(Invoice, invoice_id)\n    if invoice is None or invoice.owner_id != user.id:\n        raise HTTPException(404)   # 404, so attackers can't even tell it exists\n    return invoice",
+              "tone": "good"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Remember",
+          "text": "Authenticate once, authorize every single time."
+        }
+      ]
+    }
+  ]
+}

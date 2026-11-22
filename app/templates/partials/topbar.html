@@ -5,10 +5,10 @@
 
   <div class="hud" aria-label="Player status">
     <div class="hud-block hud-block--level" title="Level {{ progress.level }}">
-      <div class="hex">{{ progress.level }}</div>
+      <div class="hex" data-hud="level">{{ progress.level }}</div>
       <div class="hud-stack">
         <span class="hud-label">Level</span>
-        <span class="hud-value">{{ progress.level }}</span>
+        <span class="hud-value" data-hud="level">{{ progress.level }}</span>
       </div>
     </div>
 
@@ -16,13 +16,13 @@
       <div class="hud-stack">
         <div class="hud-xp-row">
           <span class="hud-label">XP</span>
-          <span class="hud-xp-numbers">
+          <span class="hud-xp-numbers" data-hud="xp">
             {% if progress.xp_for_next %}{{ progress.xp_into_level }} / {{ progress.xp_for_next }}{% else %}MAX{% endif %}
           </span>
         </div>
         <div class="progress progress--xp" role="progressbar" aria-label="XP to next level"
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.percent }}">
-          <div class="progress-fill" data-progress="{{ progress.percent }}"></div>
+          <div class="progress-fill" data-hud="xp-fill" data-progress="{{ progress.percent }}"></div>
         </div>
       </div>
     </div>
@@ -31,7 +31,7 @@
       <i data-lucide="shield-check" class="hud-icon"></i>
       <div class="hud-stack">
         <span class="hud-label">Rank</span>
-        <span class="hud-value">{{ progress.rank_title }}</span>
+        <span class="hud-value" data-hud="rank">{{ progress.rank_title }}</span>
       </div>
     </div>
 
@@ -39,7 +39,7 @@
       <i data-lucide="coins" class="hud-icon hud-icon--coin"></i>
       <div class="hud-stack">
         <span class="hud-label">Coins</span>
-        <span class="hud-value">{{ user.profile.coins }}</span>
+        <span class="hud-value" data-hud="coins">{{ user.profile.coins }}</span>
       </div>
     </div>
 
@@ -47,7 +47,7 @@
       <i data-lucide="flame" class="hud-icon hud-icon--flame"></i>
       <div class="hud-stack">
         <span class="hud-label">Streak</span>
-        <span class="hud-value">{{ user.profile.current_streak }} {{ "day" if user.profile.current_streak == 1 else "days" }}</span>
+        <span class="hud-value" data-hud="streak">{{ user.profile.current_streak }} {{ "day" if user.profile.current_streak == 1 else "days" }}</span>
       </div>
     </div>
   </div>

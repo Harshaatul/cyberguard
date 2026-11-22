@@ -1,0 +1,77 @@
+/* CyberGuard OS terminal (js/components/terminal.js). Used on the lab page and inside lessons. */
+
+.term {
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  background: var(--surface-inset); border: 1px solid var(--line-2); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card); transition: border-color var(--dur-fast);
+}
+.term:focus-within { border-color: rgba(143, 214, 31, 0.45); }
+
+.term-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: 6px 8px 6px var(--space-4); background: #0a1221; border-bottom: 1px solid var(--line-1);
+}
+.term-title { display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-2); }
+.term-title .lucide { width: 16px; height: 16px; color: var(--lime-400); flex-shrink: 0; }
+.term-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.term-actions { display: flex; align-items: center; gap: 4px; }
+.term-actions .icon-btn { width: 32px; height: 32px; }
+.term-actions .icon-btn .lucide { width: 16px; height: 16px; }
+
+.term-status {
+  display: inline-flex; align-items: center; gap: 6px; margin-right: var(--space-2); padding: 2px 10px;
+  border: 1px solid var(--line-1); border-radius: var(--radius-pill);
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-3);
+}
+.term-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+.term-status[data-state="online"] { color: var(--text-2); }
+.term-status[data-state="online"] .term-dot { background: var(--green-400); box-shadow: 0 0 0 3px var(--green-tint); }
+.term-status[data-state="connecting"] .term-dot { background: var(--amber-400); animation: term-pulse 1s ease-in-out infinite; }
+.term-status[data-state="offline"] .term-dot { background: var(--red-500); }
+@keyframes term-pulse { 50% { opacity: 0.3; } }
+
+.term-screen {
+  height: 560px; overflow-y: auto; padding: var(--space-4) var(--space-4) var(--space-5);
+  font-family: var(--font-mono); font-size: 13.5px; line-height: 1.6; color: #cfdbee; cursor: text;
+  scrollbar-color: var(--line-2) transparent;
+}
+.term--compact .term-screen { height: 430px; font-size: 13px; }
+.term-out, .term-echo { white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-echo { color: var(--text-1); }
+.term-cmd { color: var(--text-1); }
+.term-ctrl { color: var(--text-3); margin-left: 2px; }
+.term-motd { color: var(--text-2); margin-bottom: var(--space-2); }
+.term-note { color: var(--text-3); font-style: italic; }
+.term-error { color: var(--red-400); }
+
+.term-prompt { white-space: pre; flex-shrink: 0; }
+.term-p-user { color: var(--lime-400); font-weight: 500; }
+.term-p-path { color: #6cb4ff; font-weight: 500; }
+.term-input-row { display: flex; align-items: baseline; }
+.term-input {
+  flex: 1; width: 0; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent;
+  color: var(--text-1); font: inherit; caret-color: var(--lime-400);
+}
+.term-input:focus, .term-input:focus-visible { outline: none; box-shadow: none; }
+.term-input-row.is-busy .term-prompt, .term-input:focus, .term-input:focus-visible { outline: none; box-shadow: none; }
+.term-input-row.is-busy .term-input { opacity: 0.35; }
+
+/* Colours the server asks for with ANSI codes (like a real Linux terminal) */
+.ansi-b { font-weight: 500; }
+.ansi-d { opacity: 0.6; }
+.ansi-fg-30, .ansi-fg-90 { color: var(--text-3); }
+.ansi-fg-31, .ansi-fg-91 { color: var(--red-400); }
+.ansi-fg-32, .ansi-fg-92 { color: var(--green-400); }
+.ansi-fg-33, .ansi-fg-93 { color: var(--amber-400); }
+.ansi-fg-34, .ansi-fg-94 { color: #6cb4ff; }
+.ansi-fg-35, .ansi-fg-95 { color: var(--purple-400); }
+.ansi-fg-36, .ansi-fg-96 { color: var(--cyan-400); }
+.ansi-fg-37, .ansi-fg-97 { color: var(--text-1); }
+
+@media (max-width: 760px) {
+  .term-screen { height: 62vh; font-size: 13px; padding: var(--space-3); }
+  .term--compact .term-screen { height: 52vh; }
+  .term-input { font-size: 16px; } /* stops phones zooming in when you tap the input */
+  .term-status-label { display: none; }
+  .term-status { margin-right: 0; padding: 6px; }
+}

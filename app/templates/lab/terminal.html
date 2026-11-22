@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}CyberGuard OS{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="/static/css/terminal.css">
+<link rel="stylesheet" href="/static/css/pages/lab-terminal.css">
+{% endblock %}
+
+{% block content %}
+<div class="os-hero">
+  <div>
+    <span class="eyebrow">Practice lab</span>
+    <h1>CyberGuard OS</h1>
+    <p class="muted">A simulated Linux workstation with a live case to investigate. Type real commands, read real-looking evidence, and nothing ever leaves the lab.</p>
+  </div>
+  <div class="os-stats" id="os-stats" aria-live="polite"></div>
+</div>
+
+<div class="os-layout" id="terminal-app">
+  <section class="os-main" aria-label="Terminal">
+    <div id="terminal-mount"></div>
+    <ul class="os-facts">
+      <li><i data-lucide="shield-check"></i><span><strong>Sandboxed.</strong> Commands run inside CyberGuard, never on your computer.</span></li>
+      <li><i data-lucide="wifi-off"></i><span><strong>Offline.</strong> Only the lab network 10.10.20.0/24 answers.</span></li>
+      <li><i data-lucide="rotate-ccw"></i><span><strong>Undo anything.</strong> <code>cg reset</code> puts the machine back.</span></li>
+    </ul>
+  </section>
+
+  <aside class="card os-guide" id="os-guide" aria-label="Field Guide" aria-busy="true">
+    <div class="skeleton skeleton--block"></div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/lab-terminal.js"></script>{% endblock %}

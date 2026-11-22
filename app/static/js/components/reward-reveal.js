@@ -21,12 +21,18 @@ function countUp(node, target, duration = 900) {
   requestAnimationFrame(step);
 }
 
+/** Tell the top bar to fetch the player's new level, XP and coins from the server. */
+export function announceProgress() {
+  window.dispatchEvent(new Event("cg:progress"));
+}
+
 export function showReward(reward) {
   return new Promise((resolve) => {
     if (!reward || (reward.xp === 0 && reward.coins === 0 && reward.badges.length === 0)) {
       resolve();
       return;
     }
+    announceProgress();
 
     const xpValue = el("span", { class: "reward-total-value" }, "+0");
     const coinValue = el("span", { class: "reward-total-value" }, "+0");

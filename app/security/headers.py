@@ -27,7 +27,7 @@ CONTENT_SECURITY_POLICY = "; ".join(
         "style-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
-        "connect-src 'self' ws: wss:",
+        "connect-src 'self'",  # 'self' also covers our own WebSocket (ws://same-host)
         "frame-src 'self'",
         "frame-ancestors 'self'",
         "base-uri 'self'",

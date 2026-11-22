@@ -20,22 +20,27 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def get_optional_user(request: Request, db: Session = Depends(get_db)) -> User | None:
-    """Return the logged-in user, or None for anonymous visitors."""
-    token = request.cookies.get(get_settings().access_cookie_name)
+def user_from_token(db: Session, token: str | None) -> tuple[User | None, dict | None]:
+    """Check a login token (from the cookie). Returns (user, token payload), or (None, None)."""
     if not token:
-        return None
+        return None, None
     payload = decode_access_token(token)
     if payload is None:
-        return None
+        return None, None
     try:
         user_id = int(payload["sub"])
     except (KeyError, ValueError):
-        return None
+        return None, None
     user = db.get(User, user_id)
     # Reject tokens for deleted/disabled users, or issued before the last password change.
     if user is None or not user.is_active or payload.get("tv") != user.token_version:
-        return None
+        return None, None
+    return user, payload
+
+
+def get_optional_user(request: Request, db: Session = Depends(get_db)) -> User | None:
+    """Return the logged-in user, or None for anonymous visitors."""
+    user, _payload = user_from_token(db, request.cookies.get(get_settings().access_cookie_name))
     return user
 
 

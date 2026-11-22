@@ -1,0 +1,449 @@
+{
+ "log_category": "logs",
+ "categories": [
+  {
+   "key": "basics",
+   "title": "First steps",
+   "description": "Move around the machine and read files."
+  },
+  {
+   "key": "logs",
+   "title": "Log detective",
+   "description": "Find attacks hidden in thousands of log lines."
+  },
+  {
+   "key": "forensics",
+   "title": "Evidence room",
+   "description": "Find out what suspicious files really are."
+  },
+  {
+   "key": "network",
+   "title": "Network recon",
+   "description": "Map the lab network and find what is exposed."
+  }
+ ],
+ "challenges": [
+  {
+   "key": "read-readme",
+   "category": "basics",
+   "title": "Read the welcome note",
+   "brief": "Your home folder has a file called README.txt. Print it on the screen.",
+   "why": "Reading files from the command line is the first skill every analyst needs.",
+   "learn": [
+    "ls",
+    "cat"
+   ],
+   "check": {
+    "reads": [
+     "/home/trainee/README.txt"
+    ]
+   },
+   "hints": [
+    "Type ls to see the files in your current folder.",
+    "cat prints a file. Give it the file name.",
+    "Run:  cat README.txt"
+   ]
+  },
+  {
+   "key": "open-case-file",
+   "category": "basics",
+   "title": "Open your case file",
+   "brief": "A case has been assigned to you. Its file is somewhere inside the notes folder. Go there and read it.",
+   "why": "cd and ls are how you find your way around any Linux server.",
+   "learn": [
+    "cd",
+    "ls",
+    "cat"
+   ],
+   "check": {
+    "reads": [
+     "/home/trainee/notes/case-CG-1123.txt"
+    ]
+   },
+   "hints": [
+    "cd notes moves you into the notes folder. ls shows what is inside.",
+    "Press Tab after typing the first letters of a file name: it completes it for you.",
+    "Run:  cat notes/case-CG-1123.txt"
+   ]
+  },
+  {
+   "key": "hidden-note",
+   "category": "basics",
+   "title": "Find the hidden note",
+   "brief": "The previous analyst left a note in your home folder, but plain ls does not show it. Find it and read it.",
+   "why": "Names starting with a dot are hidden. Attackers love hiding tools in them; defenders must always look.",
+   "learn": [
+    "ls",
+    "cat"
+   ],
+   "check": {
+    "reads": [
+     "/home/trainee/.analyst_notes"
+    ]
+   },
+   "hints": [
+    "ls -a shows hidden files too (their names start with a dot).",
+    "Look for a file that starts with .analyst",
+    "Run:  cat ~/.analyst_notes"
+   ]
+  },
+  {
+   "key": "count-failures",
+   "category": "logs",
+   "title": "Count the failed logins",
+   "brief": "portal.lab's login log is /var/log/auth.log. How many 'Failed password' lines does it contain? Make the terminal print the number.",
+   "why": "Counting is the first question in any incident: is this a few typos, or an attack?",
+   "learn": [
+    "grep",
+    "wc"
+   ],
+   "check": {
+    "reads": [
+     "/var/log/auth.log"
+    ],
+    "output_regex": "^\\s*425\\s*$"
+   },
+   "hints": [
+    "grep \"Failed password\" /var/log/auth.log shows only those lines.",
+    "A pipe | sends the lines to another command. wc -l counts lines.",
+    "Run:  grep \"Failed password\" /var/log/auth.log | wc -l   (or grep -c)"
+   ]
+  },
+  {
+   "key": "top-attacker",
+   "category": "logs",
+   "title": "Rank the attacking addresses",
+   "brief": "Which IP address has the most failed logins? Build a ranking: the failed lines, only the IP column, sorted and counted.",
+   "why": "grep | awk | sort | uniq -c | sort -rn is the classic 'top talkers' pipeline used in every SOC.",
+   "learn": [
+    "grep",
+    "awk",
+    "sort",
+    "uniq"
+   ],
+   "check": {
+    "reads": [
+     "/var/log/auth.log"
+    ],
+    "commands": [
+     "uniq"
+    ],
+    "output_regex": "^\\s*412\\s+203\\.0\\.113\\.77\\s*$"
+   },
+   "hints": [
+    "Look at one failed line: the IP is the 11th word, so awk '{print $11}' prints just the IP.",
+    "uniq -c counts repeated lines, but only neighbours: sort first. Then sort -rn puts the biggest on top.",
+    "Run:  grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn"
+   ]
+  },
+  {
+   "key": "attack-succeeded",
+   "category": "logs",
+   "title": "Did the attacker get in?",
+   "brief": "A brute force attack is only an incident if it worked. Find out whether the top attacking address ever logged in successfully.",
+   "why": "Many failures then one 'Accepted' means a compromised account: it must be locked and reset now.",
+   "learn": [
+    "grep"
+   ],
+   "check": {
+    "reads": [
+     "/var/log/auth.log"
+    ],
+    "commands": [
+     "grep"
+    ],
+    "output_regex": "Accepted password for neha from 203\\.0\\.113\\.77",
+    "max_lines": 20
+   },
+   "hints": [
+    "Successful logins say \"Accepted password\".",
+    "You can pipe grep into grep to apply two filters.",
+    "Run:  grep Accepted /var/log/auth.log | grep 203.0.113.77"
+   ]
+  },
+  {
+   "key": "sqli-hunt",
+   "category": "logs",
+   "title": "Find the SQL injection",
+   "brief": "Someone attacked shop.lab's database through its web pages. Find the requests in /var/log/shop/access.log that contain SQL injection and the address they came from.",
+   "why": "SQL injection hides inside normal-looking web requests. Knowing its fingerprints (UNION, OR 1=1, quotes) lets you spot it.",
+   "learn": [
+    "grep",
+    "head"
+   ],
+   "check": {
+    "reads": [
+     "/var/log/shop/access.log"
+    ],
+    "commands": [
+     "grep"
+    ],
+    "output_contains": [
+     "185.220.101.47"
+    ],
+    "output_regex": "(?i)union",
+    "max_lines": 30
+   },
+   "hints": [
+    "Web addresses are encoded in logs: a space becomes %20 and a quote ' becomes %27. Search for a single word.",
+    "UNION is a classic SQL injection word. grep -i ignores upper/lower case.",
+    "Run:  grep -i union /var/log/shop/access.log"
+   ]
+  },
+  {
+   "key": "xss-hunt",
+   "category": "logs",
+   "title": "Spot the XSS in the blog",
+   "brief": "The blog's comment log is /var/log/blog/comments.log. One visitor posts code instead of comments. Show only the malicious comments.",
+   "why": "Stored XSS turns a website against its own visitors. Script tags and event handlers in user input are the tell.",
+   "learn": [
+    "grep"
+   ],
+   "check": {
+    "reads": [
+     "/var/log/blog/comments.log"
+    ],
+    "commands": [
+     "grep"
+    ],
+    "output_regex": "45\\.155\\.205\\.233.*<(script|img|svg|a )",
+    "max_lines": 10
+   },
+   "hints": [
+    "Malicious comments contain HTML tags such as <script> or attributes such as onerror.",
+    "grep -E lets you search for several words at once: a|b|c. Put the pattern in quotes.",
+    "Run:  grep -E \"<script|onerror|onload|javascript:\" /var/log/blog/comments.log"
+   ]
+  },
+  {
+   "key": "unmask-invoice",
+   "category": "forensics",
+   "title": "Unmask the invoice",
+   "brief": "Neha received ~/evidence/Invoice_Nov.pdf by email. Find out what kind of file it REALLY is, without opening it.",
+   "why": "Attackers disguise programs as documents. The file name can lie; the content cannot.",
+   "learn": [
+    "file",
+    "ls"
+   ],
+   "check": {
+    "commands": [
+     "file"
+    ],
+    "reads": [
+     "/home/trainee/evidence/Invoice_Nov.pdf"
+    ],
+    "output_contains": [
+     "PE32"
+    ]
+   },
+   "hints": [
+    "The file command looks at what is inside a file, not at its name.",
+    "Go to the evidence folder first, or use the full path.",
+    "Run:  file ~/evidence/Invoice_Nov.pdf"
+   ]
+  },
+  {
+   "key": "strings-c2",
+   "category": "forensics",
+   "title": "Find the attacker's server",
+   "brief": "The fake invoice is a program. Without running it, find the IP address of the server it contacts.",
+   "why": "strings pulls readable text out of a program. It often reveals the 'command and control' server.",
+   "learn": [
+    "strings",
+    "grep"
+   ],
+   "check": {
+    "commands": [
+     "strings"
+    ],
+    "reads": [
+     "/home/trainee/evidence/Invoice_Nov.pdf"
+    ],
+    "output_contains": [
+     "10.10.20.66"
+    ]
+   },
+   "hints": [
+    "strings prints every readable piece of text inside a file.",
+    "Look for something shaped like an IP address or a web address.",
+    "Run:  strings ~/evidence/Invoice_Nov.pdf | grep http"
+   ]
+  },
+  {
+   "key": "decode-message",
+   "category": "forensics",
+   "title": "Decode the attacker's note",
+   "brief": "~/evidence/message.b64 was found on portal.lab after the break-in. It looks like gibberish. Decode it.",
+   "why": "Base64 is encoding, not encryption: anyone can reverse it. Attackers use it to slip data past filters.",
+   "learn": [
+    "cat",
+    "base64"
+   ],
+   "check": {
+    "commands": [
+     "base64"
+    ],
+    "reads": [
+     "/home/trainee/evidence/message.b64"
+    ],
+    "output_contains": [
+     "host=portal.lab"
+    ]
+   },
+   "hints": [
+    "Letters, digits, + and / with = at the end usually means Base64.",
+    "base64 -d decodes.",
+    "Run:  base64 -d ~/evidence/message.b64"
+   ]
+  },
+  {
+   "key": "verify-download",
+   "category": "forensics",
+   "title": "Verify the patch installer",
+   "brief": "installer.bin claims to be an official patch. The publisher's fingerprints are in SHA256SUMS. Check whether the file matches.",
+   "why": "A hash is a fingerprint of a file's content. If it differs from the published one, the file was changed.",
+   "learn": [
+    "cd",
+    "sha256sum",
+    "cat"
+   ],
+   "check": {
+    "commands": [
+     "sha256sum"
+    ],
+    "reads": [
+     "/home/trainee/evidence/installer.bin"
+    ],
+    "allow_failure": true,
+    "output_regex": "(installer\\.bin: FAILED|a6c24d11bd0aa6e6e39605b2774587a5955bfc5db0c52929e362f5bb09b4ca6a)"
+   },
+   "hints": [
+    "sha256sum FILE prints the fingerprint. Compare it with the one inside SHA256SUMS.",
+    "sha256sum -c SHA256SUMS does the comparison for you (run it inside the evidence folder).",
+    "Run:  cd ~/evidence && sha256sum -c SHA256SUMS"
+   ]
+  },
+  {
+   "key": "compare-hosts",
+   "category": "forensics",
+   "title": "Spot the tampered config",
+   "brief": "Compare portal.lab's hosts file from last month (hosts.original) with today's (portal-hosts). What did the attacker change?",
+   "why": "One changed line in /etc/hosts can silently send staff to an attacker's server.",
+   "learn": [
+    "diff"
+   ],
+   "check": {
+    "commands": [
+     "diff"
+    ],
+    "allow_failure": true,
+    "output_contains": [
+     "10.10.20.66"
+    ],
+    "reads": [
+     "/home/trainee/evidence/hosts.original",
+     "/home/trainee/evidence/portal-hosts"
+    ]
+   },
+   "hints": [
+    "diff FILE1 FILE2 prints only the lines that differ.",
+    "Lines starting with < come from the first file, > from the second.",
+    "Run:  diff ~/evidence/hosts.original ~/evidence/portal-hosts"
+   ]
+  },
+  {
+   "key": "map-network",
+   "category": "network",
+   "title": "Map the lab network",
+   "brief": "Find every host that is up on the lab network 10.10.20.0/24.",
+   "why": "You cannot defend machines you do not know about. Discovery is step one of every assessment.",
+   "learn": [
+    "ifconfig",
+    "nmap"
+   ],
+   "check": {
+    "commands": [
+     "nmap"
+    ],
+    "output_regex": "\\(7 hosts up\\)"
+   },
+   "hints": [
+    "ifconfig shows your own address and network.",
+    "nmap -sn checks which hosts are up without scanning ports.",
+    "Run:  nmap -sn 10.10.20.0/24"
+   ]
+  },
+  {
+   "key": "exposed-database",
+   "category": "network",
+   "title": "Find the exposed database",
+   "brief": "The attacker's note mentioned shop.lab's database. Scan shop.lab and find the database port that is open to the network.",
+   "why": "Databases should only accept connections from their own app server, never from the whole network.",
+   "learn": [
+    "nmap"
+   ],
+   "check": {
+    "commands": [
+     "nmap"
+    ],
+    "output_contains": [
+     "shop.lab"
+    ],
+    "output_regex": "3306/tcp\\s+open\\s+mysql"
+   },
+   "hints": [
+    "nmap HOST lists the open ports of one host.",
+    "MySQL listens on port 3306.",
+    "Run:  nmap -sV shop.lab"
+   ]
+  },
+  {
+   "key": "find-backup",
+   "category": "network",
+   "title": "Find the forgotten backup",
+   "brief": "Arjun's note says the web team left an admin backup online. Use curl to find the file listed in it.",
+   "why": "robots.txt is public. Paths it hides from search engines are the first ones attackers check.",
+   "learn": [
+    "curl"
+   ],
+   "check": {
+    "commands": [
+     "curl"
+    ],
+    "output_contains": [
+     "shopkart-db-2026-11-01.sql"
+    ]
+   },
+   "hints": [
+    "Websites list paths they want search engines to skip in /robots.txt.",
+    "curl http://shop.lab/robots.txt shows it. Then fetch the hidden path it names.",
+    "Run:  curl http://shop.lab/admin-backup/"
+   ]
+  },
+  {
+   "key": "c2-connection",
+   "category": "network",
+   "title": "Catch the live connection",
+   "brief": "Something on THIS workstation is talking to the attacker's server right now. Find the connection and the program behind it.",
+   "why": "Malware has to phone home. An established connection to an odd port is one of the strongest signs of infection.",
+   "learn": [
+    "netstat",
+    "ps",
+    "grep"
+   ],
+   "check": {
+    "commands": [
+     "netstat"
+    ],
+    "output_contains": [
+     "10.10.20.66:4444"
+    ]
+   },
+   "hints": [
+    "netstat shows network connections. -t is TCP, -n shows numbers, -p shows the program.",
+    "Then ps aux | grep kworker shows where the program runs from.",
+    "Run:  netstat -tnp"
+   ]
+  }
+ ]
+}

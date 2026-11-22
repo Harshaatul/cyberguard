@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.academy.sandboxes import SANDBOXES
+from app.cgos.checks import validate as validate_command_check
 from app.config import BASE_DIR
 from app.models.academy import (
     Chapter, Course, LearningPath, Lesson, LessonStep, Question, Quiz,
@@ -24,8 +25,8 @@ from app.models.academy import (
 
 ACADEMY_DIR = BASE_DIR / "content" / "academy"
 STAGES = ("story", "how", "watch", "try", "detect", "defend")
-CHECK_TYPES = {"none", "replay_watched", "sandbox_result", "sort", "ip_block"}
-PANEL_TYPES = {"replay", "sandbox", "sort", "log_hunt"}
+CHECK_TYPES = {"none", "replay_watched", "sandbox_result", "sort", "ip_block", "command_output"}
+PANEL_TYPES = {"replay", "sandbox", "sort", "log_hunt", "terminal"}
 
 
 class ContentError(ValueError):
@@ -59,6 +60,13 @@ def _validate_step(lesson_slug: str, step: dict) -> None:
             raise ContentError(f"{where}: unknown sandbox '{panel.get('sandbox')}'")
     if check.get("type") == "sandbox_result" and not (panel and panel.get("type") == "sandbox"):
         raise ContentError(f"{where}: sandbox_result check needs a sandbox panel")
+    if check.get("type") == "command_output":
+        if not (panel and panel.get("type") == "terminal"):
+            raise ContentError(f"{where}: command_output check needs a terminal panel")
+        try:
+            validate_command_check(check, where)
+        except ValueError as error:
+            raise ContentError(str(error)) from error
 
 
 def _upsert(db: Session, model, lookup: dict, values: dict):

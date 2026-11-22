@@ -98,8 +98,34 @@ function setupLogout() {
   });
 }
 
+/**
+ * Pages announce "the player's numbers changed" with  window.dispatchEvent(new Event("cg:progress")).
+ * The top bar then asks the server for the real numbers (it never adds XP up by itself).
+ */
+function setupHud() {
+  const set = (name, text) => document.querySelectorAll(`[data-hud="${name}"]`).forEach((node) => { node.textContent = text; });
+  window.addEventListener("cg:progress", async () => {
+    try {
+      const hud = await api("/api/hud");
+      set("level", hud.level);
+      set("rank", hud.rank_title);
+      set("coins", hud.coins);
+      set("streak", `${hud.streak} ${hud.streak === 1 ? "day" : "days"}`);
+      set("xp", hud.xp_for_next ? `${hud.xp_into_level} / ${hud.xp_for_next}` : "MAX");
+      document.querySelectorAll('[data-hud="xp-fill"]').forEach((bar) => {
+        bar.dataset.progress = hud.percent;
+        bar.parentElement.setAttribute("aria-valuenow", hud.percent);
+      });
+      applyProgressBars(document.querySelector(".topbar"));
+    } catch {
+      /* the top bar simply keeps its old numbers */
+    }
+  });
+}
+
 refreshIcons();
 applyProgressBars();
+setupHud();
 formatLocalTimes();
 setupPasswordToggles();
 setupDropdowns();

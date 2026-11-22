@@ -14,6 +14,8 @@ Verifying a step (check_type)
 - sandbox_result  : the SERVER ran the sandbox and saw the step's secret goal in "achieved".
 - sort            : the learner's card placement matches the secret answer.
 - ip_block        : the learner blocked the IP the secret answer names.
+- command_output  : the learner ran the right commands in the lesson's CyberGuard OS terminal
+                    (checked by app/services/terminal_service.py when the command runs).
 
 Rewards (all through gamification.rewards.award, so each is paid once)
 - step:<lesson>:<key>   per verified step      (10 XP, or more for practical challenges)

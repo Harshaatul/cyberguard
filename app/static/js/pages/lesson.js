@@ -7,6 +7,8 @@
  *   replay_watched  -> reaching the last replay frame tells the server
  *   sandbox_result  -> the server runs the sandbox and decides
  *   sort / ip_block -> the server marks the answer
+ *   command_output  -> the learner types commands in a CyberGuard OS terminal; the server
+ *                      watches them and completes the step when the investigation is done
  * The browser never sees the answers, and the server refuses steps done out of order.
  */
 
@@ -17,18 +19,20 @@ import { renderBlocks } from "../components/blocks.js";
 import { createReplay } from "../components/replay.js";
 import { createSandbox } from "../components/sandboxes.js";
 import { createLogHunt, createSort } from "../components/exercises.js";
-import { showReward } from "../components/reward-reveal.js";
+import { announceProgress, showReward } from "../components/reward-reveal.js";
+import { createTerminal } from "../components/terminal.js";
 
 const root = document.getElementById("lesson-app");
 const slug = root.dataset.slug;
 const STAGE_NAMES = { story: "Story", how: "How it works", watch: "Watch it", try: "Try it", detect: "Detect it", defend: "Defend it" };
 const STAGE_ICONS = { story: "book-open", how: "lightbulb", watch: "play", try: "crosshair", detect: "search", defend: "shield-check" };
 const PANEL_DEFAULTS = { replay: ["clapperboard", "Attack replay"], sandbox: ["flask-conical", "Sandbox"],
-  sort: ["layout-grid", "Exercise"], log_hunt: ["file-search", "Log analysis"] };
+  sort: ["layout-grid", "Exercise"], log_hunt: ["file-search", "Log analysis"], terminal: ["terminal", "CyberGuard OS"] };
 
 let lesson;
 let index = 0;
 let replay = null;
+let terminal = null; // the live terminal of the current step, closed when the step changes
 let courseCompleted = false;
 const chrome = { header: null, tracker: null, footer: null }; // parts redrawn after a step completes
 
@@ -60,6 +64,7 @@ async function handleCompletion(step, response) {
     await showReward(reward);
   } else if (firstTime && reward && reward.xp) {
     toast(`+${reward.xp} XP${reward.coins ? `, +${reward.coins} coins` : ""}`);
+    announceProgress();
     if (reward.badges.length || reward.leveled_up) await showReward(reward);
   }
   refreshChrome();
@@ -98,6 +103,8 @@ function buildPanel(step) {
       return response;
     };
     body = panel.type === "sort" ? createSort(panel, submit) : createLogHunt(panel, submit);
+  } else if (panel.type === "terminal") {
+    body = terminalPanel(step, panel);
   }
   const [iconName, fallbackTitle] = PANEL_DEFAULTS[panel.type];
   return el("section", { class: "card panel", "aria-label": panel.title || fallbackTitle }, [
@@ -105,8 +112,32 @@ function buildPanel(step) {
       el("span", { class: "panel-title" }, [icon(iconName), panel.title || fallbackTitle]),
       step.xp ? el("span", { class: "xp-chip" }, `+${step.xp} XP`) : null,
     ]),
-    el("div", { class: "panel-body" }, body),
+    el("div", { class: `panel-body${panel.type === "terminal" ? " panel-body--terminal" : ""}` }, body),
   ]);
+}
+
+function terminalPanel(step, panel) {
+  const done = el("div", { class: "terminal-done", hidden: !step.completed }, [icon("shield-check"),
+    el("div", {}, [el("strong", {}, "Investigation complete"),
+      el("p", { "data-role": "text" }, "You found it in the log. Continue to the next stage.")])]);
+  terminal = createTerminal({
+    url: `/ws/terminal?lesson=${encodeURIComponent(slug)}&step=${step.id}`,
+    title: "CyberGuard OS", compact: true,
+    onResult: (reply) => {
+      if (!reply.step) return;
+      if (reply.step.note) { toast(reply.step.note, "error"); return; }
+      if (!reply.step.step_completed) return;
+      if (reply.step.success_text) done.querySelector("[data-role=text]").textContent = reply.step.success_text;
+      done.hidden = false;
+      setTimeout(() => handleCompletion(step, reply.step), 700);
+    },
+  });
+  return [
+    panel.task ? el("div", { class: "terminal-task" }, [icon("crosshair"),
+      el("p", {}, [el("strong", {}, "Your task: "), panel.task])]) : null,
+    terminal.root,
+    done,
+  ];
 }
 
 function tracker() {
@@ -152,7 +183,7 @@ function footer(step) {
           renderFinished(courseCompleted);
           return;
         }
-        if (response.reward && response.reward.xp) toast(`+${response.reward.xp} XP`);
+        if (response.reward && response.reward.xp) { toast(`+${response.reward.xp} XP`); announceProgress(); }
       }
       if (isLast) { renderFinished(courseCompleted); return; }
       index += 1;
@@ -186,8 +217,13 @@ function header() {
   ]);
 }
 
-function render() {
+function closePanels() {
   if (replay) { replay.destroy(); replay = null; }
+  if (terminal) { terminal.destroy(); terminal = null; }
+}
+
+function render() {
+  closePanels();
   const step = lesson.steps[index];
   const panel = buildPanel(step);
   chrome.header = header();
@@ -212,7 +248,7 @@ function render() {
 }
 
 function renderFinished(courseCompleted) {
-  if (replay) { replay.destroy(); replay = null; }
+  closePanels();
   mount(root, [
     header(),
     el("div", { class: "lesson-done card" }, [

@@ -16,6 +16,10 @@ pydantic-settings==2.16.3      # reads secrets from the .env file
 pwdlib[argon2]==0.4.2          # Argon2 password hashing
 PyJWT==2.15.1                  # JSON Web Tokens for login sessions
 
+# --- CyberGuard OS ---
+regex==2026.11.19              # like Python's re, but a search can be stopped after a time limit,
+                               # so a learner's grep pattern can never freeze the server
+
 # --- Testing ---
 pytest==9.2.0
 httpx==0.28.1                  # used by FastAPI's TestClient

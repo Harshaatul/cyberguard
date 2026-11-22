@@ -69,6 +69,15 @@ def self_check(chapter: str, request: Request, user: User | None = Depends(get_o
     return render(request, "academy/quiz.html", user=user, active="academy", chapter_slug=chapter)
 
 
+@router.get("/lab/terminal")
+def terminal(request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _redirect("/login")
+    if not user.profile.onboarding_done:
+        return _redirect("/onboarding")
+    return render(request, "lab/terminal.html", user=user, active="terminal")
+
+
 @router.get("/account")
 def account(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:

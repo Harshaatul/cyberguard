@@ -9,6 +9,7 @@ from app.models.academy import (
     Chapter, Course, LearningPath, Lesson, LessonStep, Question, Quiz, QuizAttempt,
     UserLessonProgress, UserStepProgress,
 )
+from app.models.cgos import OsCommandLog, OsMachine, OsSession
 from app.models.gamification import ActivityDay, Badge, Notification, UserBadge, XPLedger
 from app.models.system import AuditLog
 from app.models.user import Role, User, UserProfile
@@ -16,6 +17,7 @@ from app.models.user import Role, User, UserProfile
 __all__ = [
     "Chapter", "Course", "LearningPath", "Lesson", "LessonStep", "Question", "Quiz", "QuizAttempt",
     "UserLessonProgress", "UserStepProgress",
+    "OsCommandLog", "OsMachine", "OsSession",
     "ActivityDay", "AuditLog", "Badge", "Notification", "Role", "User", "UserBadge",
     "UserProfile", "XPLedger",
 ]

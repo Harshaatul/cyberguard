@@ -166,59 +166,74 @@
     {
       "key": "detect",
       "stage": "detect",
-      "title": "Read the SSH auth log",
+      "title": "Investigate the auth log in CyberGuard OS",
+      "xp": 40,
+      "coins": 10,
       "check": {
-        "type": "ip_block",
-        "answer": "203.0.113.77",
-        "success_text": "Correct. 203.0.113.77 made 16 failed attempts on neha within seconds, then one Accepted. That pattern, many failures and then a success, means the attack worked and the account must be reset now.",
-        "failure_text": "That address has a few normal logins and the odd typo. Look for one address with many failures in a few seconds."
+        "type": "command_output",
+        "reads": [
+          "/var/log/auth.log"
+        ],
+        "commands": [
+          "uniq"
+        ],
+        "output_regex": "^\\s*412\\s+203\\.0\\.113\\.77\\s*$",
+        "success_text": "That is the attacker: 203.0.113.77 made 412 failed attempts on neha in 18 minutes, then logged in at 01:57:40. Many failures followed by one success means the attack WORKED: lock the account and reset the password now."
       },
       "blocks": [
         {
           "type": "text",
-          "text": "This is the portal's authentication log. Normal users mistype sometimes. Find the address making rapid repeated failures and block it."
+          "text": "This time you investigate like a real analyst: in a terminal. The portal's login log is **/var/log/auth.log** and it has over 500 lines. Type each command into the terminal and read what it prints."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Look at the format first",
+          "code": "head -5 /var/log/auth.log",
+          "highlight": []
+        },
+        {
+          "type": "text",
+          "text": "Each line has a date, the server (portal), the program (sshd) and a message. Failed logins say **Failed password for USER from IP**."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Keep only the failed logins",
+          "code": "grep \"Failed password\" /var/log/auth.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Count them",
+          "code": "grep \"Failed password\" /var/log/auth.log | wc -l",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "4. Rank the addresses",
+          "code": "grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn",
+          "highlight": []
         },
         {
           "type": "callout",
           "tone": "tip",
-          "title": "Pattern",
-          "text": "Many \"Failed password\" lines from one IP, seconds apart, often followed by one \"Accepted\"."
+          "title": "How step 4 works",
+          "text": "awk '{print $11}' keeps only the 11th word of each line: the IP address. sort puts equal addresses next to each other, uniq -c counts each group, and sort -rn puts the biggest count on top. Real security teams use this pipeline every day."
         }
       ],
       "panel": {
-        "type": "log_hunt",
-        "file": "/var/log/auth.log",
-        "lines": [
-          "Nov 20 01:44:21 portal sshd[2751]: Accepted password for priya from 100.64.20.15 port 59247 ssh2",
-          "Nov 20 01:46:28 portal sshd[2624]: Accepted password for priya from 192.0.2.71 port 46100 ssh2",
-          "Nov 20 01:47:46 portal sshd[2103]: Failed password for rahul from 198.51.100.8 port 41372 ssh2",
-          "Nov 20 01:53:20 portal sshd[2260]: Accepted password for priya from 198.51.100.8 port 45160 ssh2",
-          "Nov 20 01:59:09 portal sshd[1389]: Failed password for neha from 192.0.2.71 port 47927 ssh2",
-          "Nov 20 02:04:46 portal sshd[2210]: Accepted password for priya from 192.0.2.71 port 46400 ssh2",
-          "Nov 20 02:09:41 portal sshd[2356]: Accepted password for rahul from 192.0.2.71 port 42784 ssh2",
-          "Nov 20 02:14:05 portal sshd[2128]: Accepted password for rahul from 100.64.20.15 port 42726 ssh2",
-          "Nov 20 02:14:07 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50008 ssh2",
-          "Nov 20 02:14:09 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50009 ssh2",
-          "Nov 20 02:14:10 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50010 ssh2",
-          "Nov 20 02:14:12 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50011 ssh2",
-          "Nov 20 02:14:13 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50012 ssh2",
-          "Nov 20 02:14:14 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50013 ssh2",
-          "Nov 20 02:14:15 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50014 ssh2",
-          "Nov 20 02:14:17 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50015 ssh2",
-          "Nov 20 02:14:18 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50016 ssh2",
-          "Nov 20 02:14:20 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50017 ssh2",
-          "Nov 20 02:14:22 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50018 ssh2",
-          "Nov 20 02:14:23 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50019 ssh2",
-          "Nov 20 02:14:24 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50020 ssh2",
-          "Nov 20 02:14:25 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50021 ssh2",
-          "Nov 20 02:14:26 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50022 ssh2",
-          "Nov 20 02:14:27 portal sshd[2214]: Failed password for neha from 203.0.113.77 port 50023 ssh2",
-          "Nov 20 02:14:28 portal sshd[2214]: Accepted password for neha from 203.0.113.77 port 50024 ssh2",
-          "Nov 20 02:18:58 portal sshd[2159]: Accepted password for priya from 198.51.100.8 port 46504 ssh2",
-          "Nov 20 02:25:13 portal sshd[1681]: Failed password for rahul from 198.51.100.8 port 40496 ssh2",
-          "Nov 20 02:29:12 portal sshd[1206]: Failed password for admin from 192.0.2.71 port 40358 ssh2",
-          "Nov 20 02:30:12 portal sshd[2145]: Failed password for priya from 198.51.100.8 port 46173 ssh2",
-          "Nov 20 02:34:31 portal sshd[2575]: Accepted password for admin from 100.64.20.15 port 44291 ssh2"
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/var/log",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Rank the IP addresses in /var/log/auth.log by their number of failed logins. The step completes when your ranking shows the attacker on top.",
+        "hints": [
+          "Start with:  grep \"Failed password\" /var/log/auth.log",
+          "Add  | awk '{print $11}'  to keep only the IP address of each line.",
+          "The full pipeline:  grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn"
         ]
       }
     },

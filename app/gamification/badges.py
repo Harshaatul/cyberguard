@@ -48,3 +48,29 @@ def quiz_master(db: Session, user: User, **_data) -> RewardSummary | None:
     badge = db.scalar(select(Badge).where(Badge.code == "quiz-master"))
     needed = badge.criteria_params_json.get("count", 5) if badge else 5
     return grant_badge(db, user, "quiz-master") if perfect >= needed else None
+
+
+@on("terminal.command")
+def command_line_cadet(db: Session, user: User, **_data) -> RewardSummary | None:
+    """Command Line Cadet: 100 commands that ran successfully in CyberGuard OS."""
+    from app.models.gamification import UserBadge
+    from app.services.terminal_service import commands_run
+
+    badge = db.scalar(select(Badge).where(Badge.code == "command-line-cadet"))
+    if badge is None or db.scalar(select(UserBadge.id).where(
+            UserBadge.user_id == user.id, UserBadge.badge_id == badge.id)):
+        return None
+    if commands_run(db, user) >= badge.criteria_params_json.get("count", 100):
+        return grant_badge(db, user, "command-line-cadet")
+    return None
+
+
+@on("terminal.challenge_solved")
+def log_detective(db: Session, user: User, solved: set[str], **_data) -> RewardSummary | None:
+    """Log Detective: every Field Guide challenge in the log category is solved."""
+    from app.cgos.challenges import load_guide
+
+    log_keys = {c.key for c in load_guide().log_challenges()}
+    if log_keys and log_keys <= solved:
+        return grant_badge(db, user, "log-detective")
+    return None

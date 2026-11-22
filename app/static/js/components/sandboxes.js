@@ -10,6 +10,7 @@
 
 import { el, icon, mount } from "../core/dom.js";
 import { refreshIcons } from "../core/ui.js";
+import { ddosSim, mitmWifi, phishInspector } from "./attack-sandboxes.js";
 
 function verdict(kind, text) {
   const icons = { attack: "siren", safe: "shield-check", neutral: "info" };
@@ -244,6 +245,9 @@ const BUILDERS = {
   brute_force: bruteForce,
   password_lab: passwordLab,
   crypto_lab: (panel, run) => (panel.mode === "hash" ? hashLab(panel, run) : caesarLab(panel, run)),
+  ddos_sim: ddosSim,
+  phish_inspector: phishInspector,
+  mitm_wifi: mitmWifi,
 };
 
 export function createSandbox(panel, run) {

@@ -6,6 +6,7 @@
 <div class="academy-hero">
   <div>
     <span class="eyebrow">Training Academy</span>
+    {% if user.is_admin %}<span class="tag tag--purple admin-tag"><i data-lucide="key-round"></i>Admin access: everything is unlocked</span>{% endif %}
     <h1>Learn it. Run it. Catch it.</h1>
     <p class="muted">Five learning paths. Every attack lesson takes you from the story, through a replay and a live sandbox, to detecting and fixing it.</p>
   </div>

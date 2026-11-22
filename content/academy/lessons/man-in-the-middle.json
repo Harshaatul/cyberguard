@@ -1,0 +1,298 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "man-in-the-middle",
+  "title": "Man-in-the-Middle Attacks",
+  "difficulty": "intermediate",
+  "est_minutes": 16,
+  "summary": "Capture a password on fake airport Wi-Fi, spot ARP spoofing in a terminal, and see how HTTPS and HSTS stop it.",
+  "objectives": [
+    "Explain how an attacker gets between you and a server",
+    "See exactly what HTTP and HTTPS reveal on a hostile network",
+    "Detect ARP spoofing from the ARP table",
+    "Explain how HTTPS, HSTS and VPNs defend against it"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Free Wi-Fi at the airport",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Rahul's flight is delayed. His phone finds two networks: **Airport_WiFi** and **Airport_Free_WiFi**, open and with a stronger signal. He joins the free one and logs in to the staff portal to finish some work."
+        },
+        {
+          "type": "text",
+          "text": "Two days later someone logs in to the portal as Rahul. The 'free' network was a laptop in the café, run by an attacker, and every unprotected thing Rahul sent passed through it."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Getting in the middle",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "In a **Man-in-the-Middle (MitM)** attack, the attacker places themselves between you and the server. Both sides think they talk directly to each other. The attacker can read, and sometimes change, everything that is not encrypted."
+        },
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "You",
+              "sub": "think you talk to the server",
+              "tone": "cyan"
+            },
+            {
+              "label": "Attacker",
+              "sub": "reads and relays",
+              "tone": "red"
+            },
+            {
+              "label": "Server",
+              "sub": "thinks it talks to you",
+              "tone": "cyan"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "wifi",
+              "title": "Evil twin Wi-Fi",
+              "text": "A fake hotspot with a convincing name."
+            },
+            {
+              "icon": "network",
+              "title": "ARP spoofing",
+              "text": "On a local network, the attacker claims to be the gateway."
+            },
+            {
+              "icon": "map-pin",
+              "title": "DNS spoofing",
+              "text": "A fake answer sends you to the attacker's server."
+            },
+            {
+              "icon": "unlock",
+              "title": "SSL stripping",
+              "text": "Keeps you on plain HTTP while the attacker talks HTTPS to the real site."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "The defence in one word",
+          "text": "Encryption with verification: HTTPS (TLS) encrypts the data and the certificate proves you reached the real server."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: the evil twin",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Watch what the attacker's laptop sees while Rahul works."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Evil twin hotspot",
+        "frames": [
+          {
+            "caption": "The attacker's laptop broadcasts 'Airport_Free_WiFi' and shares its own internet connection.",
+            "attacker": "Runs a hotspot + traffic capture",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "Rahul joins. All his traffic now flows through the attacker's laptop.",
+            "attacker": "",
+            "request": "Rahul's phone -> attacker's laptop -> internet",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "He opens http://portal.lab. Plain HTTP: every word is readable.",
+            "attacker": "",
+            "request": "POST /login user=rahul pass=Monsoon@2024",
+            "server": "Login OK",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "The attacker also copies the session cookie, so they can be 'logged in' as Rahul without the password.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Password + session cookie",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "On an HTTPS site, the attacker would only have seen the site's name and encrypted bytes.",
+            "attacker": "",
+            "request": "TLS: encrypted data",
+            "server": "",
+            "data": "Nothing readable",
+            "focus": "request",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "What travels",
+          "server": "Victim system",
+          "data": "What is at risk"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Run the evil twin (simulated)",
+      "xp": 60,
+      "coins": 15,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "credentials_captured"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Choose the Wi-Fi network and the address Rahul types, then press **Log in**. The right side shows what the attacker's hotspot captures. Compare HTTP with HTTPS, and the real network with the fake one."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Goal",
+          "text": "Capture Rahul's password. Which combination makes it possible?"
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "mitm_wifi",
+        "mode": "vulnerable",
+        "title": "Airport Wi-Fi"
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Spot ARP spoofing",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "arp"
+        ],
+        "output_contains": [
+          "10.10.20.66",
+          "10.10.20.1"
+        ],
+        "success_text": "The gateway 10.10.20.1 and the unknown host 10.10.20.66 share one MAC address, 02:42:0a:0a:14:42. Two IPs, one machine: 10.10.20.66 is pretending to be the gateway, so this workstation's traffic flows through it."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "On a wired office network, attackers use **ARP spoofing**: they tell your computer 'the gateway's IP belongs to MY hardware address'. Check this workstation."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. What is my gateway?",
+          "code": "ip route",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Which hardware (MAC) address does each IP use?",
+          "code": "arp -a",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "What to look for",
+          "text": "Every device has its own MAC. If the gateway's IP and another IP show the same MAC, one machine is answering for both."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Check this workstation's ARP table for a device pretending to be the gateway.",
+        "hints": [
+          "ip route shows the default gateway's IP.",
+          "arp -a shows the MAC for each IP. Look for a MAC that appears twice.",
+          "Full command:  arp -a"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "HTTPS everywhere, enforced",
+      "xp": 25,
+      "coins": 5,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "strip_blocked"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The portal now uses HTTPS **and HSTS** (HTTP Strict Transport Security): it tells browsers to always use HTTPS for this site. Join the evil twin again and type **http://**, as people often do. The attacker will try SSL stripping."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "lock",
+              "title": "HTTPS (TLS)",
+              "text": "Encrypts traffic and proves the server's identity with a certificate."
+            },
+            {
+              "icon": "shield",
+              "title": "HSTS",
+              "text": "The browser refuses plain HTTP for the site, so stripping fails."
+            },
+            {
+              "icon": "route",
+              "title": "VPN on public Wi-Fi",
+              "text": "Wraps everything in an encrypted tunnel to a trusted server."
+            },
+            {
+              "icon": "triangle-alert",
+              "title": "Never click through certificate warnings",
+              "text": "On a login page, a warning can mean someone is in the middle."
+            }
+          ]
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "mitm_wifi",
+        "mode": "safe",
+        "title": "Airport Wi-Fi, portal with HSTS"
+      }
+    }
+  ]
+}

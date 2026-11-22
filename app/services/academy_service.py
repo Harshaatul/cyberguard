@@ -2,6 +2,8 @@
 Training Academy business rules.
 
 Unlocking
+- Administrators have FULL ACCESS (has_full_access): every path, lesson and step is open, steps can
+  be done in any order, and the lesson page lets them skip tasks. Useful for presenting the project.
 - A path is open if it has no unlock rule, or its rule is met ({"course": slug} or {"chapter": slug}).
 - Inside a course, lessons open one after another: the first lesson is open, each next one
   opens when the previous one is completed.
@@ -53,6 +55,11 @@ class AcademyError(Exception):
 
 # ----------------------------------------------------------------------------- lookups
 
+def has_full_access(user: User | None) -> bool:
+    """Administrators can open everything without unlocking it (for demos and checking content)."""
+    return bool(user and user.is_admin)
+
+
 def completed_lesson_ids(db: Session, user: User) -> set[int]:
     return set(db.scalars(select(UserLessonProgress.lesson_id).where(
         UserLessonProgress.user_id == user.id, UserLessonProgress.status == "completed")))
@@ -96,6 +103,8 @@ def unlock_text(db: Session, path: LearningPath) -> str | None:
 
 
 def lesson_is_unlocked(db: Session, user: User, lesson: Lesson, done: set[int] | None = None) -> bool:
+    if has_full_access(user):
+        return True
     done = completed_lesson_ids(db, user) if done is None else done
     course = lesson.chapter.course
     if not path_is_unlocked(db, course.path, done):
@@ -132,8 +141,9 @@ def catalogue(db: Session, user: User) -> list[dict]:
     in_progress = set(db.scalars(select(UserLessonProgress.lesson_id).where(
         UserLessonProgress.user_id == user.id, UserLessonProgress.status == "in_progress")))
     result = []
+    full = has_full_access(user)
     for path in db.scalars(select(LearningPath).order_by(LearningPath.order)):
-        unlocked = path_is_unlocked(db, path, done)
+        unlocked = full or path_is_unlocked(db, path, done)
         courses = []
         for course in path.courses:
             ordered = course_lessons(course)
@@ -144,7 +154,7 @@ def catalogue(db: Session, user: User) -> list[dict]:
                 for lesson in chapter.lessons:
                     if lesson.id in done:
                         status = "completed"
-                    elif unlocked and previous_done:
+                    elif unlocked and (previous_done or full):
                         status = "in_progress" if lesson.id in in_progress else "available"
                     else:
                         status = "locked"
@@ -198,6 +208,7 @@ def lesson_view(db: Session, user: User, slug: str) -> dict:
         "course": {"slug": course.slug, "title": course.title},
         "chapter": lesson.chapter.title,
         "status": progress.status, "current_step": progress.current_step,
+        "full_access": has_full_access(user),
         "next_lesson": {"slug": following.slug, "title": following.title} if following else None,
         # The browser gets everything it needs to SHOW a step - but never check_params_json.
         "steps": [{
@@ -236,7 +247,7 @@ def _complete_step(db: Session, user: User, step: LessonStep) -> dict:
     _require_unlocked(db, user, lesson)
     done_steps = completed_step_ids(db, user, lesson)
     earlier = [s for s in lesson.steps if s.order < step.order]
-    if any(s.id not in done_steps for s in earlier):
+    if not has_full_access(user) and any(s.id not in done_steps for s in earlier):
         raise AcademyError(409, "Finish the earlier steps of this lesson first.")
 
     summary = RewardSummary()

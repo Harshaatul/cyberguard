@@ -1,0 +1,362 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "phishing",
+  "title": "Phishing",
+  "difficulty": "beginner",
+  "est_minutes": 15,
+  "summary": "Inspect a real-looking phishing email, read its headers in a terminal, and learn the habits that stop it.",
+  "objectives": [
+    "Recognise the red flags of a phishing email",
+    "See how one click becomes a stolen password",
+    "Read email headers to check where a message really came from (SPF, DKIM, DMARC)",
+    "Know what to do, and what not to do, with a suspicious email"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "An invoice before breakfast",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Thursday, 08:52. Neha's inbox shows a message from **ShopKart Accounts**: *URGENT: Unpaid invoice. Account suspended in 24 hours.* An invoice is attached and there is a link to pay."
+        },
+        {
+          "type": "text",
+          "text": "It looks like every other email from the accounts team. That is exactly the point. The same morning, the IT admin is already investigating hundreds of failed logins on Neha's account."
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "The most common way in",
+          "text": "Phishing is one of the most common first steps in real breaches: it is cheap to send, and it only has to fool one person once."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Fishing for people",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "**Phishing** is a message that pretends to come from someone you trust, to make you click a link, open a file, pay money or type your password."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "mail",
+              "title": "Phishing",
+              "text": "The same fake message sent to thousands of people."
+            },
+            {
+              "icon": "crosshair",
+              "title": "Spear phishing",
+              "text": "Written for one person or team, using names and details from LinkedIn or earlier breaches."
+            },
+            {
+              "icon": "smartphone",
+              "title": "Smishing and vishing",
+              "text": "The same trick by SMS, WhatsApp or a phone call."
+            },
+            {
+              "icon": "briefcase",
+              "title": "Business email compromise",
+              "text": "A 'boss' or 'supplier' asks for an urgent bank transfer."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Urgency or fear**: act now or lose something",
+            "**Sender mismatch**: the display name and the real address disagree",
+            "**Links that lie**: the text shows one address, the link opens another",
+            "**Unexpected attachments**, especially invoices and 'documents'",
+            "**Generic greetings** like 'Dear customer'",
+            "**Requests** for passwords, codes or payments"
+          ],
+          "ordered": false
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: from email to stolen password",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Follow the attack from the first email to the attacker logging in as the victim."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Credential phishing",
+        "frames": [
+          {
+            "caption": "The attacker registers shop-lab-billing.example, a name that looks almost like the real shop.lab.",
+            "attacker": "Registers a look-alike domain",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "A fake invoice email goes to every address on the staff page.",
+            "attacker": "Sends 40 emails",
+            "request": "'URGENT: Unpaid invoice' + link + attachment",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "Neha clicks the link. The page is a perfect copy of the ShopKart login.",
+            "attacker": "",
+            "request": "http://shop-lab-billing.example/login",
+            "server": "Fake login page",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "She types her email and password. The fake page saves them, then forwards her to the real site so nothing seems wrong.",
+            "attacker": "",
+            "request": "POST user=neha pass=********",
+            "server": "",
+            "data": "Password stored by the attacker",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Minutes later the attacker logs in to the real mailbox and sends the same email to Neha's contacts, now from a trusted address.",
+            "attacker": "Logs in as neha",
+            "request": "",
+            "server": "",
+            "data": "Mailbox, contacts, files",
+            "focus": "data",
+            "alert": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "What travels",
+          "server": "Victim system",
+          "data": "What is at risk"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Inspect the email",
+      "xp": 60,
+      "coins": 15,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "all_flags_found"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "This is the email Neha received. Click every part that looks suspicious, then press **Report as phishing**. The server tells you what you found, what you missed, and any false alarms."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Goal",
+          "text": "Find all the red flags without flagging normal parts. Hover over the link before you decide."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "phish_inspector",
+        "mode": "vulnerable",
+        "title": "Neha's inbox",
+        "email": {
+          "from_name": "ShopKart Accounts",
+          "from_addr": "accounts@shopkart-billing.example",
+          "to": "neha@shop.lab",
+          "date": "Thu 19 Nov 2026, 08:52",
+          "subject": "URGENT: Unpaid invoice. Account suspended in 24 hours",
+          "greeting": "Dear valued customer,",
+          "body": [
+            "Our records show invoice INV-20419 for Rs 48,200 is overdue.",
+            "To avoid suspension of your account, review and pay the invoice today:"
+          ],
+          "link_text": "https://shop.lab/billing",
+          "link_href": "http://shop-lab-billing.example/login",
+          "attachment": "Invoice_Nov.pdf (412 KB)",
+          "footer": "ShopKart Pvt Ltd, 4th Floor, Indiranagar, Bengaluru 560038"
+        }
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Read the email headers",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "reads": [
+          "/home/trainee/evidence/mail/invoice-email.eml"
+        ],
+        "commands": [
+          "grep"
+        ],
+        "output_contains": [
+          "spf=fail"
+        ],
+        "success_text": "spf=fail: the server 203.0.113.150 is NOT allowed to send email for shop.lab, and dmarc=fail confirms the From line is forged. A mail filter with a strict DMARC policy would have rejected this email."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Every email carries **headers**: hidden lines recording where it really came from. The phishing email is saved as **~/evidence/mail/invoice-email.eml**."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Read the headers (the top of the file)",
+          "code": "head -20 invoice-email.eml",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Compare who it claims to be with where replies go",
+          "code": "grep -i -E \"^from:|^reply-to:|^return-path:\" invoice-email.eml",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Did the sender pass the checks?",
+          "code": "grep -i spf invoice-email.eml",
+          "highlight": []
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "shield-check",
+              "title": "SPF",
+              "text": "Which servers may send email for a domain."
+            },
+            {
+              "icon": "key-round",
+              "title": "DKIM",
+              "text": "A digital signature proving the message was not changed."
+            },
+            {
+              "icon": "scale",
+              "title": "DMARC",
+              "text": "What to do when SPF or DKIM fail: nothing, quarantine or reject."
+            }
+          ]
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee/evidence/mail",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Find the email's authentication results (SPF) in invoice-email.eml. The step completes when they are on screen.",
+        "hints": [
+          "The headers are the lines before the first empty line: try head -20.",
+          "grep -i searches without caring about upper or lower case.",
+          "Full command:  grep -i spf invoice-email.eml"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Do this, not that",
+      "xp": 25,
+      "coins": 5,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "do",
+          "b": "dont",
+          "c": "do",
+          "d": "dont",
+          "e": "do",
+          "f": "dont",
+          "g": "do",
+          "h": "dont"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Sort each reaction to a suspicious email. Drag each card, or click it and then a column."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Layers",
+          "text": "People can be tricked, so organisations add technical layers too: SPF, DKIM and DMARC on their domain, attachment scanning, and multi-factor authentication so a stolen password alone is useless."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Good habit or bad idea?",
+        "buckets": [
+          {
+            "id": "do",
+            "label": "Do this",
+            "icon": "shield-check"
+          },
+          {
+            "id": "dont",
+            "label": "Don't",
+            "icon": "ban"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "Report it with the Report phishing button or to IT"
+          },
+          {
+            "id": "b",
+            "text": "Reply to the sender to ask if it is genuine"
+          },
+          {
+            "id": "c",
+            "text": "Hover over links and read the real address first"
+          },
+          {
+            "id": "d",
+            "text": "Open the attachment quickly, just to check"
+          },
+          {
+            "id": "e",
+            "text": "Call the company on a number you already know"
+          },
+          {
+            "id": "f",
+            "text": "Forward it to all colleagues to warn them"
+          },
+          {
+            "id": "g",
+            "text": "Turn on multi-factor authentication for your accounts"
+          },
+          {
+            "id": "h",
+            "text": "Type your password to 'verify' your account"
+          }
+        ]
+      }
+    }
+  ]
+}

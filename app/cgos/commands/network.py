@@ -57,6 +57,29 @@ def ip(sh, io, args):
         raise UsageError("ip: CyberGuard OS supports 'ip addr' and 'ip route'")
 
 
+@command("arp", category="network", summary="Show which hardware (MAC) address each IP uses",
+         usage="arp [-a] [-n]",
+         description="Computers on the same network find each other by MAC address. The ARP table remembers which "
+                     "MAC belongs to which IP. Normally every IP has its own MAC.",
+         options=[("-a", "BSD style: one line per entry, with names"), ("-n", "numbers only, no names")],
+         examples=[("arp -a", "The whole table"), ("ip route", "First find your gateway's IP")],
+         security="ARP spoofing: an attacker tells your computer 'I am the gateway'. Then all your traffic flows "
+                  "through them (a Man-in-the-Middle). The sign: the gateway's IP and another IP share one MAC.")
+def arp(sh, io, args):
+    opts, _ = getopts("arp", args, "an")
+    net = sh.machine.network
+    rows = net.data.get("arp", [])
+    if "-a" in opts:
+        for row in rows:
+            name = None if "-n" in opts else net.name_for(row["ip"])
+            io.line(f"{name or '?'} ({row['ip']}) at {row['mac']} [ether] on eth0")
+        return
+    io.line(f"{'Address':<24} HWtype  {'HWaddress':<19} Flags Mask  Iface")
+    for row in rows:
+        shown = row["ip"] if "-n" in opts else (net.name_for(row["ip"]) or row["ip"])
+        io.line(f"{shown:<24} ether   {row['mac']:<19} C           eth0")
+
+
 # ------------------------------------------------------------------ ping and DNS
 
 @command("ping", category="network", summary="Check whether a host answers", usage="ping [-c COUNT] HOST",

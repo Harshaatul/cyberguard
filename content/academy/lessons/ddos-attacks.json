@@ -1,0 +1,322 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "ddos-attacks",
+  "title": "DDoS Attacks",
+  "difficulty": "intermediate",
+  "est_minutes": 18,
+  "summary": "Drown a pretend website with a botnet, find the flood in a web log, then survive it with the right defence.",
+  "objectives": [
+    "Explain how a DDoS differs from other attacks: nothing is stolen, the service is drowned",
+    "Tell volumetric, protocol and application-layer floods apart",
+    "Spot a flood in a web log by counting requests per minute",
+    "Choose a defence that actually works against thousands of addresses"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Three minutes of silence",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "On Friday 20 November at 03:14, the Daily Byte blog (**blog.lab**) stopped answering. Readers saw an error page for three minutes. Then everything came back as if nothing had happened."
+        },
+        {
+          "type": "text",
+          "text": "Nobody broke in. No password was guessed and no data was stolen. The server was simply sent more requests than it could ever answer, from about **300 different addresses at once**."
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "It happens to the biggest sites",
+          "text": "In October 2016 the Mirai botnet, built from hacked cameras and home routers, flooded the DNS provider Dyn. Twitter, Netflix, Reddit and many others became unreachable for hours in parts of the world."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Denial of service, distributed",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A **Denial of Service (DoS)** attack attacks the A in the CIA triad: **availability**. A **Distributed** DoS (DDoS) uses thousands of machines at once, usually a **botnet**: computers, cameras and routers infected with malware and remote-controlled by one attacker."
+        },
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "Attacker",
+              "sub": "sends one order",
+              "tone": "red"
+            },
+            {
+              "label": "Command server",
+              "sub": "relays it",
+              "tone": "amber"
+            },
+            {
+              "label": "Botnet",
+              "sub": "thousands of devices",
+              "tone": "amber"
+            },
+            {
+              "label": "Target",
+              "sub": "overwhelmed",
+              "tone": "red"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "waves",
+              "title": "Volumetric",
+              "text": "Fill the internet connection itself with junk traffic, often amplified through open servers."
+            },
+            {
+              "icon": "network",
+              "title": "Protocol",
+              "text": "Exhaust the server's connection table, for example with half-opened TCP connections (SYN flood)."
+            },
+            {
+              "icon": "globe",
+              "title": "Application layer",
+              "text": "Normal-looking web requests, each one costly: searches, logins, uncached pages. The hardest to tell apart from real visitors."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Why blocking one address fails",
+          "text": "Each bot sends only a little traffic and looks like an ordinary visitor. The danger is in the total, spread over thousands of addresses."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: the blog goes down",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Step through the attack and watch the server's load against what it can handle."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "HTTP flood on blog.lab",
+        "frames": [
+          {
+            "caption": "02:59. A normal night: about 3 requests per minute. The server is nearly idle.",
+            "attacker": "",
+            "request": "3 requests per minute from real readers",
+            "server": "Load: 1% of capacity",
+            "data": "Readers get every page",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The attacker orders the botnet: 'request blog.lab/?s=random, as fast as you can'.",
+            "attacker": "1 command to the command server",
+            "request": "relayed to ~300 infected devices",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "03:14. Hundreds of requests per second arrive. Each random search skips the cache, so every request makes the server work.",
+            "attacker": "",
+            "request": "~450 requests per minute, 300 addresses",
+            "server": "Load: 100%, queue growing",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "03:15. The server answers '503 Service Unavailable' to almost everyone, including real readers.",
+            "attacker": "",
+            "request": "",
+            "server": "503 Service Unavailable",
+            "data": "Real readers locked out",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "03:17. The attacker stops. Nothing was stolen, but for three minutes the site did not exist. A shop would have lost every sale.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Service back. Damage: lost time, money and trust",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "What travels",
+          "server": "Victim system",
+          "data": "What is at risk"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Launch a flood (simulated)",
+      "xp": 75,
+      "coins": 15,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "service_down"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The pretend server can answer **1,000 requests per second** and real customers use 200 of them. Choose a botnet and launch it. Everything is arithmetic on the server: no traffic is sent anywhere."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Goal",
+          "text": "Find the botnet size that takes the site down. Try the small ones first and watch the bars."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "ddos_sim",
+        "mode": "vulnerable",
+        "title": "blog.lab under attack"
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Find the flood in the web log",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "reads": [
+          "/var/log/blog/access.log"
+        ],
+        "commands": [
+          "uniq"
+        ],
+        "output_regex": "^\\s*\\d{3,}\\s+03:1[4-6]\\s*$",
+        "success_text": "There it is: from 03:14 to 03:16 the blog received about 464 requests a minute, against a normal maximum of 4, from about 299 addresses. Too many to block one by one."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The blog's web log is **/var/log/blog/access.log**: one line per request. Investigate it in the terminal."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. How big is the log?",
+          "code": "wc -l access.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Look at one line: the time is the 4th field",
+          "code": "head -2 access.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Count requests per minute",
+          "code": "cut -d: -f2,3 access.log | uniq -c",
+          "highlight": []
+        },
+        {
+          "type": "text",
+          "text": "`cut -d: -f2,3` splits each line at the colons and keeps the hour and minute. The log is in time order, so `uniq -c` counts each minute."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "4. How many different addresses?",
+          "code": "awk '{print $1}' access.log | sort -u | wc -l",
+          "highlight": []
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/var/log/blog",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Count requests per minute in access.log and find the minutes of the flood. The step completes when the spike is on screen.",
+        "hints": [
+          "Each line's time looks like [20/Nov/2026:03:14:05. cut -d: -f2,3 keeps 03:14.",
+          "Pipe that into uniq -c to count each minute.",
+          "Full command:  cut -d: -f2,3 access.log | uniq -c"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Survive 5,000 bots",
+      "xp": 25,
+      "coins": 5,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "service_survived"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Now defend the blog against the biggest botnet. Switch on the defences you think will work, then launch the flood. Try them one at a time and see which ones really help."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "cloud",
+              "title": "DDoS protection / CDN",
+              "text": "A huge network in front of your server absorbs and filters the flood."
+            },
+            {
+              "icon": "database",
+              "title": "Caching",
+              "text": "Serve pages from memory so each request costs almost nothing."
+            },
+            {
+              "icon": "activity",
+              "title": "Monitoring and a plan",
+              "text": "Alerts on traffic spikes, and a phone number for your provider before you need it."
+            },
+            {
+              "icon": "server",
+              "title": "Spare capacity",
+              "text": "Autoscaling buys time, but costs money while the attack runs."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Remember",
+          "text": "Per-IP limits stop one noisy client (like the brute-force attacker), not thousands of quiet ones."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "ddos_sim",
+        "mode": "safe",
+        "title": "blog.lab with defences"
+      }
+    }
+  ]
+}

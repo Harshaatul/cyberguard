@@ -9,7 +9,9 @@ The step checker compares "achieved" with the step's secret goal.
 To add a sandbox: write a module here and add it to SANDBOXES.
 """
 
-from app.academy.sandboxes import brute_force, crypto_lab, password_lab, sqli_login, xss_comment
+from app.academy.sandboxes import (
+    brute_force, crypto_lab, ddos_sim, mitm_wifi, password_lab, phish_inspector, sqli_login, xss_comment,
+)
 
 SANDBOXES = {
     "sqli_login": sqli_login.run,
@@ -17,4 +19,7 @@ SANDBOXES = {
     "brute_force": brute_force.run,
     "crypto_lab": crypto_lab.run,
     "password_lab": password_lab.run,
+    "ddos_sim": ddos_sim.run,
+    "phish_inspector": phish_inspector.run,
+    "mitm_wifi": mitm_wifi.run,
 }

@@ -112,7 +112,7 @@ def test_field_guide_challenge_pays_once(player, db_session_factory):
         assert again["solved"] == [] and again["reward"] is None
 
     guide = player.get("/api/terminal/guide").json()
-    assert guide["solved"] == 1 and guide["total"] == 17
+    assert guide["solved"] == 1 and guide["total"] == 20
     first_challenge = guide["categories"][0]["challenges"][0]
     assert first_challenge["solved"] is True and "check" not in first_challenge  # answers stay on the server
     with db_session_factory() as db:
@@ -126,6 +126,7 @@ def test_log_detective_badge_after_all_log_challenges(player, db_session_factory
         "grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn",
         "grep Accepted /var/log/auth.log | grep 203.0.113.77",
         "grep -i union /var/log/shop/access.log",
+        "cut -d: -f2,3 /var/log/blog/access.log | uniq -c",
     ]
     with open_terminal(player) as socket:
         term = Terminal(socket)

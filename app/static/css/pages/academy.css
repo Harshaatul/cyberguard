@@ -105,3 +105,7 @@ a.lesson-row:hover { border-color: var(--line-2); text-decoration: none; backgro
   .lesson-facts, .lesson-action { grid-column: 2; }
   .path-grid { grid-template-columns: 1fr; }
 }
+
+/* Administrators see that nothing is locked for them */
+.admin-tag { margin-left: var(--space-2); vertical-align: middle; }
+.admin-tag .lucide { width: 12px; height: 12px; }

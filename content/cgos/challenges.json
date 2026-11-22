@@ -216,6 +216,32 @@
    ]
   },
   {
+   "key": "flood-minute",
+   "category": "logs",
+   "title": "Find the minute of the flood",
+   "brief": "blog.lab went down on Friday night. Its web log is /var/log/blog/access.log. Count the requests per minute and find when the flood hit.",
+   "why": "A DDoS shows up as a sudden wall of traffic. Counting per minute turns thousands of lines into a clear spike.",
+   "learn": [
+    "cut",
+    "uniq",
+    "sort"
+   ],
+   "check": {
+    "reads": [
+     "/var/log/blog/access.log"
+    ],
+    "commands": [
+     "uniq"
+    ],
+    "output_regex": "^\\s*\\d{3,}\\s+03:1[4-6]\\s*$"
+   },
+   "hints": [
+    "The time is in the 4th field, like [20/Nov/2026:03:14:05. cut -d: -f2,3 keeps just the hour and minute.",
+    "The log is already in time order, so uniq -c can count each minute directly.",
+    "Run:  cut -d: -f2,3 /var/log/blog/access.log | uniq -c"
+   ]
+  },
+  {
    "key": "unmask-invoice",
    "category": "forensics",
    "title": "Unmask the invoice",
@@ -352,6 +378,33 @@
    ]
   },
   {
+   "key": "email-headers",
+   "category": "forensics",
+   "title": "Check the email's sender",
+   "brief": "~/evidence/mail/invoice-email.eml is the email that delivered the fake invoice. Its headers show whether it really came from shop.lab. Find the authentication results.",
+   "why": "SPF, DKIM and DMARC let a mail server check that a message really comes from the domain it claims.",
+   "learn": [
+    "head",
+    "grep"
+   ],
+   "check": {
+    "reads": [
+     "/home/trainee/evidence/mail/invoice-email.eml"
+    ],
+    "commands": [
+     "grep"
+    ],
+    "output_contains": [
+     "spf=fail"
+    ]
+   },
+   "hints": [
+    "Email headers are the lines at the top, before the first empty line. head -20 shows them.",
+    "grep -i is not fussy about upper or lower case: search for spf.",
+    "Run:  grep -i spf ~/evidence/mail/invoice-email.eml"
+   ]
+  },
+  {
    "key": "map-network",
    "category": "network",
    "title": "Map the lab network",
@@ -418,6 +471,31 @@
     "Websites list paths they want search engines to skip in /robots.txt.",
     "curl http://shop.lab/robots.txt shows it. Then fetch the hidden path it names.",
     "Run:  curl http://shop.lab/admin-backup/"
+   ]
+  },
+  {
+   "key": "impostor-gateway",
+   "category": "network",
+   "title": "Find the fake gateway",
+   "brief": "Traffic from this workstation leaves through the gateway 10.10.20.1. Check the ARP table: is someone pretending to be the gateway?",
+   "why": "ARP spoofing puts an attacker in the middle of every connection. Two IPs with one MAC address give it away.",
+   "learn": [
+    "ip",
+    "arp"
+   ],
+   "check": {
+    "commands": [
+     "arp"
+    ],
+    "output_contains": [
+     "10.10.20.66",
+     "10.10.20.1"
+    ]
+   },
+   "hints": [
+    "ip route shows which address is your gateway.",
+    "arp -a lists the hardware (MAC) address the machine uses for each IP. Look for a MAC that appears twice.",
+    "Run:  arp -a"
    ]
   },
   {

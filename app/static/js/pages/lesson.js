@@ -144,7 +144,7 @@ function tracker() {
   const reachable = firstOpenIndex();
   return el("ol", { class: "stages", "aria-label": "Lesson stages" }, lesson.steps.map((step, i) => {
     const state = i === index ? "is-current" : step.completed ? "is-done" : i <= reachable ? "is-reachable" : "";
-    const canGo = i <= reachable || step.completed;
+    const canGo = lesson.full_access || i <= reachable || step.completed;
     return el("li", {}, el("button", {
       class: `stage ${state}`, type: "button", disabled: !canGo, "aria-current": i === index ? "step" : null,
       onclick: () => { if (canGo) { index = i; savePosition(); render(); } },
@@ -159,9 +159,11 @@ function footer(step) {
   back.addEventListener("click", () => { index -= 1; savePosition(); render(); });
 
   const needsTask = !["none", "replay_watched"].includes(step.check_type);
-  const canAdvance = step.completed || step.check_type === "none";
+  const canAdvance = step.completed || step.check_type === "none" || lesson.full_access;
   const status = step.completed
     ? el("span", { class: "step-status is-done" }, [icon("circle-check"), "Step complete"])
+    : lesson.full_access && step.check_type !== "none"
+      ? el("span", { class: "step-status is-admin" }, [icon("key-round"), "Admin access: you may skip this task"])
     : step.check_type === "replay_watched"
       ? el("span", { class: "step-status is-waiting" }, [icon("play"), "Play the replay to the end"])
       : needsTask
@@ -185,7 +187,12 @@ function footer(step) {
         }
         if (response.reward && response.reward.xp) { toast(`+${response.reward.xp} XP`); announceProgress(); }
       }
-      if (isLast) { renderFinished(courseCompleted); return; }
+      if (isLast) {
+        // An administrator who skipped tasks has previewed the lesson, not completed it.
+        if (lesson.status !== "completed") { window.location.href = `/academy/course/${lesson.course.slug}`; return; }
+        renderFinished(courseCompleted);
+        return;
+      }
       index += 1;
       savePosition();
       render();

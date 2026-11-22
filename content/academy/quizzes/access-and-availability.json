@@ -1,0 +1,81 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "Access and availability self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "mcq",
+      "prompt": "What does a DDoS attack mainly harm?",
+      "options": [
+        "Confidentiality",
+        "Integrity",
+        "Availability",
+        "Authentication"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: a DDoS makes a service unavailable; usually nothing is stolen or changed.",
+      "explanation_incorrect": "Correct: a DDoS makes a service unavailable; usually nothing is stolen or changed.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q2",
+      "type": "mcq",
+      "prompt": "Why does blocking the busiest IP address barely help against a DDoS?",
+      "options": [
+        "Firewalls cannot block IPs",
+        "The traffic comes from thousands of addresses, each sending a little",
+        "Blocking makes the attack stronger",
+        "DDoS traffic has no IP address"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: the danger is the total of thousands of quiet bots, not one loud one.",
+      "explanation_incorrect": "Correct: the danger is the total of thousands of quiet bots, not one loud one.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q3",
+      "type": "scenario",
+      "prompt": "An auth log shows 400 failed logins for one account from one IP in 18 minutes, then one success. What happened?",
+      "options": [
+        "A DDoS attack",
+        "A successful brute force attack",
+        "Normal user typos",
+        "A phishing email"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: many failures then a success from one address means the password was guessed.",
+      "explanation_incorrect": "Correct: many failures then a success from one address means the password was guessed.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "Which defence stops an online password-guessing attack best?",
+      "options": [
+        "A CDN",
+        "Account lockout or rate limiting per account",
+        "Bigger servers",
+        "Longer usernames"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: a few guesses per account per few minutes make dictionary attacks hopeless.",
+      "explanation_incorrect": "Correct: a few guesses per account per few minutes make dictionary attacks hopeless.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q5",
+      "type": "mcq",
+      "prompt": "In the command  cut -d: -f2,3 access.log | uniq -c , what does uniq -c do?",
+      "options": [
+        "Deletes duplicate files",
+        "Counts how many times each line repeats in a row",
+        "Sorts the log",
+        "Encrypts the output"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: uniq -c counts repeated neighbouring lines, here the requests in each minute.",
+      "explanation_incorrect": "Correct: uniq -c counts repeated neighbouring lines, here the requests in each minute.",
+      "difficulty": "medium"
+    }
+  ]
+}

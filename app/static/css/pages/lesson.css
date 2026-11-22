@@ -100,6 +100,7 @@
 .step-status { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); color: var(--text-3); }
 .step-status.is-done { color: var(--green-400); }
 .step-status.is-waiting .lucide { color: var(--amber-400); }
+.step-status.is-admin { color: var(--purple-400); }
 
 /* ---------- Replay player ---------- */
 .replay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
@@ -209,6 +210,59 @@ textarea.mock-input { height: 80px; padding: 8px 10px; resize: vertical; }
 .lesson-done { max-width: 640px; margin: var(--space-6) auto; text-align: center; display: grid; gap: var(--space-4); justify-items: center; }
 .lesson-done .lucide.big { width: 56px; height: 56px; color: var(--green-400); }
 .lesson-done-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; justify-content: center; }
+
+
+/* ---------- Path 4 sandboxes: DDoS, phishing, Man-in-the-Middle ---------- */
+.sandbox-note { font-size: var(--text-sm); color: var(--text-2); }
+.choice-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.choice-col { display: grid; gap: var(--space-2); }
+.choice {
+  display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-2); border-radius: var(--radius-md); background: var(--surface-2); cursor: pointer; font-size: var(--text-sm);
+}
+.choice:has(input:checked) { border-color: var(--cyan-400); background: var(--cyan-tint); }
+.choice input { accent-color: var(--cyan-400); }
+.ddos-chart { display: grid; gap: var(--space-2); }
+.ddos-bars {
+  display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: var(--space-2);
+  border: 1px solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-inset);
+}
+.ddos-bar { flex: 1; height: 0; border-radius: 2px 2px 0 0; transition: height 220ms ease-out; }
+.ddos-bar.is-up { background: var(--green-400); }
+.ddos-bar.is-slow { background: var(--amber-400); }
+.ddos-bar.is-down { background: var(--red-500); }
+
+.phish-mail .mock-body { gap: var(--space-2); font-size: var(--text-sm); }
+.phish-head { display: grid; gap: 4px; padding-bottom: var(--space-3); border-bottom: 1px solid #d1d5db; }
+.phish-head strong { display: inline-block; min-width: 44px; color: #6b7280; font-weight: 500; }
+.phish-subject { font-size: var(--text-md); font-weight: 600; margin-top: 4px; }
+.phish-footer { font-size: var(--text-xs); color: #6b7280; padding-top: var(--space-2); border-top: 1px solid #e5e7eb; }
+.spot {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px; margin: -1px -4px; border: 1px dashed transparent;
+  border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.spot:hover { border-color: #94a3b8; background: #e2e8f0; }
+.spot .lucide { width: 14px; height: 14px; }
+.spot--link { color: #1d4ed8; text-decoration: underline; }
+.spot--file { padding: 6px 10px; margin: 0; border: 1px solid #cbd5e1; background: #fff; }
+.spot.is-flagged { border: 1px solid #dc2626; background: #fee2e2; }
+.spot.is-found { border: 1px solid #16a34a; background: #dcfce7; }
+.spot.is-missed { border: 1px dashed #dc2626; background: #fef3c7; }
+.spot.is-false_alarm { border: 1px solid #d97706; background: #ffedd5; text-decoration: line-through; }
+.phish-status { padding: 4px 10px; background: #e5e7eb; color: #4b5563; font-family: var(--font-mono); font-size: var(--text-xs); overflow-wrap: anywhere; }
+.phish-status.is-url { color: #b91c1c; }
+.phish-results { display: grid; gap: var(--space-2); margin: 0; padding-left: var(--space-5); font-size: var(--text-sm); color: var(--text-2); }
+.phish-results .is-found strong { color: var(--green-400); }
+.phish-results .is-missed strong { color: var(--red-400); }
+.phish-results .is-false_alarm strong { color: var(--amber-400); }
+
+.attacker-view { display: grid; gap: var(--space-2); }
+.packets { display: grid; gap: 4px; min-height: 64px; padding: var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-md); background: var(--surface-inset); font-family: var(--font-mono); font-size: var(--text-xs); }
+.packet { padding: 4px 8px; border-radius: 4px; color: var(--text-2); animation: fade-in 160ms; overflow-wrap: anywhere; }
+.packet--secret { color: var(--red-400); background: var(--red-tint); font-weight: 500; }
+.packet--cipher { color: var(--green-400); }
+.packet--blocked { color: var(--purple-400); background: var(--purple-tint); }
+.packet--dns { color: var(--text-3); }
 
 @media (max-width: 1100px) {
   .step.has-panel { grid-template-columns: minmax(0, 1fr); }

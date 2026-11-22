@@ -1,0 +1,96 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "People and networks self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "mcq",
+      "prompt": "An email from 'ShopKart Accounts' comes from accounts@shopkart-billing.example. What is the problem?",
+      "options": [
+        "Nothing, the name is correct",
+        "The display name and the real domain do not match",
+        "The email is too short",
+        "It was sent in the morning"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: display names are free to fake; the real address shows a look-alike domain.",
+      "explanation_incorrect": "Correct: display names are free to fake; the real address shows a look-alike domain.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q2",
+      "type": "mcq",
+      "prompt": "An email header says spf=fail. What does that mean?",
+      "options": [
+        "The email is encrypted",
+        "The sending server is not allowed to send for that domain",
+        "The attachment is safe",
+        "The email was delivered late"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: SPF lists the servers allowed to send a domain's email; this one is not on the list.",
+      "explanation_incorrect": "Correct: SPF lists the servers allowed to send a domain's email; this one is not on the list.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q3",
+      "type": "scenario",
+      "prompt": "A program named kworker-upd runs from ~/.cache and is connected to an unknown IP on port 4444. What is the most likely explanation?",
+      "options": [
+        "A normal kernel thread",
+        "A malware implant talking to its command and control server",
+        "A web browser update",
+        "A printer driver"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: real kworker threads belong to root and never live in a user's hidden folder.",
+      "explanation_incorrect": "Correct: real kworker threads belong to root and never live in a user's hidden folder.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "Which tool shows readable text inside a suspicious program without running it?",
+      "options": [
+        "strings",
+        "ping",
+        "chmod",
+        "nmap"
+      ],
+      "answer": 0,
+      "explanation_correct": "Correct: strings pulls out readable text such as addresses and commands.",
+      "explanation_incorrect": "Correct: strings pulls out readable text such as addresses and commands.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q5",
+      "type": "mcq",
+      "prompt": "On public Wi-Fi, what protects your password from a man in the middle?",
+      "options": [
+        "Using http:// sites",
+        "HTTPS, ideally with HSTS, or a VPN",
+        "A strong Wi-Fi signal",
+        "Turning off Bluetooth"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: encryption plus certificate checks keep the attacker from reading or changing your traffic.",
+      "explanation_incorrect": "Correct: encryption plus certificate checks keep the attacker from reading or changing your traffic.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q6",
+      "type": "scenario",
+      "prompt": "arp -a shows the gateway 10.10.20.1 and 10.10.20.66 with the same MAC address. This suggests:",
+      "options": [
+        "A DNS problem",
+        "ARP spoofing: 10.10.20.66 is pretending to be the gateway",
+        "A slow network",
+        "A broken cable"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: two IPs sharing one MAC means one machine is answering for both.",
+      "explanation_incorrect": "Correct: two IPs sharing one MAC means one machine is answering for both.",
+      "difficulty": "hard"
+    }
+  ]
+}

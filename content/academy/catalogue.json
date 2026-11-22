@@ -145,21 +145,20 @@
           {
             "slug": "access-and-availability",
             "title": "Access and availability",
+            "quiz": "access-and-availability",
             "lessons": [
-              "brute-force"
-            ],
-            "planned": [
-              "DDoS attacks"
+              "brute-force",
+              "ddos-attacks"
             ]
           },
           {
             "slug": "people-and-networks",
             "title": "People and networks",
-            "lessons": [],
-            "planned": [
-              "Phishing",
-              "Malware concepts",
-              "Man-in-the-Middle concepts"
+            "quiz": "people-and-networks",
+            "lessons": [
+              "phishing",
+              "malware-concepts",
+              "man-in-the-middle"
             ]
           }
         ]

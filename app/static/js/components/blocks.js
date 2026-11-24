@@ -40,6 +40,12 @@ const RENDERERS = {
   list: (b) => el(b.ordered ? "ol" : "ul", { class: "block block-list" }, b.items.map((item) => el("li", {}, inline(item)))),
 
   code: (b) => el("div", { class: "block" }, codeBlock(b)),
+  table: (b) => el("div", { class: "block block-table" }, el("table", {}, [
+    b.caption ? el("caption", {}, b.caption) : null,
+    el("thead", {}, el("tr", {}, b.columns.map((c) => el("th", { scope: "col" }, c)))),
+    el("tbody", {}, b.rows.map((row) => el("tr", {}, row.map((cell, i) =>
+      el(i === 0 ? "th" : "td", i === 0 ? { scope: "row" } : {}, inline(String(cell))))))),
+  ])),
 
   tabs: (b) => {
     const panes = b.tabs.map((tab) => codeBlock({ code: tab.code }));

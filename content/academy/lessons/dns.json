@@ -1,0 +1,336 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "dns",
+  "title": "DNS",
+  "difficulty": "beginner",
+  "est_minutes": 14,
+  "summary": "The internet's phone book: how names become addresses, the main record types, and how attackers abuse DNS.",
+  "objectives": [
+    "Explain how a DNS lookup works",
+    "Read A, MX, TXT and PTR records with dig and nslookup",
+    "Explain how the hosts file overrides DNS",
+    "Spot a tampered name resolution"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "The patch server that wasn't",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Staff at ShopKart download point-of-sale patches from **updates.shop.lab**. After the break-in on portal.lab, that name quietly started pointing somewhere else. Everyone who typed the right name got the wrong server."
+        },
+        {
+          "type": "text",
+          "text": "Nobody changed the website. The attacker changed the **address book**."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "How names become addresses",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Computers connect to IP addresses; people remember names. **DNS (Domain Name System)** translates between them."
+        },
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "Your computer",
+              "sub": "checks its cache and hosts file",
+              "tone": "cyan"
+            },
+            {
+              "label": "Resolver",
+              "sub": "the DNS server you use",
+              "tone": "cyan"
+            },
+            {
+              "label": "Authoritative server",
+              "sub": "knows the answer for that domain",
+              "tone": "green"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Record",
+            "Holds",
+            "Example"
+          ],
+          "rows": [
+            [
+              "A",
+              "The IPv4 address of a name",
+              "shop.lab -> 10.10.20.10"
+            ],
+            [
+              "AAAA",
+              "The IPv6 address",
+              "shop.lab -> 2001:db8::10"
+            ],
+            [
+              "MX",
+              "The mail server for a domain",
+              "10 mail.shop.lab"
+            ],
+            [
+              "TXT",
+              "Text, such as SPF anti-spoofing rules",
+              "v=spf1 ip4:10.10.20.10 -all"
+            ],
+            [
+              "PTR",
+              "Reverse lookup: address to name",
+              "10.10.20.12 -> portal.lab"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "The hosts file wins",
+          "text": "Before asking DNS, a computer checks its local **hosts file** (/etc/hosts, or C:\\Windows\\System32\\drivers\\etc\\hosts). Malware loves to edit it."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: DNS spoofing",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Watch how a tampered answer sends staff to the attacker."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Poisoned name resolution",
+        "frames": [
+          {
+            "caption": "Normally: where is updates.shop.lab? The answer: 10.10.20.10, the real server.",
+            "attacker": "Staff PC asks for updates.shop.lab",
+            "request": "",
+            "server": "10.10.20.10",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The attacker, with access to portal.lab, adds one line to its hosts file.",
+            "attacker": "",
+            "request": "10.10.20.66  updates.shop.lab",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "The next lookup never reaches DNS: the hosts file answers first, with the attacker's address.",
+            "attacker": "",
+            "request": "",
+            "server": "10.10.20.66 (attacker)",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "The 'patch' downloaded from there is the attacker's program.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Malware installed as an update",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Detection: compare the hosts file with a known-good copy, and check answers against your DNS server.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "One changed line to find",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "Traffic",
+          "server": "Defence",
+          "data": "Result"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Query the lab's DNS",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "dig"
+        ],
+        "output_contains": [
+          "v=spf1"
+        ],
+        "success_text": "The TXT record holds shop.lab's SPF rule: only 10.10.20.10 may send email for shop.lab, and '-all' means reject the rest. That is why the phishing email failed SPF."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Ask the lab DNS server (10.10.20.53) about shop.lab."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Simple lookup",
+          "code": "nslookup shop.lab",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. The full answer",
+          "code": "dig shop.lab",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. The mail server",
+          "code": "dig shop.lab MX",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "4. Text records (SPF)",
+          "code": "dig shop.lab TXT",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "5. Reverse lookup",
+          "code": "dig -x 10.10.20.12",
+          "highlight": []
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Look up shop.lab's records and find its SPF rule in the TXT record.",
+        "hints": [
+          "dig NAME TYPE asks for one record type.",
+          "SPF lives in a TXT record.",
+          "Full command:  dig shop.lab TXT"
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Spot the tampered hosts file",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "diff"
+        ],
+        "output_contains": [
+          "10.10.20.66"
+        ],
+        "allow_failure": true,
+        "reads": [
+          "/home/trainee/evidence/hosts.original",
+          "/home/trainee/evidence/portal-hosts"
+        ],
+        "success_text": "Found it: updates.shop.lab now points to 10.10.20.66 instead of 10.10.20.10. Every patch download from portal.lab went to the attacker."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "You have portal.lab's hosts file from last month's backup and the one it has now. Compare them."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Read the current one",
+          "code": "cat portal-hosts",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. What changed?",
+          "code": "diff hosts.original portal-hosts",
+          "highlight": []
+        },
+        {
+          "type": "text",
+          "text": "In diff's output, lines starting with **<** are only in the first file and lines with **>** only in the second."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee/evidence",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Compare hosts.original with portal-hosts and find the line the attacker changed.",
+        "hints": [
+          "diff FILE1 FILE2 prints only the lines that differ.",
+          "Look for an address you have seen in the attacks.",
+          "Full command:  diff hosts.original portal-hosts"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Protecting name resolution",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "file-lock",
+              "title": "Lock and monitor hosts files",
+              "text": "Only admins may change them; file-integrity monitoring alerts on every change."
+            },
+            {
+              "icon": "badge-check",
+              "title": "DNSSEC",
+              "text": "Signs DNS answers so a forged answer can be detected."
+            },
+            {
+              "icon": "lock",
+              "title": "Encrypted DNS (DoH/DoT)",
+              "text": "Stops anyone on the network from reading or changing your lookups."
+            },
+            {
+              "icon": "activity",
+              "title": "Watch DNS logs",
+              "text": "Lookups for new or odd domains often reveal malware."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -83,6 +83,13 @@
 .flow-node--muted { flex: 0 0 auto; min-width: 0; border: 0; background: none; display: grid; place-items: center; color: var(--text-3); }
 .flow-arrow { display: grid; place-items: center; color: var(--text-3); }
 
+.block-table { overflow-x: auto; border: 1px solid var(--line-1); border-radius: var(--radius-md); }
+.block-table table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.block-table caption { padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--text-xs); color: var(--text-3); caption-side: bottom; }
+.block-table th, .block-table td { padding: var(--space-2) var(--space-3); text-align: left; border-bottom: 1px solid var(--line-1); vertical-align: top; }
+.block-table thead th { background: var(--surface-2); font-family: var(--font-display); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.block-table tbody th { font-family: var(--font-mono); font-weight: 500; color: var(--cyan-400); white-space: nowrap; }
+.block-table tbody tr:last-child > * { border-bottom: 0; }
 .block-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
 .info-card { padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--line-1); background: var(--surface-2); }
 .info-card .lucide { color: var(--cyan-400); width: 22px; height: 22px; margin-bottom: var(--space-2); }
@@ -263,6 +270,26 @@ textarea.mock-input { height: 80px; padding: 8px 10px; resize: vertical; }
 .packet--cipher { color: var(--green-400); }
 .packet--blocked { color: var(--purple-400); background: var(--purple-tint); }
 .packet--dns { color: var(--text-3); }
+
+/* ---------- Path 2 sandboxes: firewall rules, IDS tuner ---------- */
+.input--sm { height: 34px; padding: 0 var(--space-2); font-size: var(--text-sm); }
+.block-table tr.is-pass td:last-child .lucide { color: var(--green-400); }
+.block-table tr.is-fail td:last-child .lucide { color: var(--red-400); }
+.block-table tr.is-fail { background: var(--red-tint); }
+.fw-why { display: block; font-size: var(--text-xs); color: var(--text-3); }
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-2); }
+.choice code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-1); }
+.ids-samples { display: grid; gap: 4px; }
+.ids-sample {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: 6px var(--space-3);
+  border: 1px solid var(--line-1); border-left-width: 3px; border-radius: var(--radius-sm); background: var(--surface-inset);
+}
+.ids-sample code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-2); overflow-wrap: anywhere; }
+.ids-state { font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
+.ids-sample.is-true_positive { border-left-color: var(--green-400); } .is-true_positive .ids-state { color: var(--green-400); }
+.ids-sample.is-true_negative { border-left-color: var(--line-2); } .is-true_negative .ids-state { color: var(--text-3); }
+.ids-sample.is-false_positive { border-left-color: var(--amber-400); background: var(--amber-tint); } .is-false_positive .ids-state { color: var(--amber-400); }
+.ids-sample.is-false_negative { border-left-color: var(--red-500); background: var(--red-tint); } .is-false_negative .ids-state { color: var(--red-400); }
 
 @media (max-width: 1100px) {
   .step.has-panel { grid-template-columns: minmax(0, 1fr); }

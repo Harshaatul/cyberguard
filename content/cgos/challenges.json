@@ -242,6 +242,32 @@
    ]
   },
   {
+   "key": "blocked-scanner",
+   "category": "logs",
+   "title": "Who hit the firewall hardest?",
+   "brief": "shop.lab's firewall log is /var/log/firewall.log. Rank the source addresses of BLOCKED connections and find the one that tried most often.",
+   "why": "Many blocked connections from one address, to many different ports, is the signature of a port scan.",
+   "learn": [
+    "grep",
+    "sort",
+    "uniq"
+   ],
+   "check": {
+    "reads": [
+     "/var/log/firewall.log"
+    ],
+    "commands": [
+     "uniq"
+    ],
+    "output_regex": "^\\s*\\d+\\s+SRC=10\\.10\\.20\\.66\\s*$"
+   },
+   "hints": [
+    "Blocked lines contain [UFW BLOCK]. The source address appears as SRC=...",
+    "grep -o prints only the part that matches, for example SRC=[0-9.]*",
+    "Run:  grep \"UFW BLOCK\" /var/log/firewall.log | grep -o \"SRC=[0-9.]*\" | sort | uniq -c | sort -rn"
+   ]
+  },
+  {
    "key": "unmask-invoice",
    "category": "forensics",
    "title": "Unmask the invoice",
@@ -496,6 +522,34 @@
     "ip route shows which address is your gateway.",
     "arp -a lists the hardware (MAC) address the machine uses for each IP. Look for a MAC that appears twice.",
     "Run:  arp -a"
+   ]
+  },
+  {
+   "key": "biggest-transfer",
+   "category": "network",
+   "title": "Find the data theft",
+   "brief": "/var/log/netflow.log records every connection this workstation made, with its size in bytes (the last column). Find the biggest transfer and where it went.",
+   "why": "Stolen data has to leave the network. One huge upload to an unusual place is a classic sign of exfiltration.",
+   "learn": [
+    "sort",
+    "tail"
+   ],
+   "check": {
+    "reads": [
+     "/var/log/netflow.log"
+    ],
+    "commands": [
+     "sort"
+    ],
+    "output_contains": [
+     "10.10.20.66 8080 tcp 48213504"
+    ],
+    "max_lines": 20
+   },
+   "hints": [
+    "sort -n sorts numbers properly; -k6 sorts by the 6th column, the size.",
+    "The biggest numbers end up at the bottom: tail shows the last lines.",
+    "Run:  sort -k6 -n /var/log/netflow.log | tail -3"
    ]
   },
   {

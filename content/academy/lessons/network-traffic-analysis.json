@@ -1,0 +1,304 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "network-traffic-analysis",
+  "title": "Network Traffic Analysis",
+  "difficulty": "intermediate",
+  "est_minutes": 15,
+  "summary": "Find malware beacons and a data theft hidden in hundreds of network flows.",
+  "objectives": [
+    "Explain packet captures and flow records",
+    "Recognise beaconing and data exfiltration",
+    "Rank destinations and transfers with sort, uniq and awk",
+    "Know what normal looks like (a baseline)"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "The workstation that talked too much",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The analyst workstation has been sending small, regular messages to **10.10.20.66** all night, roughly once a minute. At 02:13 on Sunday it also sent something much bigger."
+        },
+        {
+          "type": "text",
+          "text": "No antivirus raised an alarm. The network itself told the story, for anyone who looked."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Packets, flows and baselines",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Source",
+            "What it records",
+            "Tools"
+          ],
+          "rows": [
+            [
+              "Full packet capture (pcap)",
+              "Every byte of every packet",
+              "Wireshark, tcpdump"
+            ],
+            [
+              "Flow records",
+              "Who talked to whom, when, on which port, how much",
+              "NetFlow, IPFIX, Zeek"
+            ],
+            [
+              "Logs",
+              "What devices decided: firewalls, proxies, DNS",
+              "SIEM"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "text",
+          "text": "Analysts first learn what **normal** looks like (a **baseline**), then look for what stands out:"
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "timer",
+              "title": "Beaconing",
+              "text": "Small connections at regular intervals: malware checking in with its controller."
+            },
+            {
+              "icon": "upload",
+              "title": "Big uploads",
+              "text": "Large transfers out, especially to unusual places: data being stolen (exfiltration)."
+            },
+            {
+              "icon": "plug",
+              "title": "Odd ports",
+              "text": "Traffic on ports no normal program uses, like 4444."
+            },
+            {
+              "icon": "eye-off",
+              "title": "Clear-text secrets",
+              "text": "Passwords sent unencrypted show up in packet captures."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: a beacon and a theft",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "See what the implant's traffic looks like from the network's point of view."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Command and control traffic",
+        "frames": [
+          {
+            "caption": "21:48. The implant connects to 10.10.20.66:4444: 'I am here, any orders?' About 300 bytes.",
+            "attacker": "10.10.20.5 (infected)",
+            "request": "300 bytes -> 10.10.20.66:4444",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "21:49, 21:50, 21:51... the same small message every 60 seconds. That rhythm is the beacon.",
+            "attacker": "",
+            "request": "Every 60 s, ~300 bytes",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "02:13. Orders arrive: collect files. The implant uploads 48 MB to the attacker's web server on port 8080.",
+            "attacker": "",
+            "request": "48,213,504 bytes -> 10.10.20.66:8080",
+            "server": "",
+            "data": "Data stolen",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Each event alone could look harmless. Together, in the flow records, they form a clear picture.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Beacon + exfiltration = compromise",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Infected host",
+          "request": "Traffic",
+          "server": "Destination",
+          "data": "Meaning"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Find the beacon",
+      "xp": 50,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "reads": [
+          "/var/log/netflow.log"
+        ],
+        "commands": [
+          "uniq"
+        ],
+        "output_regex": "^\\s*\\d{3,}\\s+10\\.10\\.20\\.66[ :]4444\\s*$",
+        "success_text": "10.10.20.66 port 4444 is this workstation's most frequent destination by far: 672 connections, one per minute. More than DNS and the shop combined. That is a beacon."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Each line of **/var/log/netflow.log** is one connection: time, source, destination, port, protocol, bytes. Find the destination this workstation contacts most often."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Look at the format",
+          "code": "head -5 netflow.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. How many flows?",
+          "code": "wc -l netflow.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Rank destination and port",
+          "code": "awk '{print $3, $4}' netflow.log | sort | uniq -c | sort -rn",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "4. Look at the rhythm",
+          "code": "grep \" 4444 \" netflow.log | head",
+          "highlight": []
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/var/log",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Rank the destinations (address and port) in netflow.log by number of connections.",
+        "hints": [
+          "awk '{print $3, $4}' keeps the destination and port.",
+          "sort | uniq -c | sort -rn ranks them.",
+          "Full command:  awk '{print $3, $4}' netflow.log | sort | uniq -c | sort -rn"
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Find the data theft",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "reads": [
+          "/var/log/netflow.log"
+        ],
+        "commands": [
+          "sort"
+        ],
+        "output_contains": [
+          "10.10.20.66 8080 tcp 48213504"
+        ],
+        "max_lines": 20,
+        "success_text": "48,213,504 bytes (about 46 MB) went to 10.10.20.66 port 8080 at 02:13. Normal flows here are a few kilobytes. This is the exfiltration: the attacker took files from this workstation."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Sort the flows by size and look at the biggest ones."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Biggest flows last",
+          "code": "sort -k6 -n netflow.log | tail -5",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "-k6 -n",
+          "text": "-k6 sorts by the 6th column (bytes); -n compares them as numbers, so 9 comes before 10."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/var/log",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Find the largest transfer in netflow.log and where it went.",
+        "hints": [
+          "The 6th column is the size in bytes.",
+          "sort -k6 -n puts the biggest at the bottom; tail shows the bottom lines.",
+          "Full command:  sort -k6 -n netflow.log | tail -5"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Make the network tell you",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "bell",
+              "title": "Alert on beacons",
+              "text": "Regular connections to a new destination are rare in normal traffic."
+            },
+            {
+              "icon": "gauge",
+              "title": "Alert on volume",
+              "text": "Flag uploads far above a host's baseline."
+            },
+            {
+              "icon": "shield-ban",
+              "title": "Egress filtering",
+              "text": "Only let workstations talk out on the ports they need."
+            },
+            {
+              "icon": "database",
+              "title": "Keep flow records",
+              "text": "They are small and cheap to store, and invaluable after an incident."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

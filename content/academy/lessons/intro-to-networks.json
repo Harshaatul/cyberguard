@@ -1,0 +1,272 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "intro-to-networks",
+  "title": "Introduction to Networks",
+  "difficulty": "beginner",
+  "est_minutes": 12,
+  "summary": "What really happens between typing an address and seeing the page, and your first commands on a network.",
+  "objectives": [
+    "Explain what a network, a router and a packet are",
+    "Describe the four layers of the TCP/IP model in plain words",
+    "Find your own address and gateway, and test a connection with ping"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "One click, many machines",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Priya types **shop.lab** and presses Enter. In less than a second her laptop has asked a DNS server for an address, sent requests through a switch and a router, reached the web server, and received the page in hundreds of small pieces."
+        },
+        {
+          "type": "text",
+          "text": "Every attack in this academy travels the same way. To defend a network, you first have to see how it moves data."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Networks, packets and layers",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A **network** is two or more devices that can send data to each other. Your home Wi-Fi is a small network (a **LAN**); the internet is a network of networks."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "laptop",
+              "title": "Host",
+              "text": "Any device with an address: laptop, phone, server, camera."
+            },
+            {
+              "icon": "git-branch",
+              "title": "Switch",
+              "text": "Connects devices inside one local network."
+            },
+            {
+              "icon": "router",
+              "title": "Router",
+              "text": "Connects networks and forwards traffic between them. Your gateway to the internet."
+            },
+            {
+              "icon": "package",
+              "title": "Packet",
+              "text": "A small piece of data with a header: who sent it, who it is for, and how to rebuild the message."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Networking is split into **layers**. Each layer does one job and hands the data to the next:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Layer",
+            "Job",
+            "Examples"
+          ],
+          "rows": [
+            [
+              "Application",
+              "What the programs say to each other",
+              "HTTP, DNS, SSH, email"
+            ],
+            [
+              "Transport",
+              "Deliver to the right program, reliably or fast",
+              "TCP, UDP, port numbers"
+            ],
+            [
+              "Internet",
+              "Find a route across networks",
+              "IP addresses, routers"
+            ],
+            [
+              "Link",
+              "Move bits on one cable or Wi-Fi",
+              "Ethernet, Wi-Fi, MAC addresses"
+            ]
+          ],
+          "caption": "The TCP/IP model. The OSI model splits the same ideas into 7 layers."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: the journey of a web request",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Follow one request from Priya's laptop to the shop and back."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "A packet's journey",
+        "frames": [
+          {
+            "caption": "Priya's laptop needs the address of shop.lab. It asks the DNS server.",
+            "attacker": "10.10.20.5 asks: where is shop.lab?",
+            "request": "",
+            "server": "DNS server 10.10.20.53",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "The answer: 10.10.20.10. Now the laptop builds a packet for that address.",
+            "attacker": "",
+            "request": "To 10.10.20.10, port 443",
+            "server": "",
+            "data": "Address found",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "The packet leaves through the switch and, if needed, the router (the gateway).",
+            "attacker": "",
+            "request": "Laptop -> switch -> router",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "The web server receives it, reads the request and sends the page back in many packets.",
+            "attacker": "",
+            "request": "",
+            "server": "shop.lab (10.10.20.10)",
+            "data": "The page arrives in pieces and is rebuilt",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "Every step can be watched, logged, filtered or attacked. That is what the rest of this path is about.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Each hop is a place to defend",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Your computer",
+          "request": "On the network",
+          "server": "Destination",
+          "data": "What happens"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Your first network commands",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "ping"
+        ],
+        "output_contains": [
+          "0% packet loss"
+        ],
+        "success_text": "shop.lab answered every ping, so the path from this workstation to the shop works. Notice the times: well under a millisecond, because it is on the same local network."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Use CyberGuard OS to look at this workstation's own network settings, then test a connection."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. My address and network",
+          "code": "ifconfig",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. My gateway (the router)",
+          "code": "ip route",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Can I reach the shop?",
+          "code": "ping -c 3 shop.lab",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Reading ping",
+          "text": "Each line is one answer and its round-trip time. 0% packet loss means every packet came back."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Find your IP address and gateway, then ping shop.lab. The step completes when shop.lab answers.",
+        "hints": [
+          "ifconfig shows your address (inet).",
+          "ping -c 3 sends exactly three packets.",
+          "Full command:  ping -c 3 shop.lab"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Why defenders care",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Attackers move the same way data does. Defenders use the structure of the network to slow them down:"
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "layers",
+              "title": "Segmentation",
+              "text": "Split the network so a hacked laptop cannot reach the database server."
+            },
+            {
+              "icon": "eye",
+              "title": "Visibility",
+              "text": "Log and watch traffic at routers and firewalls, where it is forced to pass."
+            },
+            {
+              "icon": "shield",
+              "title": "Defence in depth",
+              "text": "Protect every layer: Wi-Fi encryption, firewall rules, HTTPS, strong logins."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Next",
+          "text": "Every device on a network needs an address. The next lesson shows how IP addresses work and which ones are private."
+        }
+      ]
+    }
+  ]
+}

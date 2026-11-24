@@ -1,0 +1,293 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "firewalls",
+  "title": "Firewalls",
+  "difficulty": "intermediate",
+  "est_minutes": 15,
+  "summary": "Write a firewall policy that lets customers in and keeps attackers out, then read a firewall log to find a scan.",
+  "objectives": [
+    "Explain allow, deny and default policies",
+    "Apply least privilege and default deny to firewall rules",
+    "Tell host and network, ingress and egress firewalls apart",
+    "Find a port scan in a firewall log"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "The doors were all open",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "shop.lab's firewall had one rule: **allow everything**. Customers could reach the shop, but so could anyone else, to every service: SSH for password guessing, MySQL for the database, anything the attacker cared to try."
+        },
+        {
+          "type": "text",
+          "text": "A firewall is only as good as its rules. Your job: write them."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Rules, order and default deny",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A **firewall** checks each connection against a list of **rules**: source, destination, port, and an action, **allow** or **deny**. The first matching rule wins. If none matches, the **default policy** decides."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "ban",
+              "title": "Default deny",
+              "text": "Block everything, then allow only what is needed. The safe starting point."
+            },
+            {
+              "icon": "key-round",
+              "title": "Least privilege",
+              "text": "Allow a service only to the people who need it, e.g. SSH only from admin machines."
+            },
+            {
+              "icon": "arrow-down-to-line",
+              "title": "Ingress",
+              "text": "Rules for traffic coming IN."
+            },
+            {
+              "icon": "arrow-up-from-line",
+              "title": "Egress",
+              "text": "Rules for traffic going OUT. Would have stopped the implant calling port 4444."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Kind",
+            "Where",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Host firewall",
+              "On the computer itself",
+              "Windows Defender Firewall, ufw on Linux"
+            ],
+            [
+              "Network firewall",
+              "At the edge of a network",
+              "A firewall appliance or cloud security group"
+            ],
+            [
+              "Web application firewall (WAF)",
+              "In front of a website",
+              "Blocks requests that look like SQL injection or XSS"
+            ]
+          ],
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: a firewall deciding",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Watch the firewall check three connections against its rules."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Rule matching",
+        "frames": [
+          {
+            "caption": "A customer connects to port 443. Rule 1 says: allow 443 from anyone.",
+            "attacker": "198.51.100.23",
+            "request": "-> 10.10.20.10:443",
+            "server": "Rule 1: allow",
+            "data": "Allowed",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The admin workstation connects to SSH. Rule 3: allow 22 from 10.10.20.5 only. It matches.",
+            "attacker": "10.10.20.5",
+            "request": "-> :22",
+            "server": "Rule 3: allow",
+            "data": "Allowed",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The brute-force attacker tries SSH. Rule 3 does not match its address; no other rule does either.",
+            "attacker": "203.0.113.77",
+            "request": "-> :22",
+            "server": "Default: deny",
+            "data": "Blocked and logged",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "The attacker tries the database, port 3306. Rule 4 explicitly denies it.",
+            "attacker": "10.10.20.66",
+            "request": "-> :3306",
+            "server": "Rule 4: deny",
+            "data": "Blocked and logged",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Every decision is written to the firewall log, which you will read in the Detect stage.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Evidence for analysts",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "Traffic",
+          "server": "Defence",
+          "data": "Result"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Write shop.lab's firewall policy",
+      "xp": 75,
+      "coins": 15,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "policy_correct"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Choose a rule for each port and a default policy, then test them against eight real-life connections: customers, the admin, the brute-force attacker, the scanner and the implant's server."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Goal",
+          "text": "Pass all eight tests. Think about who needs each service, and what should happen to ports you did not list."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "firewall_rules",
+        "mode": "vulnerable",
+        "title": "Firewall policy: shop.lab",
+        "ports": [
+          {
+            "port": 80,
+            "service": "HTTP (website)"
+          },
+          {
+            "port": 443,
+            "service": "HTTPS (secure website)"
+          },
+          {
+            "port": 22,
+            "service": "SSH (remote admin)"
+          },
+          {
+            "port": 3306,
+            "service": "MySQL (database)"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Find the scanner in the firewall log",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "reads": [
+          "/var/log/firewall.log"
+        ],
+        "commands": [
+          "uniq"
+        ],
+        "output_regex": "^\\s*\\d+\\s+SRC=10\\.10\\.20\\.66\\s*$",
+        "success_text": "10.10.20.66 was blocked 112 times on Saturday night, sweeping the same 28 ports four times in a few seconds. That is a port scan, from the same machine that runs the malware's server."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "shop.lab's firewall logs every connection it blocks in **/var/log/firewall.log**. Rank the sources of blocked connections."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. What does a line look like?",
+          "code": "head -3 firewall.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Only the blocked connections",
+          "code": "grep \"UFW BLOCK\" firewall.log | head",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Rank the sources",
+          "code": "grep \"UFW BLOCK\" firewall.log | grep -o \"SRC=[0-9.]*\" | sort | uniq -c | sort -rn",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "4. Which ports did the top source try?",
+          "code": "grep \"SRC=10.10.20.66 \" firewall.log | grep -o \"DPT=[0-9]*\" | sort -u",
+          "highlight": []
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/var/log",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Rank the source addresses of blocked connections in firewall.log. The step completes when the top scanner is on screen.",
+        "hints": [
+          "Blocked lines contain [UFW BLOCK]; the source looks like SRC=1.2.3.4.",
+          "grep -o prints only the matching part, then sort | uniq -c counts.",
+          "Full command:  grep \"UFW BLOCK\" firewall.log | grep -o \"SRC=[0-9.]*\" | sort | uniq -c | sort -rn"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Beyond the first rule set",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Review rules regularly**: temporary 'allow' rules have a habit of becoming permanent.",
+            "**Filter outgoing traffic too**: an egress rule allowing only 80, 443 and 53 out would have blocked the implant on 4444.",
+            "**Log denies and watch them**: a firewall log is an early-warning system for scans.",
+            "**Layer it**: network firewall at the edge, host firewall on each server, WAF in front of web apps."
+          ],
+          "ordered": false
+        }
+      ]
+    }
+  ]
+}

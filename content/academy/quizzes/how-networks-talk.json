@@ -1,0 +1,81 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "How networks talk self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "mcq",
+      "prompt": "Which address is private?",
+      "options": [
+        "8.8.8.8",
+        "192.168.1.10",
+        "142.250.183.110",
+        "1.1.1.1"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: 192.168.0.0/16 is a private range, used inside homes and offices.",
+      "explanation_incorrect": "Correct: 192.168.0.0/16 is a private range, used inside homes and offices.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q2",
+      "type": "mcq",
+      "prompt": "What does 10.10.20.0/24 mean?",
+      "options": [
+        "24 computers",
+        "The first 24 bits name the network; hosts are 10.10.20.1 to .254",
+        "Port 24",
+        "A public address"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: /24 leaves the last number for hosts.",
+      "explanation_incorrect": "Correct: /24 leaves the last number for hosts.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q3",
+      "type": "scenario",
+      "prompt": "shop.lab's database answers on port 3306 to the whole network. Why is that a problem?",
+      "options": [
+        "It is slow",
+        "Anyone on the network can try to log in to the database directly",
+        "Port numbers above 1024 are illegal",
+        "It breaks HTTPS"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: the database should only be reachable by the web application.",
+      "explanation_incorrect": "Correct: the database should only be reachable by the web application.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "Which protocol would a DNS lookup normally use?",
+      "options": [
+        "TCP",
+        "UDP",
+        "SSH",
+        "FTP"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: small, fast questions and answers suit UDP.",
+      "explanation_incorrect": "Correct: small, fast questions and answers suit UDP.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q5",
+      "type": "mcq",
+      "prompt": "Which state shows a service waiting for clients in netstat?",
+      "options": [
+        "ESTABLISHED",
+        "TIME_WAIT",
+        "LISTEN",
+        "SYN_SENT"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: LISTEN means a program is waiting for incoming connections.",
+      "explanation_incorrect": "Correct: LISTEN means a program is waiting for incoming connections.",
+      "difficulty": "easy"
+    }
+  ]
+}

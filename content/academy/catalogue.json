@@ -56,23 +56,23 @@
           {
             "slug": "how-networks-talk",
             "title": "How networks talk",
-            "lessons": [],
-            "planned": [
-              "Introduction to networks",
-              "IP addresses",
-              "Ports and protocols",
-              "TCP and UDP"
+            "quiz": "how-networks-talk",
+            "lessons": [
+              "intro-to-networks",
+              "ip-addresses",
+              "ports-and-protocols",
+              "tcp-and-udp"
             ]
           },
           {
             "slug": "defending-the-network",
             "title": "Defending the network",
-            "lessons": [],
-            "planned": [
-              "DNS",
-              "Firewalls",
-              "Network traffic analysis",
-              "Intrusion detection basics"
+            "quiz": "defending-the-network",
+            "lessons": [
+              "dns",
+              "firewalls",
+              "network-traffic-analysis",
+              "intrusion-detection"
             ]
           }
         ]

@@ -1,0 +1,358 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "tcp-and-udp",
+  "title": "TCP and UDP",
+  "difficulty": "beginner",
+  "est_minutes": 13,
+  "summary": "Reliable or fast: how TCP's handshake works, when UDP is better, and how to read connection states.",
+  "objectives": [
+    "Explain the TCP three-way handshake",
+    "Choose between TCP and UDP for a task",
+    "Read LISTEN and ESTABLISHED states with netstat",
+    "Explain how a SYN flood abuses the handshake"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Two ways to send a message",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A web page must arrive complete: one missing piece and the page breaks. A video call is different: a lost frame is better than a frozen call waiting for it."
+        },
+        {
+          "type": "text",
+          "text": "The internet has two main transport protocols for these two needs: **TCP** and **UDP**."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Handshakes and datagrams",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "",
+            "TCP",
+            "UDP"
+          ],
+          "rows": [
+            [
+              "Connection",
+              "Yes: a handshake first",
+              "No: just send"
+            ],
+            [
+              "Delivery",
+              "Guaranteed and in order; lost data is re-sent",
+              "Best effort; lost data is gone"
+            ],
+            [
+              "Speed",
+              "Slower to start",
+              "Fast, little overhead"
+            ],
+            [
+              "Used for",
+              "Web, email, SSH, file transfer",
+              "DNS, video calls, games, streaming"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "text",
+          "text": "Before sending data, TCP opens a connection with the **three-way handshake**:"
+        },
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "SYN",
+              "sub": "client: can we talk?",
+              "tone": "cyan"
+            },
+            {
+              "label": "SYN-ACK",
+              "sub": "server: yes, can you?",
+              "tone": "cyan"
+            },
+            {
+              "label": "ACK",
+              "sub": "client: yes. Connected",
+              "tone": "green"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "Abusing the handshake",
+          "text": "In a **SYN flood**, an attacker sends thousands of SYNs and never answers. The server keeps a half-open connection for each one until its table is full. Defence: SYN cookies and DDoS protection."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: a TCP connection's life",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Follow one connection from the handshake to its end."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "TCP connection",
+        "frames": [
+          {
+            "caption": "The web server is LISTENING on port 443, waiting for clients.",
+            "attacker": "",
+            "request": "",
+            "server": "10.10.20.10:443 LISTEN",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "SYN: the laptop asks to connect.",
+            "attacker": "10.10.20.5:51022",
+            "request": "SYN",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "SYN-ACK, then ACK: the handshake is done. Both sides say ESTABLISHED.",
+            "attacker": "",
+            "request": "SYN-ACK / ACK",
+            "server": "",
+            "data": "ESTABLISHED",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "Data flows both ways. Every piece is numbered and acknowledged; missing pieces are sent again.",
+            "attacker": "",
+            "request": "Data + ACKs",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "FIN: one side closes. The connection waits briefly in TIME_WAIT, then disappears.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "TIME_WAIT, then closed",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Your computer",
+          "request": "On the network",
+          "server": "Destination",
+          "data": "What happens"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "TCP or UDP?",
+      "xp": 30,
+      "coins": 10,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "tcp",
+          "b": "udp",
+          "c": "tcp",
+          "d": "udp",
+          "e": "tcp",
+          "f": "udp",
+          "g": "tcp"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Which transport fits each job best?"
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Reliable (TCP) or fast (UDP)?",
+        "buckets": [
+          {
+            "id": "tcp",
+            "label": "TCP",
+            "icon": "link"
+          },
+          {
+            "id": "udp",
+            "label": "UDP",
+            "icon": "zap"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "Loading a web page"
+          },
+          {
+            "id": "b",
+            "text": "A DNS lookup"
+          },
+          {
+            "id": "c",
+            "text": "Sending an email"
+          },
+          {
+            "id": "d",
+            "text": "A live video call"
+          },
+          {
+            "id": "e",
+            "text": "Downloading a file"
+          },
+          {
+            "id": "f",
+            "text": "Player moves in an online game"
+          },
+          {
+            "id": "g",
+            "text": "An SSH login"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Read connection states",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "netstat"
+        ],
+        "output_contains": [
+          "LISTEN",
+          "ESTABLISHED"
+        ],
+        "success_text": "LISTEN lines are services waiting for clients (sshd on 22, local DNS, printing). ESTABLISHED lines are live conversations: one of them goes to 10.10.20.66 port 4444, which you will investigate in the Malware lesson."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "netstat shows this workstation's connections and their TCP states."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Everything, with numbers",
+          "code": "netstat -tan",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Only services waiting for connections",
+          "code": "netstat -tln",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. UDP sockets",
+          "code": "netstat -uan",
+          "highlight": []
+        },
+        {
+          "type": "table",
+          "columns": [
+            "State",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "LISTEN",
+              "A service waiting for clients"
+            ],
+            [
+              "ESTABLISHED",
+              "A live connection"
+            ],
+            [
+              "TIME_WAIT",
+              "Recently closed"
+            ],
+            [
+              "SYN_RECV",
+              "Half-open: thousands of them = SYN flood"
+            ]
+          ],
+          "caption": ""
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Show both listening and established TCP connections on this workstation.",
+        "hints": [
+          "-t = TCP, -a = all states, -n = numbers instead of names.",
+          "You need -a to see LISTEN and ESTABLISHED together.",
+          "Full command:  netstat -tan"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Defending the transport layer",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "cookie",
+              "title": "SYN cookies",
+              "text": "The server keeps no state until the handshake completes, so a SYN flood cannot fill its table."
+            },
+            {
+              "icon": "shield",
+              "title": "Stateful firewalls",
+              "text": "Track every connection and drop packets that do not belong to one."
+            },
+            {
+              "icon": "gauge",
+              "title": "Rate limits",
+              "text": "Cap new connections per source to slow floods and scans."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Next chapter",
+          "text": "You now know how networks talk. Next: DNS, firewalls, traffic analysis and intrusion detection, the tools that defend them."
+        }
+      ]
+    }
+  ]
+}

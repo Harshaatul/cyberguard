@@ -1,0 +1,344 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "ip-addresses",
+  "title": "IP Addresses",
+  "difficulty": "beginner",
+  "est_minutes": 14,
+  "summary": "How IPv4 addresses and subnets work, which ranges are private, and how to find every host on a network.",
+  "objectives": [
+    "Read an IPv4 address and a /24 subnet",
+    "Tell private, public and special addresses apart",
+    "Explain NAT and the difference between an IP and a MAC address",
+    "Discover the hosts on a network with nmap"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Who is 10.10.20.66?",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The lab network is supposed to have six machines: a router, a DNS server, the shop, the blog, the staff portal and this analyst workstation. But one address keeps appearing in the logs: **10.10.20.66**. It has no name and nobody remembers installing it."
+        },
+        {
+          "type": "text",
+          "text": "To know whether a device belongs, you first need to understand addresses and know which ones should exist."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "IPv4, subnets and private ranges",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "An **IPv4 address** is four numbers from 0 to 255, like **10.10.20.5**. Part of it names the **network**, the rest names the **host** on that network."
+        },
+        {
+          "type": "text",
+          "text": "**10.10.20.0/24** means: the first 24 bits (10.10.20) are the network, the last number is the host. So this network has room for 254 hosts, from 10.10.20.1 to 10.10.20.254."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Range",
+            "Kind",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "10.0.0.0/8",
+              "Private",
+              "Inside organisations; never routed on the internet"
+            ],
+            [
+              "172.16.0.0/12",
+              "Private",
+              "172.16.x.x to 172.31.x.x"
+            ],
+            [
+              "192.168.0.0/16",
+              "Private",
+              "Most home Wi-Fi networks"
+            ],
+            [
+              "127.0.0.0/8",
+              "Special",
+              "Loopback: the computer talking to itself"
+            ],
+            [
+              "169.254.0.0/16",
+              "Special",
+              "Link-local: a device that failed to get an address"
+            ],
+            [
+              "everything else (mostly)",
+              "Public",
+              "Reachable on the internet, e.g. 8.8.8.8"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "arrow-left-right",
+              "title": "NAT",
+              "text": "Your router shares one public address among all your private devices."
+            },
+            {
+              "icon": "fingerprint",
+              "title": "MAC address",
+              "text": "The hardware address of a network card (02:42:0a:0a:14:05). Used inside one local network."
+            },
+            {
+              "icon": "hash",
+              "title": "IPv6",
+              "text": "The newer, much longer format (2001:db8::5), made because IPv4 ran out of addresses."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: NAT at home",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "See how one public address serves a whole house."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Network Address Translation",
+        "frames": [
+          {
+            "caption": "Your phone (192.168.1.23) opens a website. Private addresses are not allowed on the internet.",
+            "attacker": "192.168.1.23 -> website",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "The home router swaps the private address for its own public one and remembers the swap.",
+            "attacker": "",
+            "request": "From 49.36.x.x (the router's public IP)",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "The website answers the router's public address.",
+            "attacker": "",
+            "request": "",
+            "server": "Website replies to 49.36.x.x",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The router looks up its table and forwards the answer to your phone.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Delivered to 192.168.1.23",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "Side effect: devices inside cannot be reached directly from the internet. NAT helps, but it is not a firewall.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Hidden, not protected",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Your computer",
+          "request": "On the network",
+          "server": "Destination",
+          "data": "What happens"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Sort the addresses",
+      "xp": 30,
+      "coins": 10,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "private",
+          "b": "public",
+          "c": "private",
+          "d": "special",
+          "e": "public",
+          "f": "private",
+          "g": "special",
+          "h": "public"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Put each address in the right group. Use the table from the previous stage."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Private, public or special?",
+        "buckets": [
+          {
+            "id": "private",
+            "label": "Private",
+            "icon": "house"
+          },
+          {
+            "id": "public",
+            "label": "Public",
+            "icon": "globe"
+          },
+          {
+            "id": "special",
+            "label": "Special",
+            "icon": "sparkles"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "10.10.20.5"
+          },
+          {
+            "id": "b",
+            "text": "8.8.8.8"
+          },
+          {
+            "id": "c",
+            "text": "192.168.1.1"
+          },
+          {
+            "id": "d",
+            "text": "127.0.0.1"
+          },
+          {
+            "id": "e",
+            "text": "142.250.183.110"
+          },
+          {
+            "id": "f",
+            "text": "172.20.4.9"
+          },
+          {
+            "id": "g",
+            "text": "169.254.10.20"
+          },
+          {
+            "id": "h",
+            "text": "1.1.1.1"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Find every host on the network",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "nmap"
+        ],
+        "output_contains": [
+          "10.10.20.66"
+        ],
+        "output_regex": "\\(7 hosts up\\)",
+        "success_text": "Seven hosts are up, but only six are known. 10.10.20.66 has no name in DNS and appears in no inventory: an unknown device on your network must be investigated."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Use **nmap -sn** (a 'ping scan') to list every host that answers on 10.10.20.0/24. It checks which addresses are alive without scanning their ports."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Which network am I on?",
+          "code": "ip addr",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Who is up?",
+          "code": "nmap -sn 10.10.20.0/24",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Does the stranger have a name?",
+          "code": "nslookup 10.10.20.66",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "Only scan what you own",
+          "text": "Scanning other people's networks without permission can be illegal. CyberGuard OS only reaches the lab."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "List every host that is up on 10.10.20.0/24 and spot the one that should not be there.",
+        "hints": [
+          "ip addr shows your address and the /24 network.",
+          "nmap -sn checks which hosts are up.",
+          "Full command:  nmap -sn 10.10.20.0/24"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Know what is on your network",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "You cannot protect devices you do not know about. Good teams keep their address space under control:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Asset inventory**: a list of every device, its owner and its address.",
+            "**Regular discovery scans** that are compared with the inventory.",
+            "**DHCP and switch logs** to see when new devices join.",
+            "**Network access control (802.1X)** so unknown devices get no access at all."
+          ],
+          "ordered": false
+        }
+      ]
+    }
+  ]
+}

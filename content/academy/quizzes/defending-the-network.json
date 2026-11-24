@@ -1,0 +1,96 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "Defending the network self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "mcq",
+      "prompt": "What is a 'default deny' firewall policy?",
+      "options": [
+        "Allow everything, block known bad",
+        "Block everything unless a rule allows it",
+        "Block only port 80",
+        "Deny the administrator"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: only explicitly allowed traffic gets through.",
+      "explanation_incorrect": "Correct: only explicitly allowed traffic gets through.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q2",
+      "type": "scenario",
+      "prompt": "A computer's hosts file maps updates.shop.lab to 10.10.20.66. What happens when someone visits updates.shop.lab?",
+      "options": [
+        "DNS corrects it",
+        "They reach 10.10.20.66, because the hosts file is checked before DNS",
+        "The browser shows an error",
+        "Nothing changes"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: the hosts file overrides DNS, which is why attackers edit it.",
+      "explanation_incorrect": "Correct: the hosts file overrides DNS, which is why attackers edit it.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q3",
+      "type": "scenario",
+      "prompt": "A workstation connects to the same unknown address every 60 seconds, sending about 300 bytes each time. This is most likely:",
+      "options": [
+        "A software update",
+        "Malware beaconing to its command server",
+        "A DNS lookup",
+        "Normal web browsing"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: small, regular check-ins are the classic beacon pattern.",
+      "explanation_incorrect": "Correct: small, regular check-ins are the classic beacon pattern.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "An IDS alerts on a normal customer search. This is a:",
+      "options": [
+        "True positive",
+        "False positive",
+        "False negative",
+        "True negative"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: an alert on harmless traffic is a false positive.",
+      "explanation_incorrect": "Correct: an alert on harmless traffic is a false positive.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q5",
+      "type": "mcq",
+      "prompt": "Which egress (outgoing) rule would have stopped the implant's beacon?",
+      "options": [
+        "Allow all outgoing traffic",
+        "Allow workstations out only on ports 53, 80 and 443",
+        "Block incoming port 80",
+        "Allow ICMP"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: port 4444 would have been blocked on the way out.",
+      "explanation_incorrect": "Correct: port 4444 would have been blocked on the way out.",
+      "difficulty": "hard"
+    },
+    {
+      "key": "q6",
+      "type": "mcq",
+      "prompt": "In  grep \"UFW BLOCK\" firewall.log | grep -o \"SRC=[0-9.]*\" | sort | uniq -c , what does grep -o do?",
+      "options": [
+        "Counts lines",
+        "Prints only the matching part, here the source address",
+        "Opens the file",
+        "Ignores case"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: -o keeps only the text that matched the pattern.",
+      "explanation_incorrect": "Correct: -o keeps only the text that matched the pattern.",
+      "difficulty": "medium"
+    }
+  ]
+}

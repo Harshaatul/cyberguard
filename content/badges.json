@@ -104,6 +104,19 @@
       "coin_reward": 20
     },
     {
+      "code": "web-defender",
+      "name": "Web Defender",
+      "description": "Completed the Inside a Web App course.",
+      "rarity": "rare",
+      "icon": "globe",
+      "criteria_type": "COURSE_COMPLETED",
+      "criteria_params": {
+        "course": "inside-a-web-app"
+      },
+      "xp_reward": 100,
+      "coin_reward": 20
+    },
+    {
       "code": "quiz-master",
       "name": "Quiz Master",
       "description": "Scored 100% on 5 different self-checks.",

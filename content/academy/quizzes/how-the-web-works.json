@@ -1,0 +1,94 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "How the web works self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "scenario",
+      "prompt": "A price check is done in JavaScript before the order form is sent. Is that enough?",
+      "options": [
+        "Yes, JavaScript runs before the request",
+        "No: the request can be sent without the JavaScript, so the server must check again",
+        "Yes, if the page uses HTTPS",
+        "Only for logged-in users"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: anything in the browser can be skipped or changed. The server must decide.",
+      "explanation_incorrect": "Correct: anything in the browser can be skipped or changed. The server must decide.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q2",
+      "type": "scenario",
+      "prompt": "One IP receives 12 responses with status 404 in 30 seconds, for paths like /.env and /wp-login.php. What is most likely happening?",
+      "options": [
+        "A customer mistyped a link",
+        "A vulnerability scanner is looking for forgotten files",
+        "The server is overloaded",
+        "A DDoS attack"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: bursts of 404s for well-known sensitive paths are the fingerprint of a scanner.",
+      "explanation_incorrect": "Correct: bursts of 404s for well-known sensitive paths are the fingerprint of a scanner.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q3",
+      "type": "mcq",
+      "prompt": "Which part of https://shop.lab/products/2210?ref=email#reviews is never sent to the server?",
+      "options": [
+        "/products/2210",
+        "?ref=email",
+        "#reviews",
+        "shop.lab"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: the fragment (#...) stays in the browser.",
+      "explanation_incorrect": "Correct: the fragment (#...) stays in the browser.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "With HTTPS, what can someone on the same Wi-Fi still see?",
+      "options": [
+        "Your password",
+        "Your session cookie",
+        "The domain name you are visiting",
+        "The page you are reading"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: the domain (through DNS and the TLS hello) and the server's IP stay visible; the contents are encrypted.",
+      "explanation_incorrect": "Correct: the domain (through DNS and the TLS hello) and the server's IP stay visible; the contents are encrypted.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q5",
+      "type": "mcq",
+      "prompt": "Which cookie setting stops an XSS script from reading the session cookie?",
+      "options": [
+        "Secure",
+        "HttpOnly",
+        "SameSite=Lax",
+        "Max-Age"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: HttpOnly hides the cookie from JavaScript. Secure keeps it off plain HTTP, SameSite fights CSRF.",
+      "explanation_incorrect": "Correct: HttpOnly hides the cookie from JavaScript. Secure keeps it off plain HTTP, SameSite fights CSRF.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q6",
+      "type": "true_false",
+      "prompt": "True or false: a padlock icon means the website is safe and honest.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: it only means the connection to that domain is private. Phishing sites can have valid certificates.",
+      "explanation_incorrect": "A padlock proves the connection is encrypted to that domain, not that the domain is trustworthy.",
+      "difficulty": "easy"
+    }
+  ]
+}

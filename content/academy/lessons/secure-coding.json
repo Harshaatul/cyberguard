@@ -1,0 +1,397 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "secure-coding",
+  "title": "Secure Coding",
+  "difficulty": "intermediate",
+  "est_minutes": 16,
+  "summary": "The OWASP Top 10, secure defaults, safe errors, secrets and dependencies: the habits that stop whole classes of bugs.",
+  "objectives": [
+    "Name the OWASP Top 10 (2025) categories in plain words",
+    "Spot insecure code in a review",
+    "Explain secure defaults, safe error handling and secret management",
+    "Find what shop.lab exposes, then list the fixes"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Nobody broke in",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "shop.lab's customer database was never 'hacked'. At 01:02 on 18 November a scanner read **robots.txt**, which listed **/admin-backup/**. The folder had directory listing switched on. Inside sat **shopkart-db-2026-11-01.sql**: every customer account, downloaded in two seconds with one request."
+        },
+        {
+          "type": "text",
+          "text": "A developer left a backup in the web folder and a TODO comment in the home page. No single line of code was 'the bug': it was a chain of small, ordinary mistakes. Secure coding is the habit of not making them."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "The OWASP Top 10 and the habits behind it",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "OWASP (the Open Worldwide Application Security Project) publishes the **Top 10** most important web application risks. The 2025 edition:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "#",
+            "Risk",
+            "In plain words"
+          ],
+          "rows": [
+            [
+              "A01",
+              "Broken Access Control",
+              "Users reach data or actions that are not theirs (IDOR, SSRF)"
+            ],
+            [
+              "A02",
+              "Security Misconfiguration",
+              "Unsafe settings: directory listing, default accounts, debug mode, missing headers"
+            ],
+            [
+              "A03",
+              "Software Supply Chain Failures",
+              "Vulnerable or malicious libraries, packages and build tools"
+            ],
+            [
+              "A04",
+              "Cryptographic Failures",
+              "No HTTPS, weak hashing (MD5 passwords), keys in code"
+            ],
+            [
+              "A05",
+              "Injection",
+              "SQL injection, XSS, command injection"
+            ],
+            [
+              "A06",
+              "Insecure Design",
+              "The plan itself is unsafe, e.g. prices sent from the browser"
+            ],
+            [
+              "A07",
+              "Authentication Failures",
+              "User enumeration, credential stuffing, no MFA"
+            ],
+            [
+              "A08",
+              "Software or Data Integrity Failures",
+              "Trusting updates or data without checking signatures"
+            ],
+            [
+              "A09",
+              "Logging and Alerting Failures",
+              "Attacks happen and nobody sees them"
+            ],
+            [
+              "A10",
+              "Mishandling of Exceptional Conditions",
+              "Errors that crash, leak details or 'fail open'"
+            ]
+          ],
+          "caption": "OWASP Top 10:2025. Every lesson in this academy maps to at least one row."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "lock",
+              "title": "Secure by default",
+              "text": "Deny unless allowed: new pages need login, new folders are not listed, new accounts get the fewest rights."
+            },
+            {
+              "icon": "triangle-alert",
+              "title": "Fail safely",
+              "text": "On an error, log the details for yourself and show the user a plain message. Never show stack traces or SQL errors."
+            },
+            {
+              "icon": "key-round",
+              "title": "Secrets outside code",
+              "text": "Passwords and keys live in environment variables or a secrets manager, never in Git."
+            },
+            {
+              "icon": "package",
+              "title": "Know your dependencies",
+              "text": "Pin versions, update regularly, and scan for known vulnerabilities (pip-audit, npm audit, Dependabot)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: a chain of small mistakes",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Each step on its own looks harmless. Together they leak 41,813 customer accounts."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "How shop.lab leaked its database",
+        "frames": [
+          {
+            "caption": "A scanner (Nikto) starts guessing common paths. Most return 404.",
+            "attacker": "198.51.100.200 runs Nikto",
+            "request": "GET /.env, /backup.zip, /wp-login.php ...",
+            "server": "404, 404, 404",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "robots.txt is meant for search engines, but anyone can read it. It names a secret folder.",
+            "attacker": "",
+            "request": "GET /robots.txt",
+            "server": "Disallow: /admin-backup/",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "Directory listing is on, so the folder shows its contents.",
+            "attacker": "",
+            "request": "GET /admin-backup/",
+            "server": "Index of /admin-backup/: shopkart-db-2026-11-01.sql",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "One request downloads the whole database dump.",
+            "attacker": "",
+            "request": "GET /admin-backup/shopkart-db-2026-11-01.sql",
+            "server": "200 OK, 4 MB",
+            "data": "41,813 users: names, emails, password hashes",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "The one thing done right: passwords were bcrypt hashes, so they are slow to crack. Everything else must be reported as a breach.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Breach: notify customers, force password resets",
+            "focus": "data",
+            "alert": false
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "Request",
+          "server": "shop.lab",
+          "data": "What is at risk"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Code review: safe or vulnerable?",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "bad",
+          "b": "good",
+          "c": "bad",
+          "d": "good",
+          "e": "bad",
+          "f": "good",
+          "g": "bad",
+          "h": "bad",
+          "i": "good"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "You are reviewing a pull request for shop.lab. Mark each line as safe or vulnerable. Think about the OWASP category each bad one belongs to."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Safe or vulnerable?",
+        "buckets": [
+          {
+            "id": "good",
+            "label": "Safe",
+            "icon": "shield-check"
+          },
+          {
+            "id": "bad",
+            "label": "Vulnerable",
+            "icon": "bug"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "cursor.execute(f\"SELECT * FROM orders WHERE id = {order_id}\")"
+          },
+          {
+            "id": "b",
+            "text": "cursor.execute(\"SELECT * FROM orders WHERE id = %s\", (order_id,))"
+          },
+          {
+            "id": "c",
+            "text": "SECRET_KEY = \"shopkart123\"   # in settings.py, committed to Git"
+          },
+          {
+            "id": "d",
+            "text": "SECRET_KEY = os.environ[\"SECRET_KEY\"]"
+          },
+          {
+            "id": "e",
+            "text": "except Exception: return {\"error\": traceback.format_exc()}"
+          },
+          {
+            "id": "f",
+            "text": "except Exception: log.exception(\"checkout failed\"); return {\"error\": \"Something went wrong\"}"
+          },
+          {
+            "id": "g",
+            "text": "comment_box.innerHTML = comment.text"
+          },
+          {
+            "id": "h",
+            "text": "password_hash = hashlib.md5(password.encode()).hexdigest()"
+          },
+          {
+            "id": "i",
+            "text": "if order.owner_id != user.id: raise HTTPException(404)"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Follow the scanner's path",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "curl"
+        ],
+        "output_contains": [
+          "shopkart-db-2026-11-01.sql"
+        ],
+        "success_text": "A database dump, listed for anyone, behind a path that robots.txt and an HTML comment both pointed to. This is A02 Security Misconfiguration, and the fix is not clever code: delete the backup, switch off directory listing and keep backups outside the web folder."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Retrace the scanner's steps yourself. Only read: you do not need to download the dump."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. What the site asks search engines to skip",
+          "code": "curl http://shop.lab/robots.txt",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Open the folder it names",
+          "code": "curl http://shop.lab/admin-backup/",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Version leaks in the headers",
+          "code": "curl -I http://shop.lab/",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "PHP/7.4.3",
+          "text": "The X-Powered-By header shows PHP 7.4, which stopped getting security updates in November 2022. Old versions in headers tell attackers which known bugs to try."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Read shop.lab's robots.txt, open the folder it lists, and find the file that should never be there.",
+        "hints": [
+          "robots.txt lives at the root of the site.",
+          "It names /admin-backup/. Fetch that path with curl.",
+          "Full command:  curl http://shop.lab/admin-backup/"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Habits that prevent whole classes of bugs",
+      "blocks": [
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "nginx: fixed",
+              "lang": "nginx",
+              "code": "server_tokens off;            # no version in the Server header\nautoindex off;                # never list folders\nlocation ~ /\\.(git|env) { deny all; }\n\nadd_header Content-Security-Policy \"default-src 'self'\" always;\nadd_header X-Content-Type-Options \"nosniff\" always;\nadd_header X-Frame-Options \"SAMEORIGIN\" always;\nadd_header Referrer-Policy \"strict-origin-when-cross-origin\" always;\n\n# php.ini:  expose_php = Off   (removes X-Powered-By)",
+              "tone": "good"
+            },
+            {
+              "label": "CyberGuard headers",
+              "lang": "python",
+              "code": "# app/security/headers.py, added to every response\nresponse.headers[\"Content-Security-Policy\"] = \"default-src 'self'; script-src 'self'; ...\"\nresponse.headers[\"X-Content-Type-Options\"] = \"nosniff\"\nresponse.headers[\"X-Frame-Options\"] = \"SAMEORIGIN\"\nresponse.headers[\"Referrer-Policy\"] = \"strict-origin-when-cross-origin\"\nresponse.headers[\"Permissions-Policy\"] = \"camera=(), microphone=(), geolocation=()\"",
+              "tone": "good"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "git-pull-request",
+              "title": "Review and test",
+              "text": "Code review with a security checklist, automated tests for access rules, SAST (code scanning) on every commit."
+            },
+            {
+              "icon": "scan",
+              "title": "Scan the running app",
+              "text": "DAST tools test the deployed site from outside, like an attacker, and find misconfigurations like this one."
+            },
+            {
+              "icon": "archive",
+              "title": "Backups in the right place",
+              "text": "Encrypted, outside the web root, with access limited to the backup job."
+            },
+            {
+              "icon": "bell-ring",
+              "title": "Log and alert",
+              "text": "A 200 for /admin-backup/ or a 4 MB download by a scanner should page someone (A09)."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "CyberGuard keeps its SECRET_KEY in .env (never committed), turns off the API docs outside development, shows plain error messages while logging the details, and has automated tests, including ones that check its security headers and that the terminal code never imports os or subprocess."
+        }
+      ]
+    }
+  ]
+}

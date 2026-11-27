@@ -1,0 +1,96 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "Building it safely self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "scenario",
+      "prompt": "A login page answers 'No account found' for fake usernames and 'Incorrect password' for real ones. What is this flaw called?",
+      "options": [
+        "Credential stuffing",
+        "User enumeration",
+        "Session fixation",
+        "Brute force"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: the page tells attackers which usernames exist.",
+      "explanation_incorrect": "Correct: the page tells attackers which usernames exist.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q2",
+      "type": "scenario",
+      "prompt": "Even with one message for every failure, real usernames answer in 270 ms and fake ones in 15 ms. What fixes it?",
+      "options": [
+        "A longer error message",
+        "Hash against a dummy hash when the user does not exist",
+        "Use HTTPS",
+        "Block the attacker's IP"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: doing the same slow work for every attempt makes the timing identical.",
+      "explanation_incorrect": "Correct: doing the same slow work for every attempt makes the timing identical.",
+      "difficulty": "hard"
+    },
+    {
+      "key": "q3",
+      "type": "mcq",
+      "prompt": "Which validation rule for a 6-digit PIN code is best?",
+      "options": [
+        "Reject < and >",
+        "Reject quotes",
+        "Accept exactly 6 digits, nothing else",
+        "Remove any letters, then accept"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: an allow-list describes good input. Block-lists and 'cleaning' always miss something.",
+      "explanation_incorrect": "Correct: an allow-list describes good input. Block-lists and 'cleaning' always miss something.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q4",
+      "type": "scenario",
+      "prompt": "An invoice page accepts ?file=invoice-1042.pdf and returns another customer's invoice. What is the main problem?",
+      "options": [
+        "Path traversal",
+        "Broken access control: the server never checks the invoice belongs to the user",
+        "XSS",
+        "Weak encryption"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: this is A01 Broken Access Control. The fix is an ownership check, not a filename filter.",
+      "explanation_incorrect": "Correct: this is A01 Broken Access Control. The fix is an ownership check, not a filename filter.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q5",
+      "type": "mcq",
+      "prompt": "shop.lab's customer database was downloadable from /admin-backup/. Which OWASP Top 10 category fits best?",
+      "options": [
+        "A02 Security Misconfiguration",
+        "A05 Injection",
+        "A07 Authentication Failures",
+        "A03 Software Supply Chain Failures"
+      ],
+      "answer": 0,
+      "explanation_correct": "Correct: a backup in the web folder with directory listing on is a configuration mistake.",
+      "explanation_incorrect": "Correct: a backup in the web folder with directory listing on is a configuration mistake.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q6",
+      "type": "mcq",
+      "prompt": "What should the user see when the app hits an unexpected error?",
+      "options": [
+        "The full stack trace, to help support",
+        "The SQL query that failed",
+        "A plain message, while the details go to the server log",
+        "Nothing: a blank page"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: fail safely. Details help attackers; logs help you.",
+      "explanation_incorrect": "Correct: fail safely. Details help attackers; logs help you.",
+      "difficulty": "easy"
+    }
+  ]
+}

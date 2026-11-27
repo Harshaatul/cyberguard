@@ -1,0 +1,310 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "authentication-vulnerabilities",
+  "title": "Authentication Vulnerabilities",
+  "difficulty": "intermediate",
+  "est_minutes": 16,
+  "summary": "User enumeration, credential stuffing, weak resets and missing MFA: how login pages leak, and how to build one that doesn't.",
+  "objectives": [
+    "Find valid usernames from error messages and response times",
+    "Explain credential stuffing and why password reuse makes it work",
+    "List the common authentication flaws",
+    "Build a login that gives attackers nothing"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "The login page that answered too much",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "portal.lab's staff login says **\"No account found with that username\"** for wrong names and **\"Incorrect password\"** for real ones. An attacker spends ten minutes typing names from the shop's 'About us' page and ends up with a list of real staff accounts."
+        },
+        {
+          "type": "text",
+          "text": "Next, he tries those names with passwords leaked from other websites' breaches. People reuse passwords, so a few of them work. This is **credential stuffing**, and it starts with a login page that is too helpful."
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "Number 7 on the list",
+          "text": "Authentication Failures are A07 in the OWASP Top 10 (2025). Broken access control, which you met in Path 1, is A01."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Six ways logins fail",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "users",
+              "title": "User enumeration",
+              "text": "Different messages, status codes or response times for real and fake usernames. Also on 'forgot password' and sign-up pages."
+            },
+            {
+              "icon": "repeat",
+              "title": "Credential stuffing",
+              "text": "Username and password pairs from old breaches, tried automatically on other sites."
+            },
+            {
+              "icon": "key-round",
+              "title": "Weak passwords and defaults",
+              "text": "admin / admin, Welcome@123, no check against known-breached passwords."
+            },
+            {
+              "icon": "mail",
+              "title": "Weak password reset",
+              "text": "Guessable or never-expiring reset links, security questions anyone can research."
+            },
+            {
+              "icon": "smartphone",
+              "title": "No MFA",
+              "text": "A correct password is all it takes, wherever it came from."
+            },
+            {
+              "icon": "cookie",
+              "title": "Session mistakes",
+              "text": "The same session ID before and after login (fixation), or logout that does not end the session."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Timing matters too. A careful server hashes the password with a slow algorithm (Argon2, bcrypt). If it skips that work for unknown usernames, **unknown names answer faster**, and the stopwatch tells the attacker what the message does not."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: credential stuffing",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "No guessing, no hacking tools needed: only reused passwords."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "From an old breach to a staff account",
+        "frames": [
+          {
+            "caption": "A different website was breached years ago. Its list of emails and passwords is traded online.",
+            "attacker": "Has old breach list: email + password",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "The attacker first collects real staff usernames from portal.lab's helpful error messages.",
+            "attacker": "",
+            "request": "POST /login user=anita -> 'No account found'",
+            "server": "Leaks which users exist",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "A bot tries each real staff member with passwords leaked under their email.",
+            "attacker": "",
+            "request": "POST /login user=ravi pass=<from old breach>",
+            "server": "Incorrect password",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "Ravi used the same password on that old site. It works.",
+            "attacker": "",
+            "request": "POST /login user=ravi pass=<reused>",
+            "server": "302 Found: logged in",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "No MFA, no alert on the login from a new country. The attacker is inside the staff portal.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Staff portal as ravi",
+            "focus": "data",
+            "alert": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "Login attempt",
+          "server": "portal.lab",
+          "data": "Result"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Enumerate the staff accounts",
+      "xp": 50,
+      "coins": 10,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "user_found"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "You do not know any password, and you do not need one. Try the usernames below (or your own guesses) and use the **answer** and the **time** to find a real account."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Compare",
+          "text": "Try a name that is clearly fake first, like test. Then try the others and compare both columns."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "login_flaws",
+        "mode": "vulnerable",
+        "title": "portal.lab staff login",
+        "candidates": [
+          "admin",
+          "ravi",
+          "anita",
+          "support",
+          "meera",
+          "test"
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Spot the slow guesser",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "grep",
+          "uniq"
+        ],
+        "reads": [
+          "/var/log/auth.log"
+        ],
+        "output_regex": "^\\s*9\\s+192\\.0\\.2\\.200\\s*$",
+        "success_text": "192.0.2.200 tried the root account 9 times, 20 to 45 seconds apart. That is slow enough to slip under a 'many failures per minute' alarm. Lockout counted per account and per IP, over a longer window, catches it; and root should not accept password logins at all."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Not every attacker floods the login. On Wednesday night someone tried the **root** account on portal.lab slowly. Find who."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Failed logins for root",
+          "code": "grep 'Failed password for root' /var/log/auth.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Count them per address",
+          "code": "grep 'Failed password for root' /var/log/auth.log | awk '{print $11}' | sort | uniq -c",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Look at the times",
+          "text": "Compare the timestamps in step 1. How far apart are the attempts?"
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Count the failed root logins in /var/log/auth.log per IP address.",
+        "hints": [
+          "grep 'Failed password for root' keeps only those lines.",
+          "The IP address is field 11: awk '{print $11}'.",
+          "Full command:  grep 'Failed password for root' /var/log/auth.log | awk '{print $11}' | sort | uniq -c"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Close the leak",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "leak_closed"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "This is the same login after the fix. Try a made-up username, then a real one you found. The step completes when a real account gets the same answer as a fake one."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "message-square",
+              "title": "One message for every failure",
+              "text": "\"Invalid username or password.\" Same text, same status code. Reset pages say \"If the account exists, we sent an email.\""
+            },
+            {
+              "icon": "timer",
+              "title": "The same work every time",
+              "text": "Hash the password even when the user does not exist (against a dummy hash), so the timing matches."
+            },
+            {
+              "icon": "lock",
+              "title": "Rate limits and lockout",
+              "text": "Per account AND per IP, so neither a flood nor a slow spread of guesses gets far."
+            },
+            {
+              "icon": "smartphone",
+              "title": "MFA, and breached-password checks",
+              "text": "Ask for a second factor, and refuse passwords that appear in known breach lists."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "Your own login does exactly this: verify_or_dummy() in app/security/hashing.py checks a dummy Argon2 hash for unknown usernames, every failure returns the same message, and login is limited to 5 attempts per account and 20 per IP in 15 minutes."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "login_flaws",
+        "mode": "safe",
+        "title": "portal.lab staff login (fixed)",
+        "candidates": [
+          "admin",
+          "ravi",
+          "anita",
+          "support",
+          "meera",
+          "test"
+        ]
+      }
+    }
+  ]
+}

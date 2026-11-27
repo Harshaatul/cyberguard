@@ -12,6 +12,7 @@ import { el, icon, mount } from "../core/dom.js";
 import { refreshIcons } from "../core/ui.js";
 import { ddosSim, mitmWifi, phishInspector } from "./attack-sandboxes.js";
 import { firewallRules, idsTuner } from "./defence-sandboxes.js";
+import { cookieFlags, inputRules, loginFlaws } from "./web-sandboxes.js";
 
 function verdict(kind, text) {
   const icons = { attack: "siren", safe: "shield-check", neutral: "info" };
@@ -251,6 +252,9 @@ const BUILDERS = {
   mitm_wifi: mitmWifi,
   firewall_rules: firewallRules,
   ids_tuner: idsTuner,
+  cookie_flags: cookieFlags,
+  login_flaws: loginFlaws,
+  input_rules: inputRules,
 };
 
 export function createSandbox(panel, run) {

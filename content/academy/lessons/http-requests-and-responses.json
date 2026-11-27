@@ -1,0 +1,379 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "http-requests-and-responses",
+  "title": "HTTP Requests and Responses",
+  "difficulty": "beginner",
+  "est_minutes": 14,
+  "summary": "Methods, status codes and headers: read the conversation between browser and server, and spot a scanner in a web log.",
+  "objectives": [
+    "Read an HTTP request and response line by line",
+    "Choose the right method: GET, POST, PUT, DELETE",
+    "Explain the status code families 2xx, 3xx, 4xx and 5xx",
+    "Find a vulnerability scanner in an access log by its 404s"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Twelve 404s in thirty seconds",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "On Wednesday 18 November at 01:02, shop.lab's web log shows one address, **198.51.100.200**, asking for pages that do not exist: /admin.php, /.env, /.git/config, /wp-login.php, /backup.zip... Each answer is **404**."
+        },
+        {
+          "type": "text",
+          "text": "Two of its requests got **200** instead. To understand what happened, you need to read HTTP: the language every browser and web server speaks."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Requests, responses, methods and codes",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "HTTP is a **request and response** protocol. The browser asks, the server answers, and then the conversation is over: HTTP is **stateless** (cookies, in a later lesson, add memory)."
+        },
+        {
+          "type": "code",
+          "lang": "http",
+          "title": "A request",
+          "code": "POST /login HTTP/1.1\nHost: shop.lab\nUser-Agent: Mozilla/5.0 ...\nContent-Type: application/x-www-form-urlencoded\nCookie: PHPSESSID=8f3c2a91d0b4e7f6\n\nusername=ravi&password=...",
+          "highlight": [
+            1,
+            7
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "http",
+          "title": "The response",
+          "code": "HTTP/1.1 302 Found\nServer: nginx/1.24.0 (Ubuntu)\nLocation: /account\nSet-Cookie: PHPSESSID=b71e09c4a2d35f18; path=/\nContent-Length: 0",
+          "highlight": [
+            1,
+            3
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Method",
+            "Meaning",
+            "Changes data?"
+          ],
+          "rows": [
+            [
+              "GET",
+              "Read a page or resource",
+              "Must not"
+            ],
+            [
+              "POST",
+              "Send data: a login, an order, a comment",
+              "Yes"
+            ],
+            [
+              "PUT / PATCH",
+              "Replace or update a resource (APIs)",
+              "Yes"
+            ],
+            [
+              "DELETE",
+              "Delete a resource (APIs)",
+              "Yes"
+            ],
+            [
+              "HEAD",
+              "Like GET, but headers only",
+              "No"
+            ],
+            [
+              "OPTIONS",
+              "Ask which methods are allowed",
+              "No"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Code",
+            "Family",
+            "Common examples"
+          ],
+          "rows": [
+            [
+              "2xx",
+              "Success",
+              "200 OK, 201 Created"
+            ],
+            [
+              "3xx",
+              "Go somewhere else",
+              "301 Moved Permanently, 302 Found, 304 Not Modified"
+            ],
+            [
+              "4xx",
+              "The CLIENT made a mistake",
+              "400 Bad Request, 401 Unauthorized (not logged in), 403 Forbidden, 404 Not Found, 405 Method Not Allowed, 429 Too Many Requests"
+            ],
+            [
+              "5xx",
+              "The SERVER failed",
+              "500 Internal Server Error, 503 Service Unavailable"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Headers matter",
+          "text": "Headers carry the cookies, the content type, redirects and security instructions. They also leak: Server and X-Powered-By tell attackers which software and version you run."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: a login in three requests",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Logging in to a website is just three short HTTP conversations."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Logging in to shop.lab",
+        "frames": [
+          {
+            "caption": "Ravi opens the login page.",
+            "attacker": "Visits /login",
+            "request": "GET /login",
+            "server": "200 OK + the HTML form",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "He types his details and clicks Log in. The browser sends them in the BODY of a POST.",
+            "attacker": "",
+            "request": "POST /login  username=ravi&password=...",
+            "server": "Checks the password hash",
+            "data": "users table: ravi found",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "Correct. The server creates a session and redirects him.",
+            "attacker": "",
+            "request": "302 Found  Location: /account  Set-Cookie: PHPSESSID=b71e...",
+            "server": "New session for ravi",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The browser follows the redirect and sends the new cookie automatically.",
+            "attacker": "",
+            "request": "GET /account  Cookie: PHPSESSID=b71e...",
+            "server": "Cookie = ravi, so show his orders",
+            "data": "ravi's 3 orders",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "Every later request carries that cookie. Whoever holds it IS Ravi to the server.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "The cookie is the key",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Browser",
+          "request": "On the wire",
+          "server": "Web server and app",
+          "data": "Database"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Speak HTTP yourself",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "curl"
+        ],
+        "output_contains": [
+          "302 Found",
+          "Location: /login"
+        ],
+        "success_text": "302 with Location: /login means 'you are not logged in, go to the login page'. The server protected /admin: it never sent the admin page to an anonymous visitor."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Use curl options to see the headers, not just the page."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Headers and page together",
+          "code": "curl -i http://shop.lab/",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Only the headers of the admin area",
+          "code": "curl -I http://shop.lab/admin",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. A method the shop does not allow",
+          "code": "curl -X DELETE http://shop.lab/",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Options",
+          "text": "-i includes headers, -I asks for headers only (a HEAD request), -X picks the method, -d sends form data as a POST."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Ask shop.lab for the headers of /admin and read the status code and where it sends you.",
+        "hints": [
+          "-I shows only the headers.",
+          "Look at the first line (the status) and the Location header.",
+          "Full command:  curl -I http://shop.lab/admin"
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Find the scanner in the web log",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "grep",
+          "uniq"
+        ],
+        "reads": [
+          "/var/log/shop/access.log"
+        ],
+        "output_regex": "^\\s*12\\s+198\\.51\\.100\\.200\\s*$",
+        "success_text": "One address caused every 404 in the log: 12 guesses in about 30 seconds, with the user agent 'Nikto', a vulnerability scanner. Real customers almost never hit 404s; a burst of them from one IP is a scan."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "shop.lab's log has one line per request. The **status code** is the 9th field. Count which addresses received 404 Not Found."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "One line of the log",
+          "code": "198.51.100.23 - - [18/Nov/2026:00:13:41 +0530] \"GET /cart HTTP/1.1\" 200 4410 \"-\" \"Mozilla/5.0 ...\"",
+          "highlight": [
+            1
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. All the 404 lines",
+          "code": "grep '\" 404 ' /var/log/shop/access.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Count them per address",
+          "code": "grep '\" 404 ' /var/log/shop/access.log | awk '{print $1}' | sort | uniq -c",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Then look closer",
+          "text": "Which of that address's requests got 200? Try:  grep 198.51.100.200 /var/log/shop/access.log | grep ' 200 '"
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Count the 404 responses in /var/log/shop/access.log per IP address and find the scanner.",
+        "hints": [
+          "grep '\" 404 ' keeps only lines whose status is 404.",
+          "awk '{print $1}' prints the IP; sort | uniq -c counts each one.",
+          "Full command:  grep '\" 404 ' /var/log/shop/access.log | awk '{print $1}' | sort | uniq -c"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "What the status codes tell defenders",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "search-x",
+              "title": "Bursts of 404s",
+              "text": "One IP asking for many missing pages is scanning for forgotten files. Alert on it, and rate-limit it (429)."
+            },
+            {
+              "icon": "server-crash",
+              "title": "Bursts of 500s",
+              "text": "Something made the app crash: often input it never expected, like a stray quote in a SQL injection attempt."
+            },
+            {
+              "icon": "lock",
+              "title": "401 and 403 spikes",
+              "text": "Many failed logins or forbidden requests: password guessing or someone probing for access."
+            },
+            {
+              "icon": "arrow-right-left",
+              "title": "GET never changes data",
+              "text": "If GET /delete?id=5 deleted something, a link or an image tag could trigger it. Use POST and a CSRF token."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "The two 200s",
+          "text": "The scanner's /admin-backup/ requests returned 200, including a 4 MB file. A 200 for a path that should not exist is the most dangerous line in the log. The Secure Coding lesson finds out what it was."
+        }
+      ]
+    }
+  ]
+}

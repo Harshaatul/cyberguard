@@ -1,0 +1,378 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "input-validation",
+  "title": "Input Validation",
+  "difficulty": "intermediate",
+  "est_minutes": 16,
+  "summary": "Never trust input: validate on the server, prefer allow-lists to block-lists, and spot inputs that crashed the shop.",
+  "objectives": [
+    "List every place untrusted input comes from",
+    "Explain why client-side checks are not security",
+    "Choose allow-list rules for type, length, range and format",
+    "Find requests that crashed an app in its logs"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "A USB-C hub for minus 7,495 rupees",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "shop.lab's quantity box only lets you pick 1 to 10. But the browser just sends **qty=1** in a request, and a curious customer sends **qty=-5** with curl instead. The server multiplies: 1,499 x -5 = **-7,495**, and the order total drops below zero."
+        },
+        {
+          "type": "text",
+          "text": "The same week, someone asks the invoice page for **?file=../../etc/passwd**. Both bugs have one cause: the server trusted what it received."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Never trust input",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "**Input** is anything the server did not create itself: form fields (including hidden ones), the URL and query string, headers, cookies, JSON bodies, uploaded files and their names, even data from other systems."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "monitor-x",
+              "title": "Client-side checks are not security",
+              "text": "HTML min/max and JavaScript checks help honest users. Attackers skip them with curl or a proxy. Validate again on the server."
+            },
+            {
+              "icon": "list-checks",
+              "title": "Allow-list, not block-list",
+              "text": "Describe what GOOD input looks like (6 digits). Do not try to list every BAD input: there is always one more."
+            },
+            {
+              "icon": "ruler",
+              "title": "Check type, length, range, format",
+              "text": "A quantity is a whole number from 1 to 10. A PIN code is exactly 6 digits. A coupon is 4 to 12 capital letters or digits."
+            },
+            {
+              "icon": "database",
+              "title": "Look up, don't accept",
+              "text": "Prices come from the database, not the form. A file to download is chosen from the user's own list, not built from a name they typed."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Validation is...",
+            "...and it does NOT replace"
+          ],
+          "rows": [
+            [
+              "Rejecting input that is not the right shape",
+              "Parameterised SQL queries (SQL injection)"
+            ],
+            [
+              "The first layer",
+              "Escaping output for HTML (XSS)"
+            ],
+            [
+              "Done on the server",
+              "Authorization: checking the user may touch THIS record"
+            ]
+          ],
+          "caption": "Validation reduces risk. The destination-specific defences still have to be there."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: changing the price",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Some shops even send the price from the browser. Watch what an intercepting proxy does with that."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Price tampering",
+        "frames": [
+          {
+            "caption": "The product page has a hidden field holding the price.",
+            "attacker": "Sees <input type=hidden name=price value=1499>",
+            "request": "",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "Clicking 'Add to cart' sends it. The attacker's proxy pauses the request.",
+            "attacker": "",
+            "request": "POST /cart/add  product=2210&qty=1&price=1499",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "He edits the price and lets the request go.",
+            "attacker": "",
+            "request": "POST /cart/add  product=2210&qty=1&price=1",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "The server trusts the form and saves the order.",
+            "attacker": "",
+            "request": "",
+            "server": "total = price x qty = 1",
+            "data": "Order: USB-C hub, Rs 1",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "The fix: ignore any price from the browser. Look it up by product ID on the server, and check qty is 1 to 10.",
+            "attacker": "",
+            "request": "",
+            "server": "price = db.price_of(2210)",
+            "data": "Order: Rs 1,499",
+            "focus": "server",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "Request",
+          "server": "shop.lab",
+          "data": "What is at risk"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Write the validation rules",
+      "xp": 50,
+      "coins": 10,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "rules_correct"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Choose a rule for each checkout field. The server tests your rules against real customers and attackers."
+        },
+        {
+          "type": "text",
+          "text": "A good rule lets **every real customer** through and rejects **every attack**."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Try the block-lists first",
+          "text": "They look reasonable. Run them and read which attacks still get through, and why."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "input_rules",
+        "mode": "configure",
+        "title": "shop.lab checkout validation",
+        "fields": [
+          {
+            "id": "quantity",
+            "label": "Quantity",
+            "rules": [
+              [
+                "none",
+                "Accept anything"
+              ],
+              [
+                "block",
+                "Reject a minus sign (-)"
+              ],
+              [
+                "allow",
+                "Whole number from 1 to 10"
+              ]
+            ]
+          },
+          {
+            "id": "pincode",
+            "label": "Delivery PIN code",
+            "rules": [
+              [
+                "none",
+                "Accept anything"
+              ],
+              [
+                "block",
+                "Reject < and >"
+              ],
+              [
+                "allow",
+                "Exactly 6 digits"
+              ]
+            ]
+          },
+          {
+            "id": "coupon",
+            "label": "Coupon code",
+            "rules": [
+              [
+                "none",
+                "Accept anything"
+              ],
+              [
+                "block",
+                "Reject quotes (' and \")"
+              ],
+              [
+                "allow",
+                "4 to 12 capital letters or digits"
+              ]
+            ]
+          },
+          {
+            "id": "invoice",
+            "label": "Invoice download (?file=)",
+            "rules": [
+              [
+                "none",
+                "Accept anything"
+              ],
+              [
+                "block",
+                "Reject ../"
+              ],
+              [
+                "allow",
+                "Only this customer's own invoices"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Find the inputs that crashed the shop",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "grep"
+        ],
+        "reads": [
+          "/var/log/shop/access.log"
+        ],
+        "output_contains": [
+          "185.220.101.47",
+          "sqlmap"
+        ],
+        "max_lines": 5,
+        "success_text": "Three requests crashed the shop with 500 errors, all from 185.220.101.47 using sqlmap. Each contains %27, an encoded quote: input the code never expected. Crashes on odd input are a sign that input reaches the database unchecked."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A **500** means the server's own code failed. When the request contains strange characters, the input probably broke a query."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Requests that crashed the app",
+          "code": "grep '\" 500 ' /var/log/shop/access.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. What the app said when it crashed",
+          "code": "cat /var/log/shop/error.log",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Decoding",
+          "text": "%27 is a quote ('), %20 is a space. Attack tools encode their input so it travels safely in a URL."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Find the requests in /var/log/shop/access.log that got a 500 error and work out who sent them.",
+        "hints": [
+          "The status code comes right after the request in quotes.",
+          "grep '\" 500 ' matches only status 500.",
+          "Full command:  grep '\" 500 ' /var/log/shop/access.log"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Validation in real code",
+      "blocks": [
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "PHP: before",
+              "lang": "php",
+              "code": "$qty   = $_POST['qty'];            // whatever the browser sent\n$price = $_POST['price'];          // trusted from the form!\n$total = $qty * $price;\n\nreadfile('/var/invoices/' . $_GET['file']);   // ../ climbs out",
+              "tone": "bad"
+            },
+            {
+              "label": "Python: fixed",
+              "lang": "python",
+              "code": "from pydantic import BaseModel, Field\n\nclass AddToCart(BaseModel):\n    product_id: int = Field(ge=1)\n    qty: int = Field(ge=1, le=10)          # whole number, 1 to 10\n\n@router.post(\"/cart/add\")\ndef add(item: AddToCart, user=Depends(current_user)):\n    price = db.price_of(item.product_id)   # from the database, never the form\n    ...\n\n@router.get(\"/invoices/{invoice_id}\")\ndef invoice(invoice_id: int, user=Depends(current_user)):\n    inv = db.get(Invoice, invoice_id)\n    if inv is None or inv.owner_id != user.id:   # only YOUR invoices\n        raise HTTPException(404)\n    return FileResponse(inv.stored_path)        # path chosen by the server",
+              "tone": "good"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "file-up",
+              "title": "Uploads",
+              "text": "Check size, allow-list the type by content (not just the extension), rename the file, store it outside the web folder."
+            },
+            {
+              "icon": "ban",
+              "title": "Reject, don't repair",
+              "text": "Silently 'cleaning' input creates new bypasses. Refuse it with a clear 400 or 422 error."
+            },
+            {
+              "icon": "scroll-text",
+              "title": "Log rejections",
+              "text": "A burst of rejected inputs from one IP is an attack in progress."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "CyberGuard validates every request body with Pydantic models (app/schemas). Registration checks the username pattern, the email format and the password rules on the server, whatever the browser says. A bad body gets a 422 response before any of your code runs."
+        }
+      ]
+    }
+  ]
+}

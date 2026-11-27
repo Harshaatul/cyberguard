@@ -1,0 +1,340 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "https-and-tls",
+  "title": "HTTPS and TLS",
+  "difficulty": "beginner",
+  "est_minutes": 14,
+  "summary": "What the padlock really promises, how certificates prove a server's identity, and why clicking through a warning is dangerous.",
+  "objectives": [
+    "Explain the three things TLS gives: privacy, integrity and identity",
+    "Describe how a certificate is checked",
+    "Know what HTTPS hides and what it does not",
+    "Recognise a self-signed certificate and a site with no HTTPS"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "'Your connection is not private'",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Meera works from the airport cafe and opens the staff portal. Her browser shows a full-page warning: **Your connection is not private**. She is in a hurry, so she clicks **Advanced, then Proceed anyway**, and signs in."
+        },
+        {
+          "type": "text",
+          "text": "Maybe it was only the portal's own badly made certificate. Or maybe someone on the cafe Wi-Fi was in the middle, showing her a fake certificate so they could read her password. The warning cannot tell those two apart, and neither can she. That is exactly why it should never be clicked through."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "What TLS adds to HTTP",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "**HTTPS is HTTP inside a TLS connection.** Plain HTTP travels as readable text; TLS (Transport Layer Security, the successor of SSL) wraps it and gives three guarantees:"
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "eye-off",
+              "title": "Privacy",
+              "text": "Everything inside (paths, cookies, passwords, pages) is encrypted."
+            },
+            {
+              "icon": "file-check",
+              "title": "Integrity",
+              "text": "Any change on the way is detected, so nobody can inject content."
+            },
+            {
+              "icon": "badge-check",
+              "title": "Identity",
+              "text": "A certificate proves you are talking to the real shop.lab and not an impostor."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "A **certificate** says \"this public key belongs to shop.lab\" and is signed by a **Certificate Authority (CA)** your browser already trusts. The browser checks it every time:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Is it signed by a trusted CA? (A **self-signed** certificate is signed by the server itself, so nobody vouches for it.)",
+            "Does the name match the address in the URL?",
+            "Is it still valid (not expired or revoked)?"
+          ],
+          "ordered": true
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "The padlock is not a safety badge",
+          "text": "It means the connection to that domain is private. A phishing site on shop-lab-login.example can have a perfectly valid certificate. Always read the domain."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: the TLS handshake",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Before any HTTP is sent, browser and server agree on keys. This is a simplified TLS 1.3 handshake."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Connecting to https://portal.lab",
+        "frames": [
+          {
+            "caption": "The browser says hello: the TLS versions and ciphers it supports, and which site it wants.",
+            "attacker": "ClientHello: TLS 1.3, site = portal.lab",
+            "request": "Readable by anyone: the site name (SNI)",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "The server answers with its choices and its certificate.",
+            "attacker": "",
+            "request": "ServerHello + certificate for portal.lab",
+            "server": "Sends its certificate",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "The browser checks the certificate. This one is self-signed: no trusted CA vouches for it.",
+            "attacker": "Check: trusted CA? NO",
+            "request": "",
+            "server": "Certificate signed by itself",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "With a valid certificate, both sides now derive the same secret keys without ever sending them.",
+            "attacker": "",
+            "request": "Key exchange (Diffie-Hellman)",
+            "server": "",
+            "data": "Shared session keys",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "From here on every HTTP request and response is encrypted. Someone on the Wi-Fi sees only scrambled bytes.",
+            "attacker": "",
+            "request": "Encrypted: 17 03 03 00 4a 9f c2 ...",
+            "server": "",
+            "data": "Paths, cookies and passwords hidden",
+            "focus": "request",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Browser",
+          "request": "On the wire",
+          "server": "portal.lab",
+          "data": "Result"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "What does HTTPS hide?",
+      "xp": 30,
+      "coins": 10,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "visible",
+          "b": "hidden",
+          "c": "hidden",
+          "d": "visible",
+          "e": "hidden",
+          "f": "visible",
+          "g": "hidden",
+          "h": "hidden"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Someone on the same cafe Wi-Fi watches Meera's HTTPS connection to shop.lab. What can they still see?"
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Visible to the Wi-Fi snooper, or hidden by HTTPS?",
+        "buckets": [
+          {
+            "id": "visible",
+            "label": "Still visible",
+            "icon": "eye"
+          },
+          {
+            "id": "hidden",
+            "label": "Hidden (encrypted)",
+            "icon": "eye-off"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "The domain name shop.lab"
+          },
+          {
+            "id": "b",
+            "text": "Her password"
+          },
+          {
+            "id": "c",
+            "text": "The path /account/orders/1042"
+          },
+          {
+            "id": "d",
+            "text": "The server's IP address"
+          },
+          {
+            "id": "e",
+            "text": "Her session cookie"
+          },
+          {
+            "id": "f",
+            "text": "When she connected and roughly how much data moved"
+          },
+          {
+            "id": "g",
+            "text": "What she searched for (?q=usb-c+hub)"
+          },
+          {
+            "id": "h",
+            "text": "The card number she typed at checkout"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Check the lab's HTTPS",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "curl"
+        ],
+        "output_contains": [
+          "Staff portal"
+        ],
+        "success_text": "You only got the page by telling curl to IGNORE the certificate check, which is exactly what clicking 'Proceed anyway' does. With checks off, an impostor's page would have looked the same. portal.lab needs a certificate from a trusted CA, and shop.lab needs HTTPS at all."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Test both lab sites the way a security reviewer would."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Does the shop offer HTTPS?",
+          "code": "curl https://shop.lab/",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Is the portal's certificate trusted?",
+          "code": "curl https://portal.lab/",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Lab only: look anyway, ignoring the certificate",
+          "code": "curl -k https://portal.lab/",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "-k is for labs",
+          "text": "-k (insecure) turns off certificate checking. On the real internet that removes the protection TLS exists for."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Find out which lab site has no HTTPS and which has an untrusted certificate, then view the portal page with -k.",
+        "hints": [
+          "curl https://shop.lab/ cannot even connect: nothing listens on port 443.",
+          "curl https://portal.lab/ fails with a certificate error. -k skips the check.",
+          "Full command:  curl -k https://portal.lab/"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "HTTPS done properly",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "badge-check",
+              "title": "A trusted certificate",
+              "text": "Free and automatic from Let's Encrypt for public sites; an internal company CA for internal ones. Never self-signed in production."
+            },
+            {
+              "icon": "arrow-right",
+              "title": "Redirect HTTP to HTTPS",
+              "text": "Port 80 only answers with a 301 to the https:// address."
+            },
+            {
+              "icon": "shield",
+              "title": "HSTS",
+              "text": "Strict-Transport-Security tells the browser: for this site, never use plain HTTP again, and never allow clicking through warnings."
+            },
+            {
+              "icon": "settings",
+              "title": "Modern TLS only",
+              "text": "TLS 1.2 and 1.3; switch off SSL and TLS 1.0/1.1."
+            }
+          ]
+        },
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "nginx: fixed",
+              "lang": "nginx",
+              "code": "server {\n    listen 80;\n    server_name shop.lab;\n    return 301 https://$host$request_uri;   # always upgrade\n}\nserver {\n    listen 443 ssl;\n    server_name shop.lab;\n    ssl_certificate     /etc/letsencrypt/live/shop.lab/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/shop.lab/privkey.pem;\n    ssl_protocols TLSv1.2 TLSv1.3;\n    add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;\n}",
+              "tone": "good"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "CyberGuard runs on plain http://127.0.0.1 on your own PC, which never leaves the machine. Before deploying it anywhere else you would put it behind HTTPS and set COOKIE_SECURE=true in .env so its login cookie is only sent over TLS."
+        }
+      ]
+    }
+  ]
+}

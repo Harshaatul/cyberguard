@@ -90,27 +90,28 @@
         "slug": "inside-a-web-app",
         "title": "Inside a Web App",
         "difficulty": "intermediate",
-        "description": "HTTP, requests and responses, cookies and sessions, input validation and secure coding.",
+        "description": "HTTP, HTTPS, cookies and sessions, login flaws, input validation and secure coding.",
+        "badge": "web-defender",
         "chapters": [
           {
             "slug": "how-the-web-works",
             "title": "How the web works",
-            "lessons": [],
-            "planned": [
-              "How websites work",
-              "HTTP and HTTPS",
-              "Request and response",
-              "Cookies and sessions"
+            "quiz": "how-the-web-works",
+            "lessons": [
+              "how-websites-work",
+              "http-requests-and-responses",
+              "https-and-tls",
+              "cookies-and-sessions"
             ]
           },
           {
             "slug": "building-it-safely",
             "title": "Building it safely",
-            "lessons": [],
-            "planned": [
-              "Authentication vulnerabilities",
-              "Input validation",
-              "Secure coding"
+            "quiz": "building-it-safely",
+            "lessons": [
+              "authentication-vulnerabilities",
+              "input-validation",
+              "secure-coding"
             ]
           }
         ]

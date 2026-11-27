@@ -1,0 +1,371 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "how-websites-work",
+  "title": "How Websites Work",
+  "difficulty": "beginner",
+  "est_minutes": 12,
+  "summary": "Front end, back end and database: what runs where when you open a web page, and why that matters for security.",
+  "objectives": [
+    "Name the three parts of a web application and what each one does",
+    "Read every part of a URL",
+    "Explain why anything the browser sends can be changed by the user",
+    "Read the raw HTML a server sends"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Priya buys a USB-C hub",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Priya opens **shop.lab**, searches for a USB-C hub, adds one to her cart and pays. To her it is one page that changes as she clicks."
+        },
+        {
+          "type": "text",
+          "text": "Behind it, her browser sent dozens of requests, a program on the server ran code for each one, and a database looked up products, prices and her account. Every one of those parts can be attacked, and every one has to be defended."
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "Why start here",
+          "text": "You cannot secure what you do not understand. Every web attack in this path, from stolen cookies to path traversal, abuses one of these parts or the trust between them."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Front end, back end, database",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "monitor",
+              "title": "Front end (the browser)",
+              "text": "HTML gives the structure, CSS the look, JavaScript the behaviour. It runs on the USER'S computer, so the user controls it."
+            },
+            {
+              "icon": "server",
+              "title": "Back end (the web server and app)",
+              "text": "Code on the server (PHP, Python, Node.js, Java...) that checks logins, calculates totals and decides what each user may do."
+            },
+            {
+              "icon": "database",
+              "title": "Database",
+              "text": "Stores products, orders, users and password hashes. Only the back end should ever talk to it."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Every page starts with a **URL**. Each part has a job:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Part",
+            "Example",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "Scheme",
+              "https://",
+              "Which protocol: HTTP, or HTTP inside an encrypted TLS connection"
+            ],
+            [
+              "Host",
+              "shop.lab",
+              "Which server (looked up in DNS)"
+            ],
+            [
+              "Port",
+              ":443",
+              "Usually hidden: 443 for https, 80 for http"
+            ],
+            [
+              "Path",
+              "/products/2210",
+              "Which page or resource on that server"
+            ],
+            [
+              "Query string",
+              "?ref=email&q=hub",
+              "Extra values for the app, as name=value pairs"
+            ],
+            [
+              "Fragment",
+              "#reviews",
+              "A place inside the page. Never sent to the server"
+            ]
+          ],
+          "caption": "https://shop.lab:443/products/2210?ref=email&q=hub#reviews"
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "The golden rule",
+          "text": "Everything that comes from the browser can be changed: form fields, hidden fields, prices, cookies, headers, the URL. Users (and attackers) can skip your JavaScript completely with a tool like curl. Only the back end can be trusted to decide."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: one page, many steps",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Follow what happens when Priya opens a product page."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Loading shop.lab/products/2210",
+        "frames": [
+          {
+            "caption": "Priya clicks the USB-C hub. The browser asks DNS for shop.lab's address, then connects to it.",
+            "attacker": "Click: /products/2210",
+            "request": "DNS: shop.lab = 10.10.20.10",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "The browser sends an HTTP request for the page, with Priya's session cookie.",
+            "attacker": "",
+            "request": "GET /products/2210  Cookie: PHPSESSID=...",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "The shop's code reads the product number and asks the database for that product.",
+            "attacker": "",
+            "request": "",
+            "server": "products.php runs",
+            "data": "SELECT name, price FROM products WHERE id = 2210",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The database answers. The code builds the HTML page around the result.",
+            "attacker": "",
+            "request": "",
+            "server": "Builds HTML: USB-C hub, Rs 1,499",
+            "data": "1 row: USB-C hub, 1499",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "The browser draws the page, then asks for the CSS, JavaScript and images it mentions: more requests.",
+            "attacker": "Page drawn",
+            "request": "GET /static/css/site.css, /static/js/app.js ...",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": false
+          },
+          {
+            "caption": "Each arrow in this replay is a place to attack, and a place to defend.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Browser, network, code, database",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Browser",
+          "request": "On the wire",
+          "server": "Web server and app",
+          "data": "Database"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Where does it happen?",
+      "xp": 30,
+      "coins": 10,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "front",
+          "b": "front",
+          "c": "back",
+          "d": "back",
+          "e": "back",
+          "f": "db",
+          "g": "db",
+          "h": "front"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Put each job where it really happens in a well-built shop. Think about who controls each place."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Front end, back end or database?",
+        "buckets": [
+          {
+            "id": "front",
+            "label": "Browser (front end)",
+            "icon": "monitor"
+          },
+          {
+            "id": "back",
+            "label": "Server code (back end)",
+            "icon": "server"
+          },
+          {
+            "id": "db",
+            "label": "Database",
+            "icon": "database"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "Drawing the page from HTML and CSS"
+          },
+          {
+            "id": "b",
+            "text": "Opening the cart drawer when you click the cart icon"
+          },
+          {
+            "id": "c",
+            "text": "Checking the password at login"
+          },
+          {
+            "id": "d",
+            "text": "Calculating the order total and the discount"
+          },
+          {
+            "id": "e",
+            "text": "Deciding whether Ravi may see order 1042"
+          },
+          {
+            "id": "f",
+            "text": "Keeping the table of customers and their orders"
+          },
+          {
+            "id": "g",
+            "text": "Storing the password hashes"
+          },
+          {
+            "id": "h",
+            "text": "Showing 'password too short' while you type (for convenience only)"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Look under the hood",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "curl"
+        ],
+        "output_contains": [
+          "TODO: remove /admin-backup/"
+        ],
+        "success_text": "The browser hides HTML comments, but they are sent to every visitor. This one tells an attacker exactly where an old backup folder is. You will see what is inside it in the Secure Coding lesson."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A browser draws the page and hides the code. **curl** shows exactly what the server sent, which is also what an attacker reads first."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. The raw HTML of the home page",
+          "code": "curl http://shop.lab/",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Only the lines with comments",
+          "code": "curl -s http://shop.lab/ | grep '<!--'",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "View source",
+          "text": "In a real browser, press Ctrl+U to see the same HTML. Developers forget that everyone can read it."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Fetch shop.lab's home page with curl and read what the developers left in the HTML.",
+        "hints": [
+          "curl followed by an address prints the page's HTML.",
+          "Look for a comment: it starts with <!--.",
+          "Full command:  curl http://shop.lab/"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Each part has a security job",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "monitor",
+              "title": "Front end",
+              "text": "Escape everything you display, set security headers, and never put secrets (API keys, admin paths, comments) in HTML or JavaScript."
+            },
+            {
+              "icon": "server",
+              "title": "Back end",
+              "text": "Re-check everything: logins, permissions, prices, quantities. Client-side checks are for convenience, never for security."
+            },
+            {
+              "icon": "database",
+              "title": "Database",
+              "text": "Reachable only by the app, with an account that has only the rights it needs, and parameterised queries."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "Your own CyberGuard follows this split: the browser JavaScript only draws (lesson answers and sandbox results are judged in Python on the server), and the database is never reachable from the browser."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Next",
+          "text": "Browser and server talk in HTTP. The next lesson teaches you to read every line of that conversation."
+        }
+      ]
+    }
+  ]
+}

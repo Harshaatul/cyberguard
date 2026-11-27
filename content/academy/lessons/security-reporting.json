@@ -1,0 +1,380 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "security-reporting",
+  "title": "Security Reporting",
+  "difficulty": "advanced",
+  "est_minutes": 15,
+  "summary": "Write the incident report: an executive summary for leaders, a technical timeline for engineers, and indicators others can use.",
+  "objectives": [
+    "Structure an incident report",
+    "Write for executives and for technical readers differently",
+    "Collect indicators of compromise (IOCs) such as hashes and addresses",
+    "Share reports safely with the Traffic Light Protocol"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "'So, were we hacked?'",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The managing director has five minutes before a call with the bank. She asks one question: **were we hacked, and what do I need to do?** She does not need port numbers."
+        },
+        {
+          "type": "text",
+          "text": "An hour later the IT team asks for the opposite: every address, file hash and timestamp, so they can block and hunt. One incident, two very different readers. A good report serves both."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Anatomy of an incident report",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Section",
+            "For",
+            "Contains"
+          ],
+          "rows": [
+            [
+              "Executive summary",
+              "Leaders",
+              "What happened, impact, is it over, what decisions are needed. Half a page, no jargon."
+            ],
+            [
+              "Timeline",
+              "Everyone",
+              "Times (with zone) of every key event, from first entry to containment"
+            ],
+            [
+              "Technical analysis",
+              "Engineers",
+              "How the attack worked, systems affected, evidence, ATT&CK techniques"
+            ],
+            [
+              "Impact",
+              "Leaders, legal",
+              "Data and systems affected, customers involved, money and downtime"
+            ],
+            [
+              "Indicators of compromise (IOCs)",
+              "Defenders",
+              "Addresses, domains, file hashes, file names to block and hunt for"
+            ],
+            [
+              "Actions taken",
+              "Everyone",
+              "Containment, eradication and recovery steps, with dates"
+            ],
+            [
+              "Recommendations",
+              "Leaders, IT",
+              "What to change so it does not happen again, with owners"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "target",
+              "title": "Facts, not guesses",
+              "text": "Say what the evidence shows and how sure you are. 'We have no evidence of...' is honest; 'nothing was taken' may not be."
+            },
+            {
+              "icon": "clock",
+              "title": "Times with zones",
+              "text": "02:13 IST (20:43 UTC on 21 Nov). Readers in other countries and tools will compare times."
+            },
+            {
+              "icon": "message-square",
+              "title": "Plain words up top",
+              "text": "Executives act on the first paragraph. Put the decision they must make there."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "TLP label",
+            "May be shared with"
+          ],
+          "rows": [
+            [
+              "TLP:RED",
+              "Only the people in the meeting or the named recipients"
+            ],
+            [
+              "TLP:AMBER",
+              "The recipient's organisation, on a need-to-know basis (AMBER+STRICT: the organisation only)"
+            ],
+            [
+              "TLP:GREEN",
+              "The wider community, but not publicly"
+            ],
+            [
+              "TLP:CLEAR",
+              "Anyone, publicly"
+            ]
+          ],
+          "caption": "The Traffic Light Protocol (TLP 2.0, FIRST) tells readers how far a report may travel."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: from notes to report",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Watch an analyst turn investigation notes into the executive summary."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Writing the summary of CG-1131",
+        "frames": [
+          {
+            "caption": "Raw note: 'kworker-upd PID 3312 -> 10.10.20.66:4444 ESTAB, 48MB @02:13 to :8080'",
+            "attacker": "Analyst notes",
+            "request": "Jargon, abbreviations",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "What happened, in one sentence a director understands.",
+            "attacker": "",
+            "request": "",
+            "server": "'A fake software update gave an attacker control of one security workstation on Saturday night.'",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "Impact, with honest uncertainty.",
+            "attacker": "",
+            "request": "",
+            "server": "'About 48 MB of data was copied out; we are still confirming exactly which files.'",
+            "data": "Impact + confidence",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "Status: is it over?",
+            "attacker": "",
+            "request": "",
+            "server": "'The workstation was isolated at 09:10 Sunday and the attacker's access is blocked.'",
+            "data": "Contained",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "The decision needed: approve rebuilding the machine and resetting staff passwords today.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Clear ask for leaders",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Input",
+          "request": "Problem",
+          "server": "Report sentence",
+          "data": "Purpose"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Summary or appendix?",
+      "xp": 30,
+      "coins": 10,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "exec",
+          "b": "tech",
+          "c": "exec",
+          "d": "tech",
+          "e": "exec",
+          "f": "tech",
+          "g": "tech",
+          "h": "exec"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Decide where each sentence belongs: the executive summary on page one, or the technical sections for engineers."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Where does it go?",
+        "buckets": [
+          {
+            "id": "exec",
+            "label": "Executive summary",
+            "icon": "briefcase"
+          },
+          {
+            "id": "tech",
+            "label": "Technical sections",
+            "icon": "terminal"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "A fake software update gave an attacker control of one workstation for about 11 hours."
+          },
+          {
+            "id": "b",
+            "text": "kworker-upd (PID 3312) held a TCP session from 10.10.20.5:41922 to 10.10.20.66:4444."
+          },
+          {
+            "id": "c",
+            "text": "We need approval today to reset all staff passwords."
+          },
+          {
+            "id": "d",
+            "text": "SHA-256 of installer.bin: a6c24d11...4ca6a (vendor list says 9c96299c...1d201)."
+          },
+          {
+            "id": "e",
+            "text": "Customer payment data was not stored on the affected computer."
+          },
+          {
+            "id": "f",
+            "text": "Persistence: systemd unit kworker-upd.service (ATT&CK T1543)."
+          },
+          {
+            "id": "g",
+            "text": "nmap SYN scan of 10.10.20.10 from 10.10.20.66 at 23:10:04 IST."
+          },
+          {
+            "id": "h",
+            "text": "The attacker's access has been blocked and the incident is contained."
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Collect the IOCs",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "sha256sum"
+        ],
+        "output_contains": [
+          "a6c24d11bd0aa6e6e39605b2774587a5955bfc5db0c52929e362f5bb09b4ca6a"
+        ],
+        "success_text": "That hash is an IOC: any computer with a file of that exact hash has the fake installer, whatever the file is called. Together with the address 10.10.20.66, port 4444 and the name kworker-upd, it goes in the report so other teams can block and hunt."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Indicators of compromise let other defenders find the same attack on their systems. File hashes are the most precise ones."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Hash the fake installer",
+          "code": "sha256sum ~/evidence/installer.bin",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Compare with the vendor's list",
+          "code": "cat ~/evidence/SHA256SUMS",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Save your IOC list",
+          "code": "echo 'IOC 10.10.20.66 (C2, ports 4444 and 8080)' >> ~/notes/findings.txt",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Why hashes",
+          "text": "A file can be renamed in a second. Changing even one byte changes the hash completely, so a hash identifies exactly one file."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Calculate the SHA-256 hash of the fake installer in ~/evidence for the report's IOC list.",
+        "hints": [
+          "sha256sum prints a file's SHA-256 hash.",
+          "The installer is ~/evidence/installer.bin.",
+          "Full command:  sha256sum ~/evidence/installer.bin"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "A report template",
+      "blocks": [
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "Incident report CG-1131   (TLP:AMBER)",
+          "code": "1. EXECUTIVE SUMMARY\n   A fake software update, received by email, gave an attacker remote control of one\n   security workstation from Sat 21 Nov 21:47 to Sun 22 Nov 09:10 IST. About 48 MB of data\n   was copied out. Access is blocked. DECISION NEEDED: approve a staff password reset today.\n\n2. TIMELINE (IST, UTC+05:30)\n   21 Nov 21:47  installer.bin run; kworker-upd.service starts\n   21 Nov 21:48  first connection to 10.10.20.66:4444 (command and control)\n   21 Nov 23:10  port scan of shop.lab from 10.10.20.66\n   22 Nov 02:13  ~48 MB sent to 10.10.20.66 (IDS priority 1)\n   22 Nov 09:10  analyst-ws isolated; 10.10.20.66 blocked\n\n3. INDICATORS OF COMPROMISE\n   10.10.20.66 (ports 4444, 8080) | kworker-upd | installer.bin\n   sha256 a6c24d11bd0aa6e6e39605b2774587a5955bfc5db0c52929e362f5bb09b4ca6a\n\n4. ROOT CAUSE   Installer not checked against the vendor's hash; executable attachments allowed.\n5. ACTIONS      Isolated, evidence collected and hashed, machine rebuilt, passwords reset.\n6. RECOMMENDATIONS (owner, date)\n   Block executable email attachments (IT, 30 Nov) | Hash-check procedure for patches (SOC, 30 Nov)\n   Firewall MySQL 3306 on shop.lab (Arjun, 24 Nov) | Find and remove the device 10.10.20.66 (IT, today)",
+          "highlight": []
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "send",
+              "title": "Send it to the right people",
+              "text": "Management, IT, legal, and where required the regulator (CERT-In in India) and affected customers."
+            },
+            {
+              "icon": "lock",
+              "title": "Protect the report",
+              "text": "It describes your weaknesses. Label it with TLP and share it on a need-to-know basis."
+            },
+            {
+              "icon": "repeat",
+              "title": "Close the loop",
+              "text": "Every recommendation becomes a tracked task with an owner and a date."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "In CyberGuard",
+          "text": "The Reports module (a later phase) will generate a report like this from your own investigations."
+        }
+      ]
+    }
+  ]
+}

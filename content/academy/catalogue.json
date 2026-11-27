@@ -177,27 +177,28 @@
         "slug": "soc-analyst-essentials",
         "title": "SOC Analyst Essentials",
         "difficulty": "advanced",
-        "description": "Event monitoring, log analysis, threat classification, incident response and risk.",
+        "description": "Event monitoring, log analysis, threat classification, incident response, risk and reporting.",
+        "badge": "soc-analyst",
         "chapters": [
           {
             "slug": "the-soc",
             "title": "The SOC",
-            "lessons": [],
-            "planned": [
-              "What a SOC is",
-              "Security event monitoring",
-              "Log analysis"
+            "quiz": "the-soc",
+            "lessons": [
+              "what-is-a-soc",
+              "security-event-monitoring",
+              "log-analysis"
             ]
           },
           {
             "slug": "responding",
             "title": "Responding",
-            "lessons": [],
-            "planned": [
-              "Threat classification",
-              "Incident response",
-              "Risk assessment",
-              "Security reporting"
+            "quiz": "responding",
+            "lessons": [
+              "threat-classification",
+              "incident-response",
+              "risk-assessment",
+              "security-reporting"
             ]
           }
         ]

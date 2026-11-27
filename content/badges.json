@@ -117,6 +117,19 @@
       "coin_reward": 20
     },
     {
+      "code": "soc-analyst",
+      "name": "SOC Analyst",
+      "description": "Completed the SOC Analyst Essentials course.",
+      "rarity": "epic",
+      "icon": "radar",
+      "criteria_type": "COURSE_COMPLETED",
+      "criteria_params": {
+        "course": "soc-analyst-essentials"
+      },
+      "xp_reward": 150,
+      "coin_reward": 40
+    },
+    {
       "code": "quiz-master",
       "name": "Quiz Master",
       "description": "Scored 100% on 5 different self-checks.",

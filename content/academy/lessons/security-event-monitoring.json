@@ -1,0 +1,321 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "security-event-monitoring",
+  "title": "Security Event Monitoring",
+  "difficulty": "intermediate",
+  "est_minutes": 15,
+  "summary": "Events, alerts and incidents; how SIEM detection rules work; and how to tune one so it catches attacks without drowning the team.",
+  "objectives": [
+    "Tell an event, an alert and an incident apart",
+    "Explain thresholds, time windows and grouping in a detection rule",
+    "Balance missed attacks against false alarms",
+    "Spot a spike against a normal baseline"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "The rule that never fired",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "ShopKart's SIEM had a rule: **alert when an account fails to log in 10 times in one minute**. That week it stayed silent while three different attackers went after the staff logins."
+        },
+        {
+          "type": "text",
+          "text": "One attacker was so fast the rule did fire, but only after hundreds of guesses. One was slow on purpose. One tried a single password on many accounts. A detection rule is only as good as the attack it imagines."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "From events to incidents",
+      "blocks": [
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "Event",
+              "sub": "anything logged",
+              "tone": "muted"
+            },
+            {
+              "label": "Alert",
+              "sub": "a rule matched",
+              "tone": "amber"
+            },
+            {
+              "label": "Incident",
+              "sub": "confirmed harm",
+              "tone": "red"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "list",
+              "title": "Event",
+              "text": "Anything recorded: a login, a web request, a firewall decision. Millions per day."
+            },
+            {
+              "icon": "bell",
+              "title": "Alert",
+              "text": "An event (or pattern of events) that a rule says deserves a human look."
+            },
+            {
+              "icon": "siren",
+              "title": "Incident",
+              "text": "An alert that an analyst confirmed is a real threat to confidentiality, integrity or availability."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "A typical SIEM rule counts events and compares the count with a threshold:"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "Anatomy of a detection rule",
+          "code": "WHAT     failed logins (event type)\nGROUP BY source IP  or  account\nWINDOW   in the last 10 minutes\nWHEN     count >= 5\nTHEN     alert, priority 2, attach the matching events",
+          "highlight": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "",
+            "Rule fired",
+            "Rule stayed quiet"
+          ],
+          "rows": [
+            [
+              "Real attack",
+              "True positive",
+              "False negative (missed!)"
+            ],
+            [
+              "Normal activity",
+              "False positive (noise)",
+              "True negative"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Baselines",
+          "text": "To know what is abnormal you must know what is normal: how many failed logins a typical hour has, who logs in at night, how much data usually leaves. Spikes against the baseline are the signal."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: three attacks, one rule",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Watch the old rule (10 failures per account in 1 minute) meet three attackers."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Why the rule stayed quiet",
+        "frames": [
+          {
+            "caption": "Fast brute force: 412 guesses for neha in 18 minutes, about 23 a minute.",
+            "attacker": "203.0.113.77 -> neha",
+            "request": "23 failures/minute for one account",
+            "server": "Rule: 10 per account per minute",
+            "data": "FIRES (but late)",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "Slow guessing: one try at root every 20 to 45 seconds.",
+            "attacker": "192.0.2.200 -> root",
+            "request": "At most 2 failures in any minute",
+            "server": "",
+            "data": "Quiet: missed",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Password spraying: one common password tried on 25 different accounts.",
+            "attacker": "198.51.100.200 -> 25 accounts",
+            "request": "1 failure per account",
+            "server": "",
+            "data": "Quiet: missed",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Grouping by source IP and using a longer window would have seen all three.",
+            "attacker": "",
+            "request": "",
+            "server": "Better: 5 per source IP in 10 minutes",
+            "data": "3 of 3 caught",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "But a threshold that is too low alerts on every typo. Tuning is a balance.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Catch attacks, stay quiet otherwise",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "Events",
+          "server": "Rule",
+          "data": "Result"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Tune the SIEM rule",
+      "xp": 50,
+      "coins": 10,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "rule_tuned"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Build a rule that catches **all three** attacks from last week and raises **no** false alarms on the three normal situations."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Think about each attacker",
+          "text": "Who counts per account, and who counts per address? Who is slow? What do normal mistakes look like?"
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "siem_rule",
+        "mode": "configure",
+        "title": "SIEM rule: failed logins",
+        "thresholds": [
+          3,
+          5,
+          10,
+          20
+        ],
+        "windows": [
+          1,
+          10,
+          60
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Find the spike",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "grep",
+          "uniq"
+        ],
+        "reads": [
+          "/var/log/auth.log"
+        ],
+        "output_regex": "^\\s*412\\s+Nov 19 01\\s*$",
+        "success_text": "A normal hour has 0 or 1 failed logins. Thursday 01:00 to 02:00 has 412: a spike you can see without any rule at all. 22:00 on Wednesday (9 failures) is the slow guesser: small, but still far above the baseline."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Count failed logins **per hour** in portal.lab's auth.log. The first 9 characters of each line are the month, day and hour, like `Nov 19 01`."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Failed logins per hour",
+          "code": "grep 'Failed password' /var/log/auth.log | cut -c1-9 | uniq -c",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "This is what a SIEM chart does",
+          "text": "Counting events per time bucket and drawing it is the most common SIEM dashboard. You just built one in the terminal."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Count the failed logins in /var/log/auth.log per hour and find the spike.",
+        "hints": [
+          "cut -c1-9 keeps 'Nov 19 01': the month, day and hour.",
+          "uniq -c counts lines that repeat one after another.",
+          "Full command:  grep 'Failed password' /var/log/auth.log | cut -c1-9 | uniq -c"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Monitoring that works",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "layers",
+              "title": "Several rules, not one",
+              "text": "One for floods (per account), one for spraying (per IP, many accounts), one for slow guessing (long window)."
+            },
+            {
+              "icon": "link",
+              "title": "Correlation",
+              "text": "Alert harder when events combine: many failures, THEN a success, from the same IP. That is the neha attack exactly."
+            },
+            {
+              "icon": "sliders-horizontal",
+              "title": "Tune with data",
+              "text": "Test rules on past logs before switching them on. Track each rule's false-positive rate."
+            },
+            {
+              "icon": "map",
+              "title": "Map to ATT&CK",
+              "text": "Label each rule with the attacker technique it detects (for example T1110 Brute Force) to find gaps in coverage."
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "A correlation rule",
+          "code": "WHEN  >= 5 failed logins from one source IP within 10 minutes\nAND   then 1 successful login from that same IP within 30 minutes\nTHEN  alert, priority 1: likely compromised account",
+          "highlight": []
+        }
+      ]
+    }
+  ]
+}

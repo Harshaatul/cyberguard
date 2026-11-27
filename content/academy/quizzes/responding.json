@@ -1,0 +1,96 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "Responding self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "scenario",
+      "prompt": "An infected workstation is still connected to the attacker. What is the best first action?",
+      "options": [
+        "Switch it off at the plug",
+        "Isolate it from the network but keep it powered on",
+        "Delete the malware file",
+        "Wait a day and watch"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: isolation stops the attacker and keeps memory, processes and connections for the investigation.",
+      "explanation_incorrect": "Correct: isolation stops the attacker and keeps memory, processes and connections for the investigation.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q2",
+      "type": "mcq",
+      "prompt": "In which order should evidence be collected?",
+      "options": [
+        "Disk first, then memory",
+        "Logs on other systems first",
+        "Most volatile first: memory, then processes and connections, then disk",
+        "It does not matter"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: the order of volatility. What disappears first is collected first.",
+      "explanation_incorrect": "Correct: the order of volatility. What disappears first is collected first.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q3",
+      "type": "scenario",
+      "prompt": "A 9.8 CVSS flaw sits on an isolated test VM; a 6.5 flaw is on the internet-facing customer database and is being probed. Which is the higher risk?",
+      "options": [
+        "The 9.8, because CVSS is higher",
+        "The 6.5 on the customer database",
+        "They are equal",
+        "Neither: CVSS below 7 is ignored"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: risk adds exposure, active exploitation and asset value to severity.",
+      "explanation_incorrect": "Correct: risk adds exposure, active exploitation and asset value to severity.",
+      "difficulty": "hard"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "Buying cyber insurance is which risk treatment?",
+      "options": [
+        "Mitigate",
+        "Transfer",
+        "Avoid",
+        "Accept"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: part of the cost is transferred to the insurer.",
+      "explanation_incorrect": "Correct: part of the cost is transferred to the insurer.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q5",
+      "type": "mcq",
+      "prompt": "Which is the most precise indicator of compromise for a malicious file?",
+      "options": [
+        "Its file name",
+        "Its size",
+        "Its SHA-256 hash",
+        "The folder it was found in"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: names change easily; a hash identifies exactly one file.",
+      "explanation_incorrect": "Correct: names change easily; a hash identifies exactly one file.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q6",
+      "type": "mcq",
+      "prompt": "A report marked TLP:AMBER may be shared...",
+      "options": [
+        "Publicly",
+        "Only with the people in the room",
+        "Within the recipient's organisation, on a need-to-know basis",
+        "With anyone in the security community"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct. (TLP:AMBER+STRICT limits it to the recipient's organisation only.)",
+      "explanation_incorrect": "Correct. (TLP:AMBER+STRICT limits it to the recipient's organisation only.)",
+      "difficulty": "easy"
+    }
+  ]
+}

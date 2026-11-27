@@ -10,8 +10,8 @@ To add a sandbox: write a module here and add it to SANDBOXES.
 """
 
 from app.academy.sandboxes import (
-    brute_force, cookie_flags, crypto_lab, ddos_sim, firewall_rules, ids_tuner, input_rules, login_flaws, mitm_wifi,
-    password_lab, phish_inspector, sqli_login, xss_comment,
+    brute_force, cookie_flags, crypto_lab, ddos_sim, firewall_rules, ids_tuner, input_rules, ir_decisions, login_flaws,
+    mitm_wifi, password_lab, phish_inspector, siem_rule, sqli_login, vuln_priority, xss_comment,
 )
 
 SANDBOXES = {
@@ -28,4 +28,7 @@ SANDBOXES = {
     "cookie_flags": cookie_flags.run,
     "login_flaws": login_flaws.run,
     "input_rules": input_rules.run,
+    "siem_rule": siem_rule.run,
+    "ir_decisions": ir_decisions.run,
+    "vuln_priority": vuln_priority.run,
 }

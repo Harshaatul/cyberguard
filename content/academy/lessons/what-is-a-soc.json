@@ -1,0 +1,384 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "what-is-a-soc",
+  "title": "What a SOC Is",
+  "difficulty": "intermediate",
+  "est_minutes": 12,
+  "summary": "The Security Operations Centre: the team, the tiers, the tools and the numbers it is judged by.",
+  "objectives": [
+    "Explain what a SOC does all day",
+    "Tell apart the work of L1, L2 and L3 analysts, engineers and hunters",
+    "Name the core SOC tools: SIEM, EDR, SOAR and ticketing",
+    "Triage an alert queue by priority"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Fourteen alerts and one analyst",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "It is Sunday morning and you are the analyst on duty for ShopKart. The IDS on the lab network has raised **14 alerts** this week. Most are noise. A few could mean the company is being robbed right now."
+        },
+        {
+          "type": "text",
+          "text": "You cannot investigate everything at once. A **Security Operations Centre (SOC)** exists to solve exactly this: watch everything, decide quickly what matters, and act on it before the damage grows."
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "Every alert costs time",
+          "text": "Large organisations receive thousands of alerts a day. A SOC that cannot tell the important ones apart misses real attacks in the noise. This problem is called alert fatigue."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "People, tools and process",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A SOC is a team that monitors an organisation's systems around the clock, detects attacks, and responds to them. It is usually organised in tiers:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Role",
+            "Main job"
+          ],
+          "rows": [
+            [
+              "L1 analyst (triage)",
+              "Reads new alerts, closes false positives, escalates real ones with notes"
+            ],
+            [
+              "L2 analyst (incident responder)",
+              "Investigates confirmed incidents, scopes them, contains them"
+            ],
+            [
+              "L3 / threat hunter",
+              "Looks for attackers that no alert has found yet; handles the hardest cases"
+            ],
+            [
+              "SOC / detection engineer",
+              "Connects log sources, writes and tunes detection rules, automates"
+            ],
+            [
+              "SOC manager",
+              "Shifts, priorities, reporting to the business"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "database",
+              "title": "SIEM",
+              "text": "Security Information and Event Management: collects logs from everything, searches them, and runs detection rules. Examples: Splunk, Microsoft Sentinel, Elastic, Wazuh."
+            },
+            {
+              "icon": "laptop",
+              "title": "EDR",
+              "text": "Endpoint Detection and Response: an agent on each computer that records processes and can isolate a machine with one click."
+            },
+            {
+              "icon": "workflow",
+              "title": "SOAR",
+              "text": "Automation: playbooks that enrich alerts and take routine actions (block an IP, disable an account)."
+            },
+            {
+              "icon": "ticket",
+              "title": "Case management",
+              "text": "Every alert and incident becomes a ticket with an owner, notes and a status."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Metric",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "MTTD (mean time to detect)",
+              "How long attackers are inside before the SOC notices"
+            ],
+            [
+              "MTTR (mean time to respond)",
+              "How long from detection until the threat is contained"
+            ],
+            [
+              "False positive rate",
+              "How many alerts turn out to be nothing"
+            ]
+          ],
+          "caption": "Lower is better for all three."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: one alert through the SOC",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Follow the reverse-shell alert from the moment it fires to the moment it is contained."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "From alert to containment",
+        "frames": [
+          {
+            "caption": "Saturday 21:48: the IDS sees analyst-ws connect to an unknown host on port 4444.",
+            "attacker": "Reverse shell to 10.10.20.66:4444",
+            "request": "Alert: ET TROJAN Generic Reverse Shell (Priority 1)",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": true
+          },
+          {
+            "caption": "The SIEM collects it, adds context (whose machine is it? is the address known?) and opens a ticket.",
+            "attacker": "",
+            "request": "Ticket CG-1131, P1",
+            "server": "SIEM + case management",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The L1 analyst checks it: is this a real attack or a false positive? A port-4444 connection to an unknown internal host is not normal. Escalate.",
+            "attacker": "",
+            "request": "",
+            "server": "L1: true positive, escalate",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "The L2 responder isolates the machine with the EDR and blocks the address at the firewall.",
+            "attacker": "",
+            "request": "",
+            "server": "L2: isolate analyst-ws, block 10.10.20.66",
+            "data": "Attacker cut off",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "Then the investigation starts: what got in, what did it touch, what left. That is the rest of this path.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Contained. Now: scope, evidence, report",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "What happened",
+          "request": "What the SOC sees",
+          "server": "Who acts",
+          "data": "Outcome"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Who does what?",
+      "xp": 30,
+      "coins": 10,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "l1",
+          "b": "l2",
+          "c": "eng",
+          "d": "hunt",
+          "e": "l1",
+          "f": "eng",
+          "g": "l2",
+          "h": "hunt"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Give each task to the right person in the SOC."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Which role does this?",
+        "buckets": [
+          {
+            "id": "l1",
+            "label": "L1 triage analyst",
+            "icon": "inbox"
+          },
+          {
+            "id": "l2",
+            "label": "L2 incident responder",
+            "icon": "siren"
+          },
+          {
+            "id": "eng",
+            "label": "Detection engineer",
+            "icon": "wrench"
+          },
+          {
+            "id": "hunt",
+            "label": "Threat hunter",
+            "icon": "search"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "Checks a new alert and decides: real attack or false alarm?"
+          },
+          {
+            "id": "b",
+            "text": "Investigates a confirmed break-in across several machines"
+          },
+          {
+            "id": "c",
+            "text": "Writes and tunes a SIEM rule that alerts on too many failed logins"
+          },
+          {
+            "id": "d",
+            "text": "Asks 'is any computer contacting the same address every minute?' with no alert to start from"
+          },
+          {
+            "id": "e",
+            "text": "Escalates a priority 1 alert at 3 am with clear notes"
+          },
+          {
+            "id": "f",
+            "text": "Connects the firewall's logs to the SIEM"
+          },
+          {
+            "id": "g",
+            "text": "Isolates an infected laptop and collects evidence from it"
+          },
+          {
+            "id": "h",
+            "text": "Reads a new threat report and searches last month's logs for its indicators"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Triage the queue",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "grep"
+        ],
+        "reads": [
+          "/var/log/suricata/fast.log"
+        ],
+        "output_regex": "^3$",
+        "success_text": "3 of the 14 alerts are priority 1: the SQL injection on shop.lab, the reverse shell from analyst-ws, and the large transfer to 10.10.20.66. An L1 analyst starts with these."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The IDS alerts are in **/var/log/suricata/fast.log**, one per line. Each has a priority from 1 (most serious) to 3."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. How many alerts in total?",
+          "code": "wc -l /var/log/suricata/fast.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. How many are priority 1?",
+          "code": "grep -c 'Priority: 1' /var/log/suricata/fast.log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Read them",
+          "code": "grep 'Priority: 1' /var/log/suricata/fast.log",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Triage first, investigate second",
+          "text": "Sort the queue before you open anything. The worst alert of the week can be sitting at the bottom."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Count how many of the IDS alerts in /var/log/suricata/fast.log have priority 1.",
+        "hints": [
+          "grep -c counts matching lines instead of printing them.",
+          "The text to match is  Priority: 1",
+          "Full command:  grep -c 'Priority: 1' /var/log/suricata/fast.log"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "What makes a good SOC",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "eye",
+              "title": "Visibility",
+              "text": "Logs from every important system reach the SIEM. You cannot detect what you do not collect."
+            },
+            {
+              "icon": "filter",
+              "title": "Tuned detections",
+              "text": "Rules that fire on real attacks and stay quiet otherwise. Every false positive is fed back to engineering."
+            },
+            {
+              "icon": "book-open",
+              "title": "Playbooks",
+              "text": "Written steps for common incidents, so 3 am decisions are not improvised."
+            },
+            {
+              "icon": "repeat",
+              "title": "Learning loop",
+              "text": "Every incident ends with lessons learned that improve detections and defences."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "This path",
+          "text": "The rest of Path 5 follows the SOC's day: monitoring events, analysing logs, classifying threats, responding to an incident, assessing risk, and writing the report."
+        }
+      ]
+    }
+  ]
+}

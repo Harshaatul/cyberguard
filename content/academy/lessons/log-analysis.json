@@ -1,0 +1,358 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "log-analysis",
+  "title": "Log Analysis",
+  "difficulty": "intermediate",
+  "est_minutes": 15,
+  "summary": "Which log answers which question, how to read different formats and time zones, and how to follow one address across every source.",
+  "objectives": [
+    "Pick the right log source for an investigation question",
+    "Read syslog, web, firewall, flow and IDS formats",
+    "Avoid time zone mistakes when building a timeline",
+    "Follow one indicator across many logs"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Who is 10.10.20.66, and what did it do?",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The unknown host **10.10.20.66** keeps appearing in the case. The firewall saw it. The flow records saw it. The IDS saw it. Each log knows a different part of the story, in a different format, with a different way of writing the time."
+        },
+        {
+          "type": "text",
+          "text": "Log analysis is the skill of putting those parts together into one accurate story."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Log sources and their formats",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Log",
+            "Answers",
+            "Time format in this lab"
+          ],
+          "rows": [
+            [
+              "auth.log (Linux logins)",
+              "Who logged in, from where, failed or not, sudo use",
+              "Nov 19 01:57:40 (no year, no zone)"
+            ],
+            [
+              "Web access log (nginx/Apache)",
+              "Which pages were requested, by whom, status codes",
+              "[18/Nov/2026:01:02:14 +0530]"
+            ],
+            [
+              "Firewall log",
+              "Which connections were allowed or blocked",
+              "Nov 21 23:10:04"
+            ],
+            [
+              "Flow records (NetFlow)",
+              "Who talked to whom, on which port, how much data",
+              "2026-11-21T21:48:00"
+            ],
+            [
+              "IDS alerts (Suricata)",
+              "Traffic that matched an attack signature",
+              "11/21/2026-21:48:00.104552"
+            ],
+            [
+              "Endpoint / EDR logs",
+              "Processes started, files written, on each computer",
+              "varies"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "clock",
+              "title": "Normalise time",
+              "text": "Convert everything to ONE zone (usually UTC) before building a timeline. +0530 means India Standard Time: 05:30 ahead of UTC."
+            },
+            {
+              "icon": "fingerprint",
+              "title": "Pivot on indicators",
+              "text": "Take one value (an IP, a username, a file hash) and search every source for it."
+            },
+            {
+              "icon": "list-tree",
+              "title": "Parse into fields",
+              "text": "A SIEM splits each line into fields (time, source IP, user, action) so you can count and filter, as you did with awk."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "Logs can lie, or be missing",
+          "text": "An attacker with admin rights can delete or edit local logs. That is why logs are forwarded to a separate SIEM as they are written."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: one address, five logs",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Watch the analyst pivot on 10.10.20.66 through every log source."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Pivoting on 10.10.20.66",
+        "frames": [
+          {
+            "caption": "IDS, Saturday 21:47: analyst-ws downloads a PowerShell script from 10.10.20.66:8080.",
+            "attacker": "",
+            "request": "fast.log: Suspicious PowerShell Download String",
+            "server": "",
+            "data": "Stage 2 downloaded",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "Flow records: from 21:48, analyst-ws talks to 10.10.20.66:4444 every minute. A heartbeat.",
+            "attacker": "",
+            "request": "netflow.log: 10.10.20.5 -> 10.10.20.66:4444, every 60 s",
+            "server": "",
+            "data": "Command and control",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Firewall, 23:10: 10.10.20.66 tries many ports on shop.lab in seconds. Most are blocked.",
+            "attacker": "",
+            "request": "firewall.log: BLOCK 21, 22, 23, 25 ... ALLOW 80",
+            "server": "",
+            "data": "Port scan (reconnaissance)",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "IDS, Sunday 02:13: a large transfer from analyst-ws to 10.10.20.66 on an uncommon port.",
+            "attacker": "",
+            "request": "fast.log: Large outbound transfer",
+            "server": "",
+            "data": "48 MB exfiltrated",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "No single log told the story. Together they show: infection, control, reconnaissance, theft.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "One timeline, four stages",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "Log line",
+          "server": "Source",
+          "data": "Meaning"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Which log answers it?",
+      "xp": 30,
+      "coins": 10,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "auth",
+          "b": "web",
+          "c": "net",
+          "d": "ids",
+          "e": "auth",
+          "f": "web",
+          "g": "net",
+          "h": "ids"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Each investigation question has a best place to look. Match them."
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "Where would you look first?",
+        "buckets": [
+          {
+            "id": "auth",
+            "label": "Login log (auth.log)",
+            "icon": "key-round"
+          },
+          {
+            "id": "web",
+            "label": "Web access log",
+            "icon": "globe"
+          },
+          {
+            "id": "net",
+            "label": "Firewall / flow records",
+            "icon": "network"
+          },
+          {
+            "id": "ids",
+            "label": "IDS alerts",
+            "icon": "radar"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "Did anyone log in to portal.lab as neha last night?"
+          },
+          {
+            "id": "b",
+            "text": "Which pages did 185.220.101.47 request on the shop?"
+          },
+          {
+            "id": "c",
+            "text": "How much data did analyst-ws send to 10.10.20.66?"
+          },
+          {
+            "id": "d",
+            "text": "Did any traffic match a known exploit signature this week?"
+          },
+          {
+            "id": "e",
+            "text": "Did someone try to use sudo without permission?"
+          },
+          {
+            "id": "f",
+            "text": "Which requests to the shop returned 500 errors?"
+          },
+          {
+            "id": "g",
+            "text": "Was the connection to port 3389 allowed or blocked?"
+          },
+          {
+            "id": "h",
+            "text": "Which alerts did the sensor rate priority 1?"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Follow 10.10.20.66 everywhere",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "grep"
+        ],
+        "output_contains": [
+          "/var/log/firewall.log:120",
+          "/var/log/netflow.log:673",
+          "/var/log/suricata/fast.log:5"
+        ],
+        "success_text": "Three different sources mention 10.10.20.66: 120 firewall lines (the port scan), 673 flow records (the minute-by-minute command-and-control heartbeat and the exfiltration) and 5 IDS alerts. The login and web logs never see it: it worked from inside the network."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Search **every** log under /var/log for the address at once, and count the hits per file."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Count per file",
+          "code": "grep -rc 10.10.20.66 /var/log",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Read the IDS alerts about it",
+          "code": "grep 10.10.20.66 /var/log/suricata/fast.log",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Options",
+          "text": "-r searches a folder and everything inside it; -c prints a count per file instead of the lines."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Count how many lines in each log file under /var/log mention 10.10.20.66.",
+        "hints": [
+          "grep -r searches every file in a folder.",
+          "Add -c to print a count for each file.",
+          "Full command:  grep -rc 10.10.20.66 /var/log"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Logging that helps investigations",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "send",
+              "title": "Forward centrally",
+              "text": "Send logs to the SIEM as they are written, so an attacker cannot erase the evidence."
+            },
+            {
+              "icon": "clock",
+              "title": "Synchronise clocks",
+              "text": "NTP on every system, and log in UTC or with the zone included. A timeline is only as good as its clocks."
+            },
+            {
+              "icon": "archive",
+              "title": "Keep them long enough",
+              "text": "Attacks are often found weeks later. Keep searchable logs for months, archived ones longer."
+            },
+            {
+              "icon": "shield-check",
+              "title": "Log the right things",
+              "text": "Logins, privilege use, admin actions, network flows and DNS. CyberGuard's own audit_logs table records every login and password change."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "Policy",
+          "text": "In India, CERT-In's 2022 directions require organisations to keep ICT system logs for 180 days and to report certain incidents within 6 hours of noticing them."
+        }
+      ]
+    }
+  ]
+}

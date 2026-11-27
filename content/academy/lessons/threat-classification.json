@@ -1,0 +1,424 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "threat-classification",
+  "title": "Threat Classification",
+  "difficulty": "intermediate",
+  "est_minutes": 14,
+  "summary": "Name it, rate it, rank it: categories, severity, priority and MITRE ATT&CK.",
+  "objectives": [
+    "Classify alerts into threat categories",
+    "Set priority from impact and urgency",
+    "Map attacker actions to MITRE ATT&CK tactics",
+    "Separate true positives from benign activity"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Nine alerts, one hour",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Your shift lead gives you one hour before the morning meeting: **classify every open alert**. What kind of threat is it, how bad is it, and who must act first?"
+        },
+        {
+          "type": "text",
+          "text": "Classification turns a pile of alerts into a plan. Get it wrong and the team spends the morning on a blocked port scan while data is leaving through a backdoor."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Category, severity, priority",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Category",
+            "Examples from case CG-1123"
+          ],
+          "rows": [
+            [
+              "Reconnaissance",
+              "Nikto web scan, nmap port scan from 10.10.20.66"
+            ],
+            [
+              "Credential attack",
+              "Brute force on neha, slow guessing on root, password spraying"
+            ],
+            [
+              "Web application attack",
+              "SQL injection on shop.lab, stored XSS on blog.lab"
+            ],
+            [
+              "Malware / command and control",
+              "kworker-upd calling 10.10.20.66:4444"
+            ],
+            [
+              "Data exfiltration",
+              "48 MB sent to 10.10.20.66"
+            ],
+            [
+              "Denial of service",
+              "The HTTP flood on blog.lab"
+            ],
+            [
+              "Benign / false positive",
+              "The analyst's own curl tests, normal software updates"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "text",
+          "text": "**Priority** combines **impact** (how bad if it is real) and **urgency** (is it still happening, is it spreading):"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Priority",
+            "Meaning",
+            "Respond"
+          ],
+          "rows": [
+            [
+              "P1 Critical",
+              "Confirmed compromise or data leaving now",
+              "Immediately, wake people up"
+            ],
+            [
+              "P2 High",
+              "Likely attack on important systems, not yet confirmed or contained",
+              "Within hours"
+            ],
+            [
+              "P3 Low",
+              "Attempt that failed or was blocked, low impact",
+              "Within days, or tune the rule"
+            ],
+            [
+              "Benign",
+              "Expected activity or a false positive",
+              "Close with a note"
+            ]
+          ],
+          "caption": ""
+        },
+        {
+          "type": "text",
+          "text": "**MITRE ATT&CK** is a public catalogue of attacker behaviour, grouped into tactics (the goal) and techniques (the method). Analysts use it as a shared language:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "What happened",
+            "Tactic",
+            "Technique"
+          ],
+          "rows": [
+            [
+              "Fake 'POS patch' arrives by email",
+              "Initial Access",
+              "T1566 Phishing"
+            ],
+            [
+              "Someone runs installer.bin",
+              "Execution",
+              "T1204 User Execution"
+            ],
+            [
+              "kworker-upd.service starts on boot",
+              "Persistence",
+              "T1543 Create or Modify System Process"
+            ],
+            [
+              "Heartbeat to 10.10.20.66:4444",
+              "Command and Control",
+              "T1571 Non-Standard Port"
+            ],
+            [
+              "nmap scan of shop.lab",
+              "Discovery",
+              "T1046 Network Service Discovery"
+            ],
+            [
+              "412 guesses for neha",
+              "Credential Access",
+              "T1110 Brute Force"
+            ],
+            [
+              "48 MB sent to 10.10.20.66:8080",
+              "Exfiltration",
+              "T1048 Exfiltration Over Alternative Protocol"
+            ]
+          ],
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: classifying one alert",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Watch an analyst turn the 02:13 alert into a decision."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Classifying 'Large outbound transfer'",
+        "frames": [
+          {
+            "caption": "The alert: a large transfer from analyst-ws to 10.10.20.66 on an uncommon port.",
+            "attacker": "",
+            "request": "ET POLICY Large outbound transfer (Priority 1)",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "Context: 10.10.20.66 is not in the asset inventory, and it is the same host as the reverse shell.",
+            "attacker": "",
+            "request": "",
+            "server": "Enrich: unknown host, linked to another P1",
+            "data": "",
+            "focus": "server",
+            "alert": false
+          },
+          {
+            "caption": "Category: data exfiltration. ATT&CK: Exfiltration, T1048.",
+            "attacker": "",
+            "request": "",
+            "server": "Category + technique",
+            "data": "What kind of threat",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "Impact high (company data), urgency high (the channel is still open).",
+            "attacker": "",
+            "request": "",
+            "server": "Impact HIGH x urgency HIGH",
+            "data": "P1 Critical",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Linked to the reverse shell alert in ONE incident, so one team handles both.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Incident CG-1131: analyst-ws compromise",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Attacker",
+          "request": "Alert",
+          "server": "Analyst",
+          "data": "Decision"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Prioritise the queue",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "sort",
+        "answer": {
+          "a": "p1",
+          "b": "p1",
+          "c": "p1",
+          "d": "p2",
+          "e": "p2",
+          "f": "p3",
+          "g": "p3",
+          "h": "benign",
+          "i": "benign"
+        }
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Give every open alert a priority. Think: is it real, did it succeed, is it still happening, how important is the system?"
+        }
+      ],
+      "panel": {
+        "type": "sort",
+        "prompt": "What priority?",
+        "buckets": [
+          {
+            "id": "p1",
+            "label": "P1 Critical",
+            "icon": "siren"
+          },
+          {
+            "id": "p2",
+            "label": "P2 High",
+            "icon": "triangle-alert"
+          },
+          {
+            "id": "p3",
+            "label": "P3 Low",
+            "icon": "info"
+          },
+          {
+            "id": "benign",
+            "label": "Benign / false positive",
+            "icon": "circle-check"
+          }
+        ],
+        "items": [
+          {
+            "id": "a",
+            "text": "Reverse shell from analyst-ws to 10.10.20.66:4444, still connected"
+          },
+          {
+            "id": "b",
+            "text": "48 MB sent from analyst-ws to 10.10.20.66 at 02:13"
+          },
+          {
+            "id": "c",
+            "text": "Successful login as neha from 203.0.113.77 right after 412 failures"
+          },
+          {
+            "id": "d",
+            "text": "Script tags posted in blog.lab comments; the blog shows them to every reader"
+          },
+          {
+            "id": "e",
+            "text": "Unknown internal host 10.10.20.66 port-scans shop.lab"
+          },
+          {
+            "id": "f",
+            "text": "Internet addresses probe ports 3389 and 5900 on shop.lab; the firewall blocks every one"
+          },
+          {
+            "id": "g",
+            "text": "'Packet with invalid ack' on blog.lab during a flood that ended two days ago"
+          },
+          {
+            "id": "h",
+            "text": "'curl User-Agent' alert: the analyst's own workstation testing shop.lab during the investigation"
+          },
+          {
+            "id": "i",
+            "text": "'APT User-Agent' alert: shop.lab downloading its normal Ubuntu updates"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Count alerts by classification",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "awk",
+          "uniq"
+        ],
+        "reads": [
+          "/var/log/suricata/fast.log"
+        ],
+        "output_contains": [
+          "Attempted Information Leak",
+          "A Network Trojan was detected"
+        ],
+        "success_text": "Information-leak attempts (scans) are the most common, but the single 'Network Trojan' alert is the one that matters most. Counting by category shows the shape of the week; priority decides the order of work."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Suricata already gives each alert a **Classification**. Count the alerts per classification."
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "Where the classification is",
+          "code": "... [Classification: Web Application Attack] [Priority: 1] ...",
+          "highlight": [
+            1
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Alerts per classification",
+          "code": "awk -F'Classification: ' '{print $2}' /var/log/suricata/fast.log | cut -d']' -f1 | sort | uniq -c | sort -rn",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "How it works",
+          "text": "awk -F splits each line at 'Classification: ' and prints what comes after; cut keeps everything before the next ]; sort | uniq -c counts."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Count the IDS alerts in /var/log/suricata/fast.log per classification.",
+        "hints": [
+          "awk -F'Classification: ' '{print $2}' prints the text after the label.",
+          "cut -d']' -f1 keeps only the classification name.",
+          "Full command:  awk -F'Classification: ' '{print $2}' /var/log/suricata/fast.log | cut -d']' -f1 | sort | uniq -c | sort -rn"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Classification done well",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "scale",
+              "title": "One shared scale",
+              "text": "Everyone uses the same priority definitions, written down, so P1 means the same thing at 3 am and at 3 pm."
+            },
+            {
+              "icon": "link",
+              "title": "Group related alerts",
+              "text": "Many alerts, one incident. The reverse shell, the port scan and the exfiltration all belong to CG-1131."
+            },
+            {
+              "icon": "message-square",
+              "title": "Write why",
+              "text": "Every classification gets a one-line reason. The next analyst, and the report, depend on it."
+            },
+            {
+              "icon": "filter",
+              "title": "Feed back the noise",
+              "text": "Benign alerts go back to the detection engineers so the rule can be tuned."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Coming next",
+          "text": "P1 means an incident. The next lesson is what to do in the first hours of one."
+        }
+      ]
+    }
+  ]
+}

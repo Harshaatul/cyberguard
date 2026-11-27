@@ -13,6 +13,7 @@ import { refreshIcons } from "../core/ui.js";
 import { ddosSim, mitmWifi, phishInspector } from "./attack-sandboxes.js";
 import { firewallRules, idsTuner } from "./defence-sandboxes.js";
 import { cookieFlags, inputRules, loginFlaws } from "./web-sandboxes.js";
+import { irDecisions, siemRule, vulnPriority } from "./soc-sandboxes.js";
 
 function verdict(kind, text) {
   const icons = { attack: "siren", safe: "shield-check", neutral: "info" };
@@ -255,6 +256,9 @@ const BUILDERS = {
   cookie_flags: cookieFlags,
   login_flaws: loginFlaws,
   input_rules: inputRules,
+  siem_rule: siemRule,
+  ir_decisions: irDecisions,
+  vuln_priority: vulnPriority,
 };
 
 export function createSandbox(panel, run) {

@@ -1,0 +1,408 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "incident-response",
+  "title": "Incident Response",
+  "difficulty": "advanced",
+  "est_minutes": 18,
+  "summary": "The incident response lifecycle, applied to a real compromise: contain, collect evidence, eradicate, recover and learn.",
+  "objectives": [
+    "Describe the phases of incident response",
+    "Choose containment that keeps evidence",
+    "Collect evidence in the right order and prove it is unchanged",
+    "Find a running backdoor and its connection"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "The patch that wasn't",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "On Saturday evening someone on the security team ran a 'POS patch' that had arrived by email: **installer.bin**. Its hash did not match the published SHA256SUMS. Nobody checked."
+        },
+        {
+          "type": "text",
+          "text": "At 21:47 a new service, **kworker-upd**, started on the analyst workstation and connected to 10.10.20.66. By Sunday morning it had scanned the shop and sent 48 MB away. Now it is your incident."
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "The analyst's own machine",
+          "text": "Security staff are attractive targets: their computers can reach everything. Nobody is too expert to be phished."
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "The incident response lifecycle",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Most teams follow the lifecycle from **NIST SP 800-61**. Its classic form has four phases (revision 3, from 2025, maps them onto the NIST Cybersecurity Framework 2.0 functions):"
+        },
+        {
+          "type": "flow",
+          "nodes": [
+            {
+              "label": "Preparation",
+              "sub": "plans, tools, training",
+              "tone": "cyan"
+            },
+            {
+              "label": "Detection & Analysis",
+              "sub": "is it real? how big?",
+              "tone": "amber"
+            },
+            {
+              "label": "Containment, Eradication & Recovery",
+              "sub": "stop it, remove it, restore",
+              "tone": "red"
+            },
+            {
+              "label": "Post-incident",
+              "sub": "lessons learned",
+              "tone": "cyan"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "shield",
+              "title": "Containment",
+              "text": "Stop the damage spreading: isolate machines, block addresses, disable accounts. Short-term first, then longer-term."
+            },
+            {
+              "icon": "folder-search",
+              "title": "Evidence",
+              "text": "Collect the most volatile first: memory, processes, network connections, then disks and logs. Hash everything."
+            },
+            {
+              "icon": "trash-2",
+              "title": "Eradication",
+              "text": "Remove the cause and everything it changed. Usually: rebuild from a clean image, reset credentials, patch."
+            },
+            {
+              "icon": "rotate-ccw",
+              "title": "Recovery",
+              "text": "Bring systems back carefully and watch them closely for signs the attacker returns."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Order of volatility (collect first to last)"
+          ],
+          "rows": [
+            [
+              "1. CPU registers, cache, memory"
+            ],
+            [
+              "2. Running processes and network connections"
+            ],
+            [
+              "3. Temporary files"
+            ],
+            [
+              "4. Disk contents"
+            ],
+            [
+              "5. Logs on other systems, backups"
+            ]
+          ],
+          "caption": "From RFC 3227: what disappears first is collected first. Pulling the plug loses rows 1 and 2."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Chain of custody",
+          "text": "Write down who collected each piece of evidence, when, how, and its SHA-256 hash. If the case goes to court or to the police, this record is what makes the evidence trustworthy."
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: how the workstation fell",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Reconstruct the attack from the evidence before you respond to it."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "analyst-ws, Saturday 21 to Sunday 22 November",
+        "frames": [
+          {
+            "caption": "An email delivers a 'POS patch'. Its SHA-256 does not match the vendor's list. It is run anyway.",
+            "attacker": "installer.bin by email",
+            "request": "sha256 mismatch ignored",
+            "server": "",
+            "data": "",
+            "focus": "attacker",
+            "alert": true
+          },
+          {
+            "caption": "21:47: a service called kworker-upd starts. The name copies a real Linux kernel worker to blend in.",
+            "attacker": "",
+            "request": "systemd: Started kworker-upd.service",
+            "server": "~/.cache/kworker-upd --silent",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "21:48 onwards: it calls 10.10.20.66:4444 every minute, waiting for commands.",
+            "attacker": "",
+            "request": "netflow: 10.10.20.5 -> 10.10.20.66:4444",
+            "server": "",
+            "data": "Remote control of analyst-ws",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "23:10: the attacker uses its foothold to scan shop.lab, looking for the database.",
+            "attacker": "",
+            "request": "firewall: port scan from 10.10.20.66",
+            "server": "",
+            "data": "Reconnaissance",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "02:13: 48 MB leaves for the attacker. The IDS raises a P1, and the incident begins.",
+            "attacker": "",
+            "request": "fast.log: Large outbound transfer",
+            "server": "",
+            "data": "Data stolen",
+            "focus": "data",
+            "alert": true
+          }
+        ],
+        "labels": {
+          "attacker": "Entry",
+          "request": "Evidence",
+          "server": "On analyst-ws",
+          "data": "Impact"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Run the response",
+      "xp": 60,
+      "coins": 15,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "incident_handled"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Make one decision for each phase. Every choice has a consequence, and the server explains it."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Think about evidence",
+          "text": "Every action either keeps or destroys information you will need later."
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "ir_decisions",
+        "mode": "configure",
+        "title": "Incident CG-1131: analyst-ws",
+        "situation": "Sunday 22 Nov, 09:00. The IDS shows a reverse shell from analyst-ws (10.10.20.5) to the unknown host 10.10.20.66 on port 4444, open since Saturday 21:47, and 48 MB sent to it at 02:13. You are the analyst on duty.",
+        "decisions": [
+          {
+            "id": "contain",
+            "phase": "Contain",
+            "question": "What do you do first?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Switch the workstation off at the plug, right now."
+              },
+              {
+                "id": "b",
+                "text": "Isolate it from the network and block 10.10.20.66 at the firewall, but leave it switched on."
+              },
+              {
+                "id": "c",
+                "text": "Watch quietly for a day to learn more about the attacker."
+              }
+            ]
+          },
+          {
+            "id": "evidence",
+            "phase": "Collect evidence",
+            "question": "The machine is isolated. What next?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Delete the suspicious program kworker-upd so it can never run again."
+              },
+              {
+                "id": "b",
+                "text": "Run the antivirus and trust its report."
+              },
+              {
+                "id": "c",
+                "text": "Record the running processes and connections, capture memory, copy the logs, and hash every file you collect."
+              }
+            ]
+          },
+          {
+            "id": "eradicate",
+            "phase": "Eradicate",
+            "question": "You found the cause: a fake 'POS patch' (installer.bin) from an email. How do you remove the threat?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Check every other host for the same file, the same connections and the same email, then rebuild analyst-ws from a clean image."
+              },
+              {
+                "id": "b",
+                "text": "Delete kworker-upd, reboot, and carry on."
+              },
+              {
+                "id": "c",
+                "text": "Reinstall the web browser."
+              }
+            ]
+          },
+          {
+            "id": "recover",
+            "phase": "Recover and learn",
+            "question": "analyst-ws is rebuilt. What closes the incident properly?",
+            "options": [
+              {
+                "id": "a",
+                "text": "Close the ticket as soon as the machine is back online."
+              },
+              {
+                "id": "b",
+                "text": "Reset passwords used on that machine, watch for the attacker's indicators, write the report and hold a lessons-learned meeting."
+              },
+              {
+                "id": "c",
+                "text": "Find out who ran the installer and discipline them."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Catch the backdoor in the act",
+      "xp": 50,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "netstat"
+        ],
+        "output_contains": [
+          "10.10.20.66:4444",
+          "kworker-upd"
+        ],
+        "success_text": "Process 3312, kworker-upd, holds an ESTABLISHED connection to 10.10.20.66:4444. That is the volatile evidence an analyst records BEFORE isolating or switching anything off: which program, which process ID, which remote address."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Before anything is switched off, record what is running and who it is talking to. This workstation **is** analyst-ws."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "1. Running processes",
+          "code": "ps aux",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "2. Network connections, with the program that owns each one",
+          "code": "netstat -tnp",
+          "highlight": []
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "3. Where the program lives",
+          "code": "ls -la ~/.cache",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Write it down",
+          "text": "Save what you find:  netstat -tnp > ~/notes/connections.txt  then hash it with sha256sum."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Find the program on this workstation that is connected to 10.10.20.66, and its process ID.",
+        "hints": [
+          "ps aux lists every running program and where it was started from.",
+          "netstat -tnp shows TCP connections and which program owns each one.",
+          "Full command:  netstat -tnp"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Be ready before it happens",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "book-open",
+              "title": "Playbooks",
+              "text": "Written steps for malware, phishing, account compromise and data leaks, with who to call."
+            },
+            {
+              "icon": "phone",
+              "title": "Contact list",
+              "text": "Management, legal, IT, the cloud provider, and the authorities, reachable at night."
+            },
+            {
+              "icon": "laptop",
+              "title": "Tools in place",
+              "text": "EDR that can isolate a machine, central logs, and a clean image to rebuild from."
+            },
+            {
+              "icon": "file-check",
+              "title": "Verify before you run",
+              "text": "Check every installer's hash or signature against the vendor's, and block executable attachments at the mail gateway."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "real",
+          "title": "Report it",
+          "text": "In India, CERT-In must be told about certain incident types, including compromised systems and data breaches, within 6 hours of noticing them. The next lessons cover risk and the report itself."
+        }
+      ]
+    }
+  ]
+}

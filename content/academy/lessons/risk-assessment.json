@@ -1,0 +1,397 @@
+{
+  "_comment": "Lesson content for CyberGuard's Training Academy. Edit text here and restart the server. 'check' holds the secret answer and is never sent to the browser.",
+  "slug": "risk-assessment",
+  "title": "Risk Assessment",
+  "difficulty": "advanced",
+  "est_minutes": 15,
+  "summary": "Likelihood, impact and the risk matrix; why CVSS alone misleads; and how to decide what to fix first.",
+  "objectives": [
+    "Score risk as likelihood x impact on a matrix",
+    "Choose a treatment: mitigate, transfer, avoid or accept",
+    "Prioritise vulnerabilities using exposure, exploitation and asset value, not just CVSS",
+    "Find an exposed service on a scan"
+  ],
+  "steps": [
+    {
+      "key": "story",
+      "stage": "story",
+      "title": "Six findings, three slots",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "After the incident, the vulnerability scanner reports six problems across ShopKart. The two-person IT team can fix **three** this week."
+        },
+        {
+          "type": "text",
+          "text": "The scanner sorts them by CVSS score. At the top: a 9.8 on a test machine that is not even connected to the network. Lower down: a 6.5 on the customer database that an attacker probed on Saturday night. Which list should the team follow?"
+        }
+      ]
+    },
+    {
+      "key": "how",
+      "stage": "how",
+      "title": "Likelihood, impact and context",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "**Risk = likelihood x impact.** A 5 x 5 matrix turns both into a score from 1 to 25:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Likelihood \\ Impact",
+            "1 Minimal",
+            "2 Minor",
+            "3 Moderate",
+            "4 Major",
+            "5 Severe"
+          ],
+          "rows": [
+            [
+              "5 Almost certain",
+              "5",
+              "10",
+              "15",
+              "20",
+              "25"
+            ],
+            [
+              "4 Likely",
+              "4",
+              "8",
+              "12",
+              "16",
+              "20"
+            ],
+            [
+              "3 Possible",
+              "3",
+              "6",
+              "9",
+              "12",
+              "15"
+            ],
+            [
+              "2 Unlikely",
+              "2",
+              "4",
+              "6",
+              "8",
+              "10"
+            ],
+            [
+              "1 Rare",
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ]
+          ],
+          "caption": "15 and above: high, act now. 8 to 12: medium, plan it. Below 8: low, monitor or accept."
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "gauge",
+              "title": "CVSS",
+              "text": "Scores how severe a vulnerability is in general, from 0 to 10. It does not know YOUR network."
+            },
+            {
+              "icon": "globe",
+              "title": "Exposure",
+              "text": "Can attackers reach it? Internet-facing beats internal beats isolated."
+            },
+            {
+              "icon": "flame",
+              "title": "Exploitation",
+              "text": "Is it being exploited in the wild? Lists like CISA's Known Exploited Vulnerabilities (KEV) and scores like EPSS answer this."
+            },
+            {
+              "icon": "gem",
+              "title": "Asset value",
+              "text": "What does the system hold or do? The payment database matters more than a test VM."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Treatment",
+            "Meaning",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Mitigate",
+              "Reduce likelihood or impact",
+              "Patch, add MFA, firewall the database"
+            ],
+            [
+              "Transfer",
+              "Share the cost with someone else",
+              "Cyber insurance, a managed payment provider"
+            ],
+            [
+              "Avoid",
+              "Stop doing the risky thing",
+              "Switch off the unused old admin panel"
+            ],
+            [
+              "Accept",
+              "Live with it, on purpose and on record",
+              "A low risk on a test VM, signed off by the owner"
+            ]
+          ],
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "key": "watch",
+      "stage": "watch",
+      "title": "Replay: scoring one risk",
+      "check": {
+        "type": "replay_watched"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Watch the team score 'MySQL reachable from the office network'."
+        }
+      ],
+      "panel": {
+        "type": "replay",
+        "title": "Scoring the exposed database",
+        "frames": [
+          {
+            "caption": "Finding: shop.lab's MySQL port 3306 answers anyone on the office network. CVSS: a modest 6.5.",
+            "attacker": "",
+            "request": "nmap: 3306/tcp open mysql",
+            "server": "",
+            "data": "",
+            "focus": "request",
+            "alert": false
+          },
+          {
+            "caption": "Likelihood: an unknown host already probed it on Saturday, so attack is likely: 4.",
+            "attacker": "",
+            "request": "",
+            "server": "Likelihood 4 (Likely)",
+            "data": "",
+            "focus": "server",
+            "alert": true
+          },
+          {
+            "caption": "Impact: it holds 41,813 customer accounts and the orders: 5.",
+            "attacker": "",
+            "request": "",
+            "server": "Impact 5 (Severe)",
+            "data": "Customer data",
+            "focus": "data",
+            "alert": false
+          },
+          {
+            "caption": "Risk 4 x 5 = 20: high, despite the modest CVSS.",
+            "attacker": "",
+            "request": "",
+            "server": "",
+            "data": "Risk 20: act now",
+            "focus": "data",
+            "alert": true
+          },
+          {
+            "caption": "Treatment: mitigate. Firewall 3306 so only the web app can reach it. One rule, one hour.",
+            "attacker": "",
+            "request": "",
+            "server": "Mitigate: firewall rule",
+            "data": "Likelihood drops to 1: risk 5",
+            "focus": "data",
+            "alert": false,
+            "reset": true
+          }
+        ],
+        "labels": {
+          "attacker": "Finding",
+          "request": "Evidence",
+          "server": "Assessment",
+          "data": "Result"
+        }
+      }
+    },
+    {
+      "key": "try",
+      "stage": "try",
+      "title": "Pick what to fix first",
+      "xp": 50,
+      "coins": 10,
+      "check": {
+        "type": "sandbox_result",
+        "goal": "prioritised"
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Choose the **three** findings the team should fix this week. Use the context, not just the CVSS column."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Four questions",
+          "text": "How bad is it? Can attackers reach it? Are they already trying? What is on that system?"
+        }
+      ],
+      "panel": {
+        "type": "sandbox",
+        "sandbox": "vuln_priority",
+        "mode": "configure",
+        "title": "This week's fixes",
+        "findings": [
+          {
+            "id": "php",
+            "host": "shop.lab",
+            "text": "PHP 7.4.3: end of life, many known flaws with public exploits",
+            "cvss": 9.8,
+            "exposure": "internet",
+            "exploited": true,
+            "asset": "critical"
+          },
+          {
+            "id": "portal",
+            "host": "portal.lab",
+            "text": "Staff login with no lockout and no MFA, brute-forced last week",
+            "cvss": 8.1,
+            "exposure": "internet",
+            "exploited": true,
+            "asset": "critical"
+          },
+          {
+            "id": "samba",
+            "host": "test-vm",
+            "text": "Remote code execution in an old Samba version (isolated lab VM, no network)",
+            "cvss": 9.8,
+            "exposure": "internal",
+            "exploited": true,
+            "asset": "test"
+          },
+          {
+            "id": "mysql",
+            "host": "shop.lab",
+            "text": "MySQL port 3306 reachable from the office network; 10.10.20.66 probed it",
+            "cvss": 6.5,
+            "exposure": "internal",
+            "exploited": true,
+            "asset": "critical"
+          },
+          {
+            "id": "banner",
+            "host": "blog.lab",
+            "text": "Apache version shown in the Server header",
+            "cvss": 5.3,
+            "exposure": "internet",
+            "exploited": false,
+            "asset": "normal"
+          },
+          {
+            "id": "printer",
+            "host": "printer-2f",
+            "text": "Office printer still uses its default admin password",
+            "cvss": 7.2,
+            "exposure": "internal",
+            "exploited": false,
+            "asset": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "key": "detect",
+      "stage": "detect",
+      "title": "Find the exposed service",
+      "xp": 40,
+      "coins": 10,
+      "check": {
+        "type": "command_output",
+        "commands": [
+          "nmap"
+        ],
+        "output_contains": [
+          "3306/tcp",
+          "MySQL"
+        ],
+        "success_text": "shop.lab offers SSH, its website and MySQL on 3306 to the whole network. Customers need only the website; the database should only ever be reached by the shop's own code on the same server."
+      },
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A risk assessment starts with an accurate picture. Scan shop.lab and list what it exposes, with versions."
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "Services and versions",
+          "code": "nmap -sV shop.lab",
+          "highlight": []
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Ask of every open port",
+          "text": "Who needs this? From where? If the answer is 'nobody' or 'only the server itself', it is a finding."
+        }
+      ],
+      "panel": {
+        "type": "terminal",
+        "machine": "analyst-ws",
+        "cwd": "/home/trainee",
+        "title": "CyberGuard OS: analyst-ws",
+        "task": "Scan shop.lab with version detection and find the service that should not be reachable from the network.",
+        "hints": [
+          "-sV asks each open port which software and version it runs.",
+          "Look for a database port.",
+          "Full command:  nmap -sV shop.lab"
+        ]
+      }
+    },
+    {
+      "key": "defend",
+      "stage": "defend",
+      "title": "Managing risk over time",
+      "blocks": [
+        {
+          "type": "cards",
+          "items": [
+            {
+              "icon": "list",
+              "title": "Risk register",
+              "text": "One list of every risk: description, owner, score, treatment, due date and status."
+            },
+            {
+              "icon": "refresh-cw",
+              "title": "Continuous scanning",
+              "text": "Scan regularly and after every change; new vulnerabilities are published every day."
+            },
+            {
+              "icon": "user-check",
+              "title": "An owner for each risk",
+              "text": "A named person, not 'IT', decides and is accountable."
+            },
+            {
+              "icon": "calendar-clock",
+              "title": "Review dates",
+              "text": "Accepted risks are re-checked: a test VM that gets connected to the network changes the score."
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "title": "One line of a risk register",
+          "code": "ID      RISK                                         L  I  SCORE  TREATMENT          OWNER   DUE\nR-014   Customer DB (3306) reachable from office LAN  4  5  20     Mitigate: firewall  Arjun   24 Nov\nR-015   Old Samba on isolated test-vm                 1  2  2      Accept, review Q1   Rahul   31 Mar",
+          "highlight": []
+        }
+      ]
+    }
+  ]
+}

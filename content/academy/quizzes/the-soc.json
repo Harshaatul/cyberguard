@@ -1,0 +1,96 @@
+{
+  "_comment": "Optional chapter self-check. 'answer' is the index of the correct option (0 = first). Never sent to the browser before submitting.",
+  "title": "The SOC self-check",
+  "questions": [
+    {
+      "key": "q1",
+      "type": "mcq",
+      "prompt": "Which tool collects logs from many systems, searches them and runs detection rules?",
+      "options": [
+        "EDR",
+        "SIEM",
+        "Firewall",
+        "VPN"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: a SIEM (Security Information and Event Management) is the SOC's central log and detection platform.",
+      "explanation_incorrect": "Correct: a SIEM (Security Information and Event Management) is the SOC's central log and detection platform.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q2",
+      "type": "scenario",
+      "prompt": "A rule alerts on '10 failed logins for one account in 1 minute'. Which attack can it never see?",
+      "options": [
+        "A fast brute force on one account",
+        "Password spraying: one try on each of 25 accounts",
+        "412 guesses in 18 minutes",
+        "A bot guessing 30 times a minute"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: each account fails only once. Counting per source IP finds it.",
+      "explanation_incorrect": "Correct: each account fails only once. Counting per source IP finds it.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q3",
+      "type": "mcq",
+      "prompt": "An alert fired, but the activity was the analyst's own curl test. This is a...",
+      "options": [
+        "True positive",
+        "False positive",
+        "False negative",
+        "True negative"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: the rule fired on something that was not an attack.",
+      "explanation_incorrect": "Correct: the rule fired on something that was not an attack.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q4",
+      "type": "mcq",
+      "prompt": "Why should you convert every log's time to one zone before building a timeline?",
+      "options": [
+        "To make the logs smaller",
+        "Because sources write time differently, so events would be put in the wrong order",
+        "Because SIEMs only accept UTC",
+        "To hide the server's location"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: +0530, UTC and 'no zone at all' side by side will scramble the order of events.",
+      "explanation_incorrect": "Correct: +0530, UTC and 'no zone at all' side by side will scramble the order of events.",
+      "difficulty": "medium"
+    },
+    {
+      "key": "q5",
+      "type": "mcq",
+      "prompt": "What does MTTD measure?",
+      "options": [
+        "How long a fix takes to deploy",
+        "How long attackers are inside before they are detected",
+        "How many alerts per day",
+        "How long a backup takes"
+      ],
+      "answer": 1,
+      "explanation_correct": "Correct: mean time to detect. Lower is better.",
+      "explanation_incorrect": "Correct: mean time to detect. Lower is better.",
+      "difficulty": "easy"
+    },
+    {
+      "key": "q6",
+      "type": "mcq",
+      "prompt": "Which log would show that 10.10.20.5 sent 48 MB to 10.10.20.66?",
+      "options": [
+        "auth.log",
+        "The web access log",
+        "Flow records (NetFlow)",
+        "The blog's comment log"
+      ],
+      "answer": 2,
+      "explanation_correct": "Correct: flow records store who talked to whom, on which port, and how much data moved.",
+      "explanation_incorrect": "Correct: flow records store who talked to whom, on which port, and how much data moved.",
+      "difficulty": "easy"
+    }
+  ]
+}

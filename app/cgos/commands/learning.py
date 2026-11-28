@@ -88,11 +88,12 @@ CG_USAGE = """cg - your CyberGuard assistant inside the terminal
   cg challenges   the Field Guide challenges and which ones you solved
   cg hint [N]     a hint for the next unsolved challenge (N = 1, 2 or 3)
   cg lesson       what this lesson's terminal task asks you to do
+  cg mission      the current terminal task of this mission (in a mission terminal)
   cg reset        restore this machine to how it was at the start"""
 
 
 @command("cg", category="learning", summary="CyberGuard helper: status, hints, challenges, reset",
-         usage="cg status | cg challenges | cg hint [N] | cg lesson | cg reset",
+         usage="cg status | cg challenges | cg hint [N] | cg lesson | cg mission | cg reset",
          description=CG_USAGE.split("\n", 2)[2],
          examples=[("cg hint", "Stuck? Get a nudge"), ("cg reset", "Undo everything you changed")])
 def cg(sh, io, args):
@@ -127,7 +128,7 @@ def cg(sh, io, args):
                 raise UsageError("cg: usage: cg hint [1|2|3]")
             number = int(args[1])
         io.out(hooks.hint_text(io, number))
-    elif action == "lesson":
+    elif action in ("lesson", "mission", "task"):
         io.out(hooks.lesson_text(io))
     else:
         io.err(f"cg: unknown action '{action}'\n{CG_USAGE}")

@@ -113,7 +113,8 @@ def test_dashboard_returns_real_data(client):
     assert data["achievements"]["earned_count"] == 1
     assert data["recent_activity"][0]["reason"] == "Badge earned: First Login"
     assert data["leaderboard"][0]["is_you"] is True
-    assert data["modules"]["missions"]["live"] is False
+    assert data["modules"]["missions"]["live"] is True
+    assert data["modules"]["simulation"]["live"] is False
 
 
 def test_leaderboard_orders_by_xp(client, db_session_factory):

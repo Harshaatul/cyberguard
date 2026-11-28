@@ -35,6 +35,7 @@ class RewardSummary:
     xp: int = 0
     coins: int = 0
     badges: list[dict] = field(default_factory=list)
+    missions: list[dict] = field(default_factory=list)   # missions completed by this action
     level_before: int | None = None
     level_after: int | None = None
     rank_title: str | None = None
@@ -52,6 +53,7 @@ class RewardSummary:
         self.xp += other.xp
         self.coins += other.coins
         self.badges.extend(other.badges)
+        self.missions.extend(other.missions)
         if other.level_before is not None and self.level_before is None:
             self.level_before = other.level_before
         if other.level_after is not None:
@@ -60,7 +62,7 @@ class RewardSummary:
 
     def to_dict(self) -> dict:
         return {
-            "xp": self.xp, "coins": self.coins, "badges": self.badges,
+            "xp": self.xp, "coins": self.coins, "badges": self.badges, "missions": self.missions,
             "leveled_up": self.leveled_up, "level": self.level_after, "rank_title": self.rank_title,
         }
 

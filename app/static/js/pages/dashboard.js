@@ -6,6 +6,7 @@
 import { api } from "../core/api.js";
 import { el, formatNumber, icon, mount, timeAgo } from "../core/dom.js";
 import { applyProgressBars, refreshIcons } from "../core/ui.js";
+import { periodicCard, resetsIn } from "../components/missions.js";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -252,7 +253,22 @@ function renderAchievements({ achievements }) {
   ]);
 }
 
+async function loadDaily() {
+  const body = $("#daily-card .daily-body");
+  try {
+    const daily = await api("/api/missions/daily");
+    $("#daily-resets").textContent = resetsIn(daily.resets);
+    mount(body, daily.items.length ? el("div", { class: "periodic-list" }, daily.items.map(periodicCard))
+      : el("p", { class: "muted" }, "Nothing left to do today. See you tomorrow."));
+    applyProgressBars(body);
+  } catch (error) {
+    mount(body, el("p", { class: "muted" }, error.message));
+  }
+  refreshIcons();
+}
+
 async function load() {
+  loadDaily();
   try {
     const data = await api("/api/dashboard");
     renderPlayer(data);

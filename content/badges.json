@@ -65,6 +65,19 @@
       "coin_reward": 20
     },
     {
+      "code": "incident-commander",
+      "name": "Incident Commander",
+      "description": "Completed Mission M-007: The Full Picture.",
+      "rarity": "legendary",
+      "icon": "crown",
+      "criteria_type": "MISSION_COMPLETED",
+      "criteria_params": {
+        "mission": "M-007"
+      },
+      "xp_reward": 150,
+      "coin_reward": 40
+    },
+    {
       "code": "foundations-graduate",
       "name": "Foundations Graduate",
       "description": "Completed the Security Foundations course.",

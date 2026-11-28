@@ -74,3 +74,13 @@ def log_detective(db: Session, user: User, solved: set[str], **_data) -> RewardS
     if log_keys and log_keys <= solved:
         return grant_badge(db, user, "log-detective")
     return None
+
+
+@on("mission.completed")
+def mission_badges(db: Session, user: User, mission, **_data) -> RewardSummary:
+    """First Mission, SQL Defender, XSS Hunter ...: badges whose criteria name this mission."""
+    summary = RewardSummary()
+    for badge in db.scalars(select(Badge).where(Badge.criteria_type == "MISSION_COMPLETED")):
+        if badge.criteria_params_json.get("mission") == mission.code:
+            summary.merge(grant_badge(db, user, badge.code))
+    return summary

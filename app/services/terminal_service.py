@@ -4,12 +4,14 @@ CyberGuard OS service: connects the simulated shell to the database, rewards and
 One terminal = one row in os_sessions, identified by (user, machine, scope):
 - scope "lab"            the free CyberGuard OS page with the Field Guide challenges
 - scope "lesson:<slug>"  the terminal inside a lesson step (its own files and folder)
+- scope "mission:<code>" the terminal of a Mission Center story mission
 
 For every command line:
 1. rate limit (30 commands per 10 seconds per user), length limit (512 characters)
 2. run it in the Shell against the machine image + this session's overlay
 3. save the overlay and current folder; log the line in os_command_log
-4. lab: check every unsolved Field Guide challenge; lesson: check the step's command_output check
+4. lab: check every unsolved Field Guide challenge; lesson: check the step's command_output check;
+   mission: check the mission's unfinished terminal steps (mission_service.check_terminal)
 5. pay rewards through the reward engine (once each, as always) and update badges
 """
 
@@ -57,6 +59,7 @@ class TerminalContext:
     session_id: int
     scope: str
     lesson_step_id: int | None = None
+    mission_code: str | None = None
 
 
 def machine_now() -> datetime:
@@ -90,10 +93,17 @@ def _get_or_create_session(db: Session, user: User, machine: Machine, scope: str
 # ----------------------------------------------------------------------------- opening a terminal
 
 def open_terminal(db: Session, user: User, *, lesson_slug: str | None = None,
-                  step_id: int | None = None) -> tuple[TerminalContext, dict]:
+                  step_id: int | None = None, mission_code: str | None = None) -> tuple[TerminalContext, dict]:
     step = None
     panel: dict = {}
-    if lesson_slug is not None or step_id is not None:
+    if mission_code is not None:
+        from app.services import mission_service
+        try:
+            panel = mission_service.terminal_settings(db, user, mission_code)
+        except mission_service.MissionError as error:
+            raise TerminalError(error.status_code, error.message) from error
+        mission_code = panel["code"]
+    elif lesson_slug is not None or step_id is not None:
         step = db.get(LessonStep, step_id) if step_id is not None else None
         if step is None or step.lesson.slug != lesson_slug:
             raise TerminalError(404, "This lesson step does not exist.")
@@ -110,21 +120,28 @@ def open_terminal(db: Session, user: User, *, lesson_slug: str | None = None,
     except MachineError as error:
         raise TerminalError(503, str(error)) from error
 
-    scope = f"lesson:{lesson_slug}" if step else LAB_SCOPE
+    scope = f"lesson:{lesson_slug}" if step else (f"mission:{mission_code}" if mission_code else LAB_SCOPE)
     start_cwd = panel.get("cwd", machine.user["home"])
     session = _get_or_create_session(db, user, machine, scope, start_cwd)
-    if step:
+    if step or mission_code:
         session.cwd = start_cwd  # every visit to the lesson starts in the folder the lesson needs
     db.commit()
 
-    context = TerminalContext(session_id=session.id, scope=scope, lesson_step_id=step.id if step else None)
+    context = TerminalContext(session_id=session.id, scope=scope, lesson_step_id=step.id if step else None,
+                              mission_code=mission_code)
+    if step:
+        motd = (f"CyberGuard OS on {machine.hostname}. Type the commands from the lesson; "
+                "'cg lesson' repeats the task, 'cg hint' gives a nudge.\n")
+    elif mission_code:
+        motd = (f"CyberGuard OS on {machine.hostname}, mission {mission_code}. "
+                "'cg mission' shows the current task, 'cg hint' gives a nudge.\n")
+    else:
+        motd = machine.motd
     ready = {
         "type": "ready",
         "machine": {"slug": machine.slug, "hostname": machine.hostname, "title": machine.title},
         "prompt": _prompt(machine, session.cwd),
-        "motd": machine.motd if not step else
-        f"CyberGuard OS on {machine.hostname}. Type the commands from the lesson; "
-        "'cg lesson' repeats the task, 'cg hint' gives a nudge.\n",
+        "motd": motd,
         "history": _history(db, session.id, 200),
     }
     return context, ready
@@ -177,9 +194,13 @@ def execute(db: Session, user: User, context: TerminalContext, line: str) -> dic
     db.commit()
 
     step = _check_lesson_step(db, user, context, result) if context.lesson_step_id else None
+    mission = None
+    if context.mission_code:
+        from app.services import mission_service
+        mission = mission_service.check_terminal(db, user, context.mission_code, result)
     return reply(result.output, result.exit_code, clear=result.clear, reset=result.reset_requested,
                  solved=solved, reward=None if summary.is_empty else summary.to_dict(), step=step,
-                 commands_run=commands_run(db, user))
+                 mission=mission, commands_run=commands_run(db, user))
 
 
 def solved_keys(db: Session, user: User) -> set[str]:
@@ -289,10 +310,19 @@ class Hooks:
         lines.append("Details and hints are in the Field Guide next to the terminal, or: cg hint")
         return "\n".join(lines) + "\n"
 
+    def _mission_task(self) -> dict:
+        from app.services import mission_service
+        return mission_service.terminal_hint(self.db, self.user, self.context.mission_code)
+
     def hint_text(self, io, number: int | None) -> str:
         if self.context.lesson_step_id:
             hints = self._panel().get("hints", [])
             title = "this lesson task"
+        elif self.context.mission_code:
+            task = self._mission_task()
+            if not task:
+                return io.color("Every terminal task of this mission is done. Check the mission page.", "32") + "\n"
+            hints, title = list(task["hints"]), f"'{task['title']}'"
         else:
             solved = solved_keys(self.db, self.user)
             nxt = next((c for c in load_guide().challenges if c.key not in solved), None)
@@ -309,6 +339,12 @@ class Hooks:
         return text
 
     def lesson_text(self, io) -> str:
+        if self.context.mission_code:
+            task = self._mission_task()
+            if not task:
+                return io.color("Every terminal task of this mission is done. Check the mission page.", "32") + "\n"
+            return (io.color(f"Mission {self.context.mission_code}: {task['title']}", "1") + "\n  "
+                    + task["instruction"] + "\n")
         panel = self._panel()
         if not panel:
             return ("This is the free lab: no lesson is attached. The Field Guide next to the terminal lists "

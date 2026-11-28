@@ -262,6 +262,8 @@ def _complete_step(db: Session, user: User, step: LessonStep) -> dict:
     if newly_completed and (step.xp_reward or step.coin_reward):
         summary.merge(award(db, user, f"step:{lesson.slug}:{step.key}", xp=step.xp_reward,
                             coins=step.coin_reward, reason=f"{lesson.title}: {step.title}"))
+    if newly_completed:
+        summary.merge(emit(db, user, "step.completed", step=step))
 
     progress = _ensure_progress(db, user, lesson)
     progress.current_step = min(step.order + 1, len(lesson.steps) - 1)
@@ -390,6 +392,7 @@ def submit_quiz(db: Session, user: User, chapter_slug: str, answers: dict) -> di
     passed = score >= quiz.pass_mark
     db.add(QuizAttempt(user_id=user.id, quiz_id=quiz.id, score=score, passed=passed,
                        answers_json={k: v for k, v in answers.items() if isinstance(v, int)}))
+    db.flush()
     summary = RewardSummary()
     if passed:
         summary.merge(award(db, user, f"quiz:{chapter_slug}:pass", xp=30, coins=10,
@@ -399,6 +402,7 @@ def submit_quiz(db: Session, user: User, chapter_slug: str, answers: dict) -> di
                             reason=f"Perfect self-check: {quiz.title}"))
         db.flush()
         summary.merge(emit(db, user, "quiz.perfect", quiz=quiz))
+    summary.merge(emit(db, user, "quiz.submitted", quiz=quiz, score=score))
     db.commit()
     return {"score": score, "passed": passed, "pass_mark": quiz.pass_mark,
             "results": marked, "reward": summary.to_dict()}

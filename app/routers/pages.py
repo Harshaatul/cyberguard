@@ -78,6 +78,24 @@ def terminal(request: Request, user: User | None = Depends(get_optional_user)):
     return render(request, "lab/terminal.html", user=user, active="terminal")
 
 
+@router.get("/missions")
+def missions(request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _redirect("/login")
+    if not user.profile.onboarding_done:
+        return _redirect("/onboarding")
+    return render(request, "missions/center.html", user=user, active="missions")
+
+
+@router.get("/missions/{code}")
+def mission(code: str, request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _redirect("/login")
+    if not user.profile.onboarding_done:
+        return _redirect("/onboarding")
+    return render(request, "missions/mission.html", user=user, active="missions", mission_code=code.upper()[:20])
+
+
 @router.get("/account")
 def account(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:

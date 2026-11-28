@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Mission Center{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="/static/css/pages/academy.css">
+<link rel="stylesheet" href="/static/css/pages/missions.css">
+{% endblock %}
+
+{% block content %}
+<div id="missions-root" aria-busy="true"><div class="card skeleton skeleton--block"></div></div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/missions-center.js"></script>{% endblock %}

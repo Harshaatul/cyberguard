@@ -23,8 +23,10 @@ from app.database import Base, build_engine, get_db  # noqa: E402
 from app.academy.content import sync_academy  # noqa: E402
 from app.gamification.seed import sync_badges  # noqa: E402
 from app.cgos.machines import sync_machines  # noqa: E402
+from app.missions.content import sync_missions  # noqa: E402
 from app.services.terminal_service import command_rate  # noqa: E402
 from app.services.academy_service import sandbox_runs  # noqa: E402
+from app.services.mission_service import findings_rate  # noqa: E402
 from app.main import app  # noqa: E402
 from app.security.rate_limit import ALL_LIMITERS  # noqa: E402
 
@@ -38,6 +40,7 @@ def db_session_factory(tmp_path):
         sync_badges(db)  # the server does this at startup; tests do it per database
         sync_academy(db)
         sync_machines(db)
+        sync_missions(db)
     yield factory
     engine.dispose()
 
@@ -52,7 +55,7 @@ def client(db_session_factory):
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
-    for limiter in (*ALL_LIMITERS, sandbox_runs, command_rate):
+    for limiter in (*ALL_LIMITERS, sandbox_runs, command_rate, findings_rate):
         limiter.reset()
     with TestClient(app) as test_client:
         test_client.get("/login")  # receive the CSRF cookie like a real browser would

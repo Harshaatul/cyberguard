@@ -234,7 +234,8 @@ def test_lesson_terminal_completes_the_detect_step(player, db_session_factory):
         done = term.run("grep \"Failed password\" auth.log | awk '{print $11}' | sort | uniq -c | sort -rn")
         assert done["step"]["step_completed"] is True
         assert "203.0.113.77" in done["step"]["success_text"]
-        assert done["step"]["reward"]["xp"] == 40
+        reward = done["step"]["reward"]
+        assert reward["xp"] - sum(m["xp"] for m in reward.get("missions", [])) == 40  # without daily missions
     with db_session_factory() as db:
         assert db.scalar(select(UserStepProgress).where(UserStepProgress.step_id == step_id)) is not None
         assert db.get(LessonStep, step_id).check_type == "command_output"

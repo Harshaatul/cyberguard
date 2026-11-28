@@ -24,9 +24,11 @@ from app.database import SessionLocal
 from app.academy.content import ContentError, sync_academy
 from app.cgos.machines import MachineError, sync_machines
 from app.gamification.seed import sync_badges
+from app.missions.content import sync_missions
 from app.routers import pages, sandbox_pages
 from app.routers.api import academy as academy_api
 from app.routers.api import auth as auth_api
+from app.routers.api import missions as missions_api
 from app.routers.api import player as player_api
 from app.routers.api import system as system_api
 from app.routers.api import terminal as terminal_api
@@ -51,6 +53,7 @@ async def lifespan(_app: FastAPI):
             sync_badges(db)
             sync_academy(db)
             sync_machines(db)
+            sync_missions(db)
     except OperationalError:
         logger.warning("Database tables are missing. Run:  alembic upgrade head")
     except ContentError as error:
@@ -78,6 +81,7 @@ def create_app() -> FastAPI:
     app.include_router(pages.router)
     app.include_router(auth_api.router)
     app.include_router(player_api.router)
+    app.include_router(missions_api.router)
     app.include_router(academy_api.router)
     app.include_router(terminal_api.router)
     app.include_router(ws_terminal.router)

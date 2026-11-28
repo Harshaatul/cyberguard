@@ -11,6 +11,7 @@ from app.models.academy import (
 )
 from app.models.cgos import OsCommandLog, OsMachine, OsSession
 from app.models.gamification import ActivityDay, Badge, Notification, UserBadge, XPLedger
+from app.models.missions import Mission, MissionStep, UserMission, UserMissionStep
 from app.models.system import AuditLog
 from app.models.user import Role, User, UserProfile
 
@@ -20,4 +21,5 @@ __all__ = [
     "OsCommandLog", "OsMachine", "OsSession",
     "ActivityDay", "AuditLog", "Badge", "Notification", "Role", "User", "UserBadge",
     "UserProfile", "XPLedger",
+    "Mission", "MissionStep", "UserMission", "UserMissionStep",
 ]

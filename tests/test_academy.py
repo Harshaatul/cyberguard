@@ -116,6 +116,11 @@ def test_finishing_a_lesson_pays_once_and_unlocks_the_next(client, db_session_fa
     assert client.get("/api/academy/lessons/cia-triad").status_code == 200
 
 
+def own_xp(reward: dict) -> int:
+    """XP for the action itself, without any daily or weekly mission it happened to complete."""
+    return reward["xp"] - sum(m["xp"] for m in reward.get("missions", []))
+
+
 def test_sandbox_goal_is_checked_by_the_server(client):
     onboarded(client)
     finish_lesson(client, "intro-to-cybersecurity")
@@ -131,7 +136,7 @@ def test_sandbox_goal_is_checked_by_the_server(client):
     assert weak["goal_reached"] is False and weak["step_completed"] is False
     strong = client.post(f"/api/academy/steps/{try_step['id']}/run",
                          json={"inputs": {"password": "river-candle-orbit-mango-42"}}, headers=h).json()
-    assert strong["step_completed"] is True and strong["reward"]["xp"] == 75
+    assert strong["step_completed"] is True and own_xp(strong["reward"]) == 75
 
 
 def test_completing_course_grants_badge_and_unlocks_attack_path(client, db_session_factory):
@@ -183,9 +188,9 @@ def test_self_check_hides_answers_and_pays_once(client):
     perfect = {q["key"]: q["answer"] for q in answers}
     h = csrf_headers(client)
     first = client.post("/api/academy/quizzes/core-ideas", json={"answers": perfect}, headers=h).json()
-    assert first["score"] == 100 and first["reward"]["xp"] == 50
+    assert first["score"] == 100 and own_xp(first["reward"]) == 50
     second = client.post("/api/academy/quizzes/core-ideas", json={"answers": perfect}, headers=h).json()
-    assert second["reward"]["xp"] == 0
+    assert own_xp(second["reward"]) == 0
 
 
 def test_xss_preview_is_isolated(client):

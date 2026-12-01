@@ -235,7 +235,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Count the failed root logins in /var/log/auth.log per IP address.",
         "hints": [
           "grep 'Failed password for root' keeps only those lines.",

@@ -1,5 +1,5 @@
 """
-CyberGuard OS: a simulated Linux workstation for learning the command line safely.
+CyberGuard Terminal: a simulated Linux workstation for learning the command line safely.
 
 Nothing in this package runs real programs, opens real files or touches the network.
 Every command is a small Python function that works on a pretend filesystem kept in

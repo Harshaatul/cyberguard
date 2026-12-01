@@ -1178,7 +1178,7 @@
       "icon": "terminal",
       "xp": 20,
       "coins": 5,
-      "summary": "Run 15 commands successfully in CyberGuard OS today.",
+      "summary": "Run 15 commands successfully in the CyberGuard Terminal today.",
       "steps": [
         {
           "key": "count",
@@ -1197,7 +1197,7 @@
       "xp": 40,
       "coins": 10,
       "needs": "unsolved_challenges",
-      "summary": "Solve one CyberGuard OS Field Guide challenge today.",
+      "summary": "Solve one Field Guide challenge in the CyberGuard Terminal today.",
       "steps": [
         {
           "key": "count",

@@ -1,5 +1,5 @@
 """
-CyberGuard OS engine tests: the parser, the virtual filesystem, commands, limits and safety.
+CyberGuard Terminal engine tests: the parser, the virtual filesystem, commands, limits and safety.
 
 These run the shell directly (no web server), against the real analyst-ws machine content.
 """
@@ -119,7 +119,7 @@ def test_rm_rf_root_has_a_failsafe_and_cg_reset_restores(box):
     assert "cat README.txt" not in box.run("cat /etc/hostname").text
     assert "--confirm" in box.run("cg reset").text  # asks first
     box.run("cg reset --confirm")
-    assert "Welcome to CyberGuard OS" in box.run("cat ~/README.txt").text
+    assert "Welcome to the CyberGuard Terminal" in box.run("cat ~/README.txt").text
 
 
 def test_cp_mv_and_file_types(box):
@@ -217,7 +217,7 @@ def test_output_sent_to_the_screen_is_capped(box):
 
 
 def test_engine_never_imports_dangerous_modules():
-    """CyberGuard OS must never run real programs, touch real files or open sockets."""
+    """CyberGuard Terminal must never run real programs, touch real files or open sockets."""
     banned = re.compile(r"^\s*(import|from)\s+(os|subprocess|socket|shutil|pty|ctypes|multiprocessing)\b|"
                         r"(?<![\w.])(eval|exec|compile|__import__|open)\(", re.M)
     for path in Path("app/cgos").rglob("*.py"):

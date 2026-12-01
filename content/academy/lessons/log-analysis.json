@@ -307,7 +307,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Count how many lines in each log file under /var/log mention 10.10.20.66.",
         "hints": [
           "grep -r searches every file in a folder.",

@@ -269,7 +269,7 @@ def tail(sh, io, args):
 
 
 @command("less", category="files", summary="Read a long file", usage="less FILE", aliases=("more",),
-         description="On a real system, less shows a file one screen at a time. CyberGuard OS prints it in "
+         description="On a real system, less shows a file one screen at a time. CyberGuard Terminal prints it in "
                      "full; scroll the terminal to read it.")
 def less(sh, io, args):
     _opts, targets = getopts("less", args, "NSR")
@@ -417,7 +417,7 @@ def mv(sh, io, args):
          options=[("-r", "delete folders and everything inside them"),
                   ("-f", "do not complain about files that do not exist")],
          examples=[("rm old.txt", "Delete a file"), ("rm -r drafts", "Delete a folder")],
-         description="There is no recycle bin on Linux: deleted means gone. In CyberGuard OS only your own "
+         description="There is no recycle bin on Linux: deleted means gone. In the CyberGuard Terminal only your own "
                      "practice files can be deleted, and 'cg reset' restores the machine.",
          security="Attackers delete logs to hide their tracks (anti-forensics). That is why real systems "
                   "send a copy of every log to a separate server the attacker cannot reach.")

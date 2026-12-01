@@ -32,7 +32,7 @@ NAV_ITEMS: tuple[NavItem, ...] = (
     NavItem("academy", "Training Academy", "graduation-cap", "/academy", "Learn", 3),
     NavItem("missions", "Mission Center", "target", "/missions", "Learn", 4),
     NavItem("simulation", "Live Simulation Lab", "radar", "/lab/simulation", "Practice", 6),
-    NavItem("terminal", "CyberGuard OS", "terminal", "/lab/terminal", "Practice", 3),
+    NavItem("terminal", "CyberGuard Terminal", "terminal", "/lab/terminal", "Practice", 3),
     NavItem("website", "Website Security Lab", "globe", "/lab/website", "Practice", 7),
     NavItem("intel", "AI Threat Intelligence", "brain-circuit", "/intel", "Operate", 5),
     NavItem("events", "Security Events", "shield-alert", "/events", "Operate", 7),

@@ -373,7 +373,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Count the IDS alerts in /var/log/suricata/fast.log per classification.",
         "hints": [
           "awk -F'Classification: ' '{print $2}' prints the text after the label.",

@@ -184,7 +184,7 @@
     {
       "code": "command-line-cadet",
       "name": "Command Line Cadet",
-      "description": "Ran 100 valid commands in CyberGuard OS.",
+      "description": "Ran 100 valid commands in the CyberGuard Terminal.",
       "rarity": "rare",
       "icon": "terminal",
       "criteria_type": "COMMANDS_RUN",
@@ -197,7 +197,7 @@
     {
       "code": "log-detective",
       "name": "Log Detective",
-      "description": "Finished every log challenge in CyberGuard OS.",
+      "description": "Finished every log challenge in the CyberGuard Terminal.",
       "rarity": "epic",
       "icon": "file-search",
       "criteria_type": "LOG_CHALLENGES_DONE",

@@ -269,7 +269,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Count the failed logins in /var/log/auth.log per hour and find the spike.",
         "hints": [
           "cut -c1-9 keeps 'Nov 19 01': the month, day and hour.",

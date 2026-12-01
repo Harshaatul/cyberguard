@@ -214,7 +214,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Scan shop.lab and find the version of the database it exposes.",
         "hints": [
           "nmap shop.lab lists the open ports.",

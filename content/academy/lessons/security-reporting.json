@@ -327,7 +327,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Calculate the SHA-256 hash of the fake installer in ~/evidence for the report's IOC list.",
         "hints": [
           "sha256sum prints a file's SHA-256 hash.",

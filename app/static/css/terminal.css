@@ -1,4 +1,4 @@
-/* CyberGuard OS terminal (js/components/terminal.js). Used on the lab page and inside lessons. */
+/* CyberGuard Terminal (js/components/terminal.js). Used on the lab page and inside lessons. */
 
 .term {
   display: flex; flex-direction: column; min-width: 0; overflow: hidden;

@@ -333,7 +333,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Count how many of the IDS alerts in /var/log/suricata/fast.log have priority 1.",
         "hints": [
           "grep -c counts matching lines instead of printing them.",

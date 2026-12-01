@@ -54,7 +54,7 @@ def ip(sh, io, args):
         io.line(f"default via {nic['gateway']} dev eth0")
         io.line(f"{net} dev eth0 proto kernel scope link src {nic['ip']}")
     else:
-        raise UsageError("ip: CyberGuard OS supports 'ip addr' and 'ip route'")
+        raise UsageError("ip: CyberGuard Terminal supports 'ip addr' and 'ip route'")
 
 
 @command("arp", category="network", summary="Show which hardware (MAC) address each IP uses",
@@ -178,7 +178,7 @@ def dig(sh, io, args):
         if len(args) > 1:
             kind = args[1].upper()
             if kind not in ("A", "MX", "TXT"):
-                raise UsageError("dig: CyberGuard OS supports the record types A, MX and TXT")
+                raise UsageError("dig: CyberGuard Terminal supports the record types A, MX and TXT")
     if reverse:
         found = net.name_for(name)
         question, qtype = _reverse_name(name) + ".", "PTR"
@@ -191,7 +191,7 @@ def dig(sh, io, args):
             io.line(answer)
         return 0
     status = "NOERROR" if answers else "NXDOMAIN"
-    io.line(f"; <<>> DiG 9.18.28 (CyberGuard OS) <<>> {' '.join(args)}")
+    io.line(f"; <<>> DiG 9.18.28 (CyberGuard Terminal) <<>> {' '.join(args)}")
     io.line(";; global options: +cmd\n;; Got answer:")
     io.line(f";; ->>HEADER<<- opcode: QUERY, status: {status}, id: {4096 + len(question) * 37}")
     io.line(f";; flags: qr aa rd ra; QUERY: 1, ANSWER: {len(answers)}, AUTHORITY: 0, ADDITIONAL: 1\n")

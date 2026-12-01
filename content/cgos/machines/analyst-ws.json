@@ -19,11 +19,11 @@
   ]
  },
  "os": {
-  "name": "CyberGuard OS",
+  "name": "CyberGuard Linux",
   "version": "1.0 (Training)",
   "kernel": "6.8.0-cgos"
  },
- "motd": "Welcome to CyberGuard OS 1.0 (Training) on analyst-ws\n\n  * Everything here is simulated: no command touches your computer or the internet.\n  * Lab network: 10.10.20.0/24  (shop.lab, blog.lab, portal.lab)\n  * New here? Type  help  then  cat README.txt\n  * Stuck on a Field Guide challenge? Type  cg hint\n\nLast login: Sat Nov 21 18:42:10 2026 from 10.10.20.1\n",
+ "motd": "Welcome to the CyberGuard Terminal on analyst-ws\n\n  * Everything here is simulated: no command touches your computer or the internet.\n  * Lab network: 10.10.20.0/24  (shop.lab, blog.lab, portal.lab)\n  * New here? Type  help  then  cat README.txt\n  * Stuck on a Field Guide challenge? Type  cg hint\n\nLast login: Sat Nov 21 18:42:10 2026 from 10.10.20.1\n",
  "processes": [
   {
    "user": "root",
@@ -127,7 +127,7 @@
    "owner": "root",
    "group": "root",
    "mtime": "2026-11-01T09:00:00",
-   "content": "On this system /bin and /usr/bin hold the programs. CyberGuard OS keeps its commands in /usr/bin.\n"
+   "content": "On this system /bin and /usr/bin hold the programs. CyberGuard Terminal keeps its commands in /usr/bin.\n"
   },
   "/dev": {
    "type": "dir",
@@ -190,7 +190,7 @@
    "owner": "root",
    "group": "root",
    "mtime": "2026-11-01T09:00:00",
-   "content": "NAME=\"CyberGuard OS\"\nVERSION=\"1.0 (Training)\"\nID=cgos\nID_LIKE=ubuntu debian\nPRETTY_NAME=\"CyberGuard OS 1.0 (Training)\"\nHOME_URL=\"http://127.0.0.1:8000/lab/terminal\"\n"
+   "content": "NAME=\"CyberGuard Linux\"\nVERSION=\"1.0 (Training)\"\nID=cgos\nID_LIKE=ubuntu debian\nPRETTY_NAME=\"CyberGuard Linux 1.0 (Training)\"\nHOME_URL=\"http://127.0.0.1:8000/lab/terminal\"\n"
   },
   "/etc/passwd": {
    "type": "file",
@@ -292,7 +292,7 @@
    "owner": "trainee",
    "group": "trainee",
    "mtime": "2026-11-21T18:40:00",
-   "content": "Welcome to CyberGuard OS, trainee.\n\nThis is analyst-ws, a security analyst's workstation. It is a simulation: every command runs\ninside CyberGuard, so you cannot break your own computer, and nothing reaches the internet.\n\nStart here\n  ls                 see what is in a folder\n  cd notes           go into a folder (cd .. goes back up, cd alone goes home)\n  cat FILE           read a file\n  man COMMAND        the manual of any command, with examples\n  help               every command this machine has\n\nYour case\n  A case has been assigned to you. The case file is in the notes folder.\n  The Field Guide next to this terminal turns the investigation into challenges.\n  Stuck? Type  cg hint\n\nMade a mess? Type  cg reset  to put the machine back the way it was.\n"
+   "content": "Welcome to the CyberGuard Terminal, trainee.\n\nThis is analyst-ws, a security analyst's workstation. It is a simulation: every command runs\ninside CyberGuard, so you cannot break your own computer, and nothing reaches the internet.\n\nStart here\n  ls                 see what is in a folder\n  cd notes           go into a folder (cd .. goes back up, cd alone goes home)\n  cat FILE           read a file\n  man COMMAND        the manual of any command, with examples\n  help               every command this machine has\n\nYour case\n  A case has been assigned to you. The case file is in the notes folder.\n  The Field Guide next to this terminal turns the investigation into challenges.\n  Stuck? Type  cg hint\n\nMade a mess? Type  cg reset  to put the machine back the way it was.\n"
   },
   "/home/trainee/evidence": {
    "type": "dir",

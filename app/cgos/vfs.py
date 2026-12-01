@@ -1,5 +1,5 @@
 """
-The virtual filesystem (VFS) of CyberGuard OS.
+The virtual filesystem (VFS) of the CyberGuard Terminal.
 
 A machine IMAGE is a flat dictionary of path -> node, loaded from content/cgos/machines/.
 A node is a small dictionary:
@@ -30,7 +30,7 @@ NOT_DIR = "Not a directory"
 IS_DIR = "Is a directory"
 EXISTS = "File exists"
 NOT_EMPTY = "Directory not empty"
-NO_SPACE = "No space left on device (your CyberGuard OS storage is full: 1 MB)"
+NO_SPACE = "No space left on device (your CyberGuard Terminal storage is full: 1 MB)"
 
 R, W, X = 4, 2, 1
 STICKY = 0o1000

@@ -1,5 +1,5 @@
 /**
- * The CyberGuard OS page: the terminal on the left, the Field Guide on the right.
+ * The CyberGuard Terminal page: the terminal on the left, the Field Guide on the right.
  *
  * The Field Guide lists challenges loaded from GET /api/terminal/guide (never their checks).
  * You solve a challenge by doing the work in the terminal; the SERVER watches the commands and
@@ -22,7 +22,7 @@ let openKey = null;
 let search = "";
 const hintsShown = {}; // challenge key -> how many hints are visible (kept for this visit only)
 
-const terminal = createTerminal({ url: "/ws/terminal", title: "CyberGuard OS", onResult: handleResult });
+const terminal = createTerminal({ url: "/ws/terminal", title: "CyberGuard Terminal", onResult: handleResult });
 mount(document.getElementById("terminal-mount"), terminal.root);
 terminal.focus();
 

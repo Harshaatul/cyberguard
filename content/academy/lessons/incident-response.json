@@ -357,7 +357,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Find the program on this workstation that is connected to 10.10.20.66, and its process ID.",
         "hints": [
           "ps aux lists every running program and where it was started from.",

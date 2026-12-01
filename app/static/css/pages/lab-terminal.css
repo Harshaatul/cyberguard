@@ -1,4 +1,4 @@
-/* CyberGuard OS page: terminal + Field Guide */
+/* CyberGuard Terminal page: terminal + Field Guide */
 
 .os-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); flex-wrap: wrap; }
 .os-hero p { max-width: 64ch; }

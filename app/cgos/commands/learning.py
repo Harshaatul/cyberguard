@@ -21,7 +21,7 @@ def help_(sh, io, args):
         io.line(f"usage: {spec.usage}")
         io.line(io.color(f"More detail and examples: man {spec.name}", "2"))
         return 0
-    io.line(io.color("CyberGuard OS commands", "1") + "   (type " + io.color("man NAME", "36")
+    io.line(io.color("CyberGuard Terminal commands", "1") + "   (type " + io.color("man NAME", "36")
             + " to learn one, Tab to complete, Up arrow for history)")
     for key, title in CATEGORIES.items():
         specs = sorted((s for s in primary_commands() if s.category == key), key=lambda s: s.name)

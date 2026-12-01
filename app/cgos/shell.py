@@ -159,7 +159,7 @@ class Shell:
             return
         room = MAX_SCREEN - self._screen_size
         if len(text) > room:
-            text = text[:max(0, room)] + "\n\x1b[33m[output cut: CyberGuard OS shows at most 200 KB. " \
+            text = text[:max(0, room)] + "\n\x1b[33m[output cut: CyberGuard Terminal shows at most 200 KB. " \
                                          "Narrow it down with grep, head or tail.]\x1b[0m\n"
             self._truncated = True
         self._screen.append(text)
@@ -275,7 +275,7 @@ class Shell:
             if posixpath.dirname(path) in ("/usr/bin", "/bin") and builtin in REGISTRY:
                 spec = REGISTRY[builtin]
             elif self.fs.exists(path):
-                io.err(f"cgos: {name}: cannot run it. CyberGuard OS is a safe simulator: it never "
+                io.err(f"cgos: {name}: cannot run it. CyberGuard Terminal is a safe simulator: it never "
                        "runs programs or scripts. Try 'file' or 'cat' to inspect it instead.")
                 return 126
             else:
@@ -298,8 +298,8 @@ class Shell:
             io.err(f"{name}: stopped because it took longer than {TIME_BUDGET_SECONDS:g} seconds.")
             status = 124
         except Exception:  # a bug in one command must never break the terminal
-            logger.exception("CyberGuard OS command failed: %s", argv)
-            io.err(f"{name}: internal error in CyberGuard OS (it has been logged).")
+            logger.exception("CyberGuard Terminal command failed: %s", argv)
+            io.err(f"{name}: internal error in the CyberGuard Terminal (it has been logged).")
             status = 1
         if status == 0:
             self._valid += 1

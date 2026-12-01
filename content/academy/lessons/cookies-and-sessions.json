@@ -252,7 +252,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Read the Set-Cookie header that shop.lab sends and check which flags are missing.",
         "hints": [
           "The cookie is in the response HEADERS.",

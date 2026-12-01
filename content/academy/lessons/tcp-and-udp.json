@@ -312,7 +312,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Show both listening and established TCP connections on this workstation.",
         "hints": [
           "-t = TCP, -a = all states, -n = numbers instead of names.",

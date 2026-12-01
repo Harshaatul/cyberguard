@@ -329,7 +329,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Read shop.lab's robots.txt, open the folder it lists, and find the file that should never be there.",
         "hints": [
           "robots.txt lives at the root of the site.",

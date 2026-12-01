@@ -315,7 +315,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Find the requests in /var/log/shop/access.log that got a 500 error and work out who sent them.",
         "hints": [
           "The status code comes right after the request in quotes.",

@@ -188,7 +188,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "Use CyberGuard OS to look at this workstation's own network settings, then test a connection."
+          "text": "Use the CyberGuard Terminal to look at this workstation's own network settings, then test a connection."
         },
         {
           "type": "code",
@@ -222,7 +222,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Find your IP address and gateway, then ping shop.lab. The step completes when shop.lab answers.",
         "hints": [
           "ifconfig shows your address (inet).",

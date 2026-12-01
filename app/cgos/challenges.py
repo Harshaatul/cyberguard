@@ -1,5 +1,5 @@
 """
-Field Guide challenges for the free CyberGuard OS lab (content/cgos/challenges.json).
+Field Guide challenges for the free CyberGuard Terminal lab (content/cgos/challenges.json).
 
 Each challenge teaches one skill and is completed by DOING it in the terminal: the server
 watches the commands you run and checks them with app/cgos/checks.py. There is no answer

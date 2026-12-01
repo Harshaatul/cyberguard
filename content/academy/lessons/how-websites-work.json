@@ -319,7 +319,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Fetch shop.lab's home page with curl and read what the developers left in the HTML.",
         "hints": [
           "curl followed by an address prints the page's HTML.",

@@ -1,8 +1,8 @@
 """
-CyberGuard OS service: connects the simulated shell to the database, rewards and lessons.
+CyberGuard Terminal service: connects the simulated shell to the database, rewards and lessons.
 
 One terminal = one row in os_sessions, identified by (user, machine, scope):
-- scope "lab"            the free CyberGuard OS page with the Field Guide challenges
+- scope "lab"            the free CyberGuard Terminal page with the Field Guide challenges
 - scope "lesson:<slug>"  the terminal inside a lesson step (its own files and folder)
 - scope "mission:<code>" the terminal of a Mission Center story mission
 
@@ -130,10 +130,10 @@ def open_terminal(db: Session, user: User, *, lesson_slug: str | None = None,
     context = TerminalContext(session_id=session.id, scope=scope, lesson_step_id=step.id if step else None,
                               mission_code=mission_code)
     if step:
-        motd = (f"CyberGuard OS on {machine.hostname}. Type the commands from the lesson; "
+        motd = (f"CyberGuard Terminal on {machine.hostname}. Type the commands from the lesson; "
                 "'cg lesson' repeats the task, 'cg hint' gives a nudge.\n")
     elif mission_code:
-        motd = (f"CyberGuard OS on {machine.hostname}, mission {mission_code}. "
+        motd = (f"CyberGuard Terminal on {machine.hostname}, mission {mission_code}. "
                 "'cg mission' shows the current task, 'cg hint' gives a nudge.\n")
     else:
         motd = machine.motd

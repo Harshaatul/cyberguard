@@ -207,7 +207,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/var/log",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Rank the destinations (address and port) in netflow.log by number of connections.",
         "hints": [
           "awk '{print $3, $4}' keeps the destination and port.",
@@ -259,7 +259,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/var/log",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Find the largest transfer in netflow.log and where it went.",
         "hints": [
           "The 6th column is the size in bytes.",

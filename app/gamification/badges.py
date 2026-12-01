@@ -52,7 +52,7 @@ def quiz_master(db: Session, user: User, **_data) -> RewardSummary | None:
 
 @on("terminal.command")
 def command_line_cadet(db: Session, user: User, **_data) -> RewardSummary | None:
-    """Command Line Cadet: 100 commands that ran successfully in CyberGuard OS."""
+    """Command Line Cadet: 100 commands that ran successfully in the CyberGuard Terminal."""
     from app.models.gamification import UserBadge
     from app.services.terminal_service import commands_run
 

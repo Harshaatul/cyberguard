@@ -12,7 +12,7 @@ A mission step never contains code. It names a criteria type and its parameters:
     LESSON_COMPLETED {lesson}            a lesson is completed
     STEP_COMPLETED   {lesson, step}      one step of a lesson is completed (e.g. a sandbox)
     QUIZ_PASSED      {chapter, min_score}
-    CHALLENGE_SOLVED {challenge}         a CyberGuard OS Field Guide challenge
+    CHALLENGE_SOLVED {challenge}         a CyberGuard Terminal Field Guide challenge
     AVATAR_CHOSEN    {}
     COMMAND_OUTPUT   {check, hints, success_text}   run in the mission's own terminal
     FINDINGS         {fields, success_text}         the player reports what they found

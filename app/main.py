@@ -59,7 +59,7 @@ async def lifespan(_app: FastAPI):
     except ContentError as error:
         logger.error("Academy content problem: %s", error)
     except MachineError as error:
-        logger.error("CyberGuard OS machine problem: %s", error)
+        logger.error("CyberGuard Terminal machine problem: %s", error)
     yield
 
 

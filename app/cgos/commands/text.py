@@ -57,7 +57,7 @@ def compile_pattern(name: str, patterns: list[str], *, extended=False, fixed=Fal
             expression = re.escape(pattern)
         else:
             if re.search(r"\\[1-9]", pattern):
-                raise UsageError(f"{name}: back-references (\\1) are not supported in CyberGuard OS")
+                raise UsageError(f"{name}: back-references (\\1) are not supported in the CyberGuard Terminal")
             expression = pattern.replace("\\<", r"\b").replace("\\>", r"\b") if extended else bre_to_python(pattern)
             for posix, python in POSIX_CLASSES.items():
                 expression = expression.replace(posix, python)
@@ -397,7 +397,7 @@ def cut(sh, io, args):
 
 # ------------------------------------------------------------------ awk (field printing)
 
-AWK_HELP = ("awk: CyberGuard OS awk prints fields only, for example:\n"
+AWK_HELP = ("awk: CyberGuard Terminal awk prints fields only, for example:\n"
             "  awk '{print $1}' FILE            first column\n"
             "  awk '{print $1, $NF}' FILE       first and last column\n"
             "  awk '/Failed/ {print $11}' FILE  column 11 of lines containing Failed\n"
@@ -442,7 +442,7 @@ def _awk_value(token: str, fields: list[str], line: str, nr: int) -> str:
 @command("awk", category="text", summary="Print chosen columns (fields) of each line",
          usage="awk [-F SEP] '[/PATTERN/] {print $N, ...}' [FILE...]",
          description="Splits every line into fields at spaces: $1 is the first field, $NF the last, $0 the "
-                     "whole line. CyberGuard OS supports printing fields, an optional /pattern/ filter, "
+                     "whole line. CyberGuard Terminal supports printing fields, an optional /pattern/ filter, "
                      "and simple conditions like  $9 == 500  or  NR > 1.",
          options=[("-F SEP", "split fields at SEP instead of spaces, e.g. -F:")],
          examples=[("awk '{print $1}' /var/log/shop/access.log", "IP address of every web request"),

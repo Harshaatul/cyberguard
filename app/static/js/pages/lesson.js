@@ -7,7 +7,7 @@
  *   replay_watched  -> reaching the last replay frame tells the server
  *   sandbox_result  -> the server runs the sandbox and decides
  *   sort / ip_block -> the server marks the answer
- *   command_output  -> the learner types commands in a CyberGuard OS terminal; the server
+ *   command_output  -> the learner types commands in a CyberGuard Terminal; the server
  *                      watches them and completes the step when the investigation is done
  * The browser never sees the answers, and the server refuses steps done out of order.
  */
@@ -27,7 +27,7 @@ const slug = root.dataset.slug;
 const STAGE_NAMES = { story: "Story", how: "How it works", watch: "Watch it", try: "Try it", detect: "Detect it", defend: "Defend it" };
 const STAGE_ICONS = { story: "book-open", how: "lightbulb", watch: "play", try: "crosshair", detect: "search", defend: "shield-check" };
 const PANEL_DEFAULTS = { replay: ["clapperboard", "Attack replay"], sandbox: ["flask-conical", "Sandbox"],
-  sort: ["layout-grid", "Exercise"], log_hunt: ["file-search", "Log analysis"], terminal: ["terminal", "CyberGuard OS"] };
+  sort: ["layout-grid", "Exercise"], log_hunt: ["file-search", "Log analysis"], terminal: ["terminal", "CyberGuard Terminal"] };
 
 let lesson;
 let index = 0;
@@ -122,7 +122,7 @@ function terminalPanel(step, panel) {
       el("p", { "data-role": "text" }, "You found it in the log. Continue to the next stage.")])]);
   terminal = createTerminal({
     url: `/ws/terminal?lesson=${encodeURIComponent(slug)}&step=${step.id}`,
-    title: "CyberGuard OS", compact: true,
+    title: "CyberGuard Terminal", compact: true,
     onResult: (reply) => {
       if (!reply.step) return;
       if (reply.step.note) { toast(reply.step.note, "error"); return; }

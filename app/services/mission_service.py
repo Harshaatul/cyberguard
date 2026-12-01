@@ -451,7 +451,7 @@ def _link(step: MissionStep, mission: Mission) -> dict | None:
     if step.criteria_type == "QUIZ_PASSED":
         return {"href": f"/academy/self-check/{params['chapter']}", "label": "Open the self-check"}
     if step.criteria_type in ("CHALLENGE_SOLVED", "COUNT_COMMANDS", "COUNT_CHALLENGES"):
-        return {"href": "/lab/terminal", "label": "Open CyberGuard OS"}
+        return {"href": "/lab/terminal", "label": "Open the CyberGuard Terminal"}
     if step.criteria_type == "AVATAR_CHOSEN":
         return {"href": "/onboarding", "label": "Open the welcome tour"}
     if step.criteria_type in ("COUNT_LESSONS", "COUNT_STEPS", "COUNT_SANDBOX_WINS"):

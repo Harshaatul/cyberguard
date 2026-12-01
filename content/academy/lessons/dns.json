@@ -233,7 +233,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Look up shop.lab's records and find its SPF rule in the TXT record.",
         "hints": [
           "dig NAME TYPE asks for one record type.",
@@ -291,7 +291,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee/evidence",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Compare hosts.original with portal-hosts and find the line the attacker changed.",
         "hints": [
           "diff FILE1 FILE2 prints only the lines that differ.",

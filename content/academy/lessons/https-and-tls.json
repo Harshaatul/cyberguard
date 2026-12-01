@@ -278,7 +278,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Find out which lab site has no HTTPS and which has an untrusted certificate, then view the portal page with -k.",
         "hints": [
           "curl https://shop.lab/ cannot even connect: nothing listens on port 443.",

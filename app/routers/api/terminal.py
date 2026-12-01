@@ -1,5 +1,5 @@
 """
-CyberGuard OS API (the commands themselves travel over the WebSocket /ws/terminal).
+CyberGuard Terminal API (the commands themselves travel over the WebSocket /ws/terminal).
 
 | Method | Path                     | What it does                                              |
 |--------|--------------------------|-----------------------------------------------------------|

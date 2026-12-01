@@ -237,7 +237,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Check this workstation's ARP table for a device pretending to be the gateway.",
         "hints": [
           "ip route shows the default gateway's IP.",

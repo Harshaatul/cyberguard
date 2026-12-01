@@ -1,7 +1,7 @@
 # CyberGuard — AI Security Lab
 
 A gamified cybersecurity training platform. Learners watch real attack techniques step by step,
-run them in safe sandboxes and a simulated terminal (CyberGuard OS), and catch them with a
+run them in safe sandboxes and a simulated terminal (CyberGuard Terminal), and catch them with a
 Random Forest threat detector. Built as a BCA final-year project.
 
 > Everything runs locally on generated data. CyberGuard never attacks or scans real systems.

@@ -263,7 +263,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/var/log",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Rank the source addresses of blocked connections in firewall.log. The step completes when the top scanner is on screen.",
         "hints": [
           "Blocked lines contain [UFW BLOCK]; the source looks like SRC=1.2.3.4.",

@@ -267,7 +267,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee/evidence/mail",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Find the email's authentication results (SPF) in invoice-email.eml. The step completes when they are on screen.",
         "hints": [
           "The headers are the lines before the first empty line: try head -20.",

@@ -72,7 +72,7 @@ def uname(sh, io, args):
     kernel = sh.machine.os.get("kernel", "6.8.0-cgos")
     parts = {"-s": "Linux", "-n": sh.machine.hostname, "-r": kernel, "-m": "x86_64"}
     if "-a" in opts:
-        io.line(f"Linux {sh.machine.hostname} {kernel} #1 SMP PREEMPT_DYNAMIC CyberGuard OS x86_64 GNU/Linux")
+        io.line(f"Linux {sh.machine.hostname} {kernel} #1 SMP PREEMPT_DYNAMIC CyberGuard Linux x86_64 GNU/Linux")
         return
     chosen = [value for key, value in parts.items() if key in opts] or ["Linux"]
     io.line(" ".join(chosen))
@@ -88,7 +88,7 @@ def date(sh, io, args):
     if rest and rest[0].startswith("+"):
         fmt = rest[0][1:]
         if "%" in DATE_CODES.sub("", fmt):
-            raise UsageError("date: CyberGuard OS supports %Y %m %d %H %M %S %F %T %a %A %b %B %j %y %s %Z")
+            raise UsageError("date: CyberGuard Terminal supports %Y %m %d %H %M %S %F %T %a %A %b %B %j %y %s %Z")
         # Expanded by hand so the output is the same on Windows and Linux.
         fmt = (fmt.replace("%F", "%Y-%m-%d").replace("%T", "%H:%M:%S").replace("%Z", zone)
                .replace("%s", str(int(now.timestamp()))))
@@ -171,7 +171,7 @@ def exit_(sh, io, args):
          aliases=("su",))
 def sudo(sh, io, args):
     io.err(f"[sudo] trainee is not in the sudoers file. This incident will be reported.\n"
-           "  Why: on CyberGuard OS you work as an ordinary user, like most analysts on a real team.\n"
+           "  Why: in the CyberGuard Terminal you work as an ordinary user, like most analysts on a real team.\n"
            "  This is the principle of least privilege: an account can only do what its job needs,\n"
            "  so a stolen account (or a typo) cannot damage the whole system.")
     return 1

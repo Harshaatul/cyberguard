@@ -10,7 +10,7 @@ Each command is one small function registered with @command(...):
 
 `sh` is the shell (filesystem, current folder, machine), `io` is where the command reads
 stdin and writes output. The same metadata powers `help`, `man`, Tab completion and the
-command reference on the CyberGuard OS page, so documentation can never fall out of date.
+command reference on the CyberGuard Terminal page, so documentation can never fall out of date.
 """
 
 import getopt
@@ -84,18 +84,18 @@ UNAVAILABLE = {
     "nano": "There is no text editor here. Create files with:  echo \"some text\" > notes.txt",
     "vim": "There is no text editor here. Create files with:  echo \"some text\" > notes.txt",
     "vi": "There is no text editor here. Create files with:  echo \"some text\" > notes.txt",
-    "python": "CyberGuard OS does not run programming languages: it only simulates shell commands.",
-    "python3": "CyberGuard OS does not run programming languages: it only simulates shell commands.",
-    "bash": "You are already in the CyberGuard OS shell. Scripts cannot be run here.",
-    "sh": "You are already in the CyberGuard OS shell. Scripts cannot be run here.",
+    "python": "CyberGuard Terminal does not run programming languages: it only simulates shell commands.",
+    "python3": "CyberGuard Terminal does not run programming languages: it only simulates shell commands.",
+    "bash": "You are already in the CyberGuard Terminal shell. Scripts cannot be run here.",
+    "sh": "You are already in the CyberGuard Terminal shell. Scripts cannot be run here.",
     "apt": "This machine is offline and has no package manager. Everything you need is installed.",
     "apt-get": "This machine is offline and has no package manager. Everything you need is installed.",
     "wget": "Use curl instead, for example:  curl http://shop.lab/",
     "ssh": "Remote logins are not simulated. Investigate from this workstation with the logs in /var/log.",
-    "kill": "Processes are only shown, not controlled, in CyberGuard OS. Report what you find instead.",
+    "kill": "Processes are only shown, not controlled, in the CyberGuard Terminal. Report what you find instead.",
     "sed": "sed is not available. Use grep to find lines, cut or awk to pick columns, tr to swap characters.",
-    "nc": "netcat is not available: it can open raw connections, which CyberGuard OS never does.",
-    "ncat": "netcat is not available: it can open raw connections, which CyberGuard OS never does.",
+    "nc": "netcat is not available: it can open raw connections, which CyberGuard Terminal never does.",
+    "ncat": "netcat is not available: it can open raw connections, which CyberGuard Terminal never does.",
     "telnet": "telnet is not available. Use nmap to see open ports, or curl for web servers.",
     "traceroute": "traceroute is not simulated. Use ping to check a host is reachable.",
 }

@@ -79,7 +79,7 @@ def tokenize(line: str, env: dict[str, str]) -> list[Word | str]:
     def variable(start: int) -> tuple[str, int]:
         """Read $NAME or ${NAME} starting at line[start] == '$'. Returns (value, next index)."""
         if start + 1 < n and line[start + 1] == "(":
-            raise ParseError("command substitution $(...) is not available in CyberGuard OS")
+            raise ParseError("command substitution $(...) is not available in the CyberGuard Terminal")
         if start + 1 < n and line[start + 1] == "{":
             end = line.find("}", start + 2)
             if end == -1:
@@ -122,7 +122,7 @@ def tokenize(line: str, env: dict[str, str]) -> list[Word | str]:
                     value, j = variable(j)
                     chunk.append(value)
                 elif line[j] == "`":
-                    raise ParseError("command substitution `...` is not available in CyberGuard OS")
+                    raise ParseError("command substitution `...` is not available in the CyberGuard Terminal")
                 else:
                     chunk.append(line[j])
                     j += 1
@@ -131,7 +131,7 @@ def tokenize(line: str, env: dict[str, str]) -> list[Word | str]:
             add("".join(chunk), quoted=True)
             i = j + 1
         elif char == "`":
-            raise ParseError("command substitution `...` is not available in CyberGuard OS")
+            raise ParseError("command substitution `...` is not available in the CyberGuard Terminal")
         elif char == "$":
             value, i = variable(i)
             if value:  # an unset variable outside quotes disappears, like in bash
@@ -143,9 +143,9 @@ def tokenize(line: str, env: dict[str, str]) -> list[Word | str]:
             flush()
             operator = next(op for op in OPERATORS if line.startswith(op, i))
             if operator == "&":
-                raise ParseError("background jobs (&) are not available in CyberGuard OS")
+                raise ParseError("background jobs (&) are not available in the CyberGuard Terminal")
             if operator == "<" and line.startswith("<<", i):
-                raise ParseError("here-documents (<<) are not available in CyberGuard OS")
+                raise ParseError("here-documents (<<) are not available in the CyberGuard Terminal")
             tokens.append(operator)
             i += len(operator)
         else:

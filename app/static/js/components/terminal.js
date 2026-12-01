@@ -1,5 +1,5 @@
 /**
- * The CyberGuard OS terminal, in plain JavaScript (no terminal library).
+ * The CyberGuard Terminal, in plain JavaScript (no terminal library).
  *
  *   const term = createTerminal({ url: "/ws/terminal", onResult: (reply) => { ... } });
  *   page.append(term.root);
@@ -57,7 +57,7 @@ function commonPrefix(words) {
   return prefix;
 }
 
-export function createTerminal({ url, title = "CyberGuard OS", onResult = () => {}, onReady = () => {}, compact = false }) {
+export function createTerminal({ url, title = "CyberGuard Terminal", onResult = () => {}, onReady = () => {}, compact = false }) {
   const promptUser = el("span", { class: "term-p-user" }, "trainee@analyst-ws");
   const promptPath = el("span", { class: "term-p-path" }, "~");
   const prompt = el("span", { class: "term-prompt", "aria-hidden": "true" }, [promptUser, ":", promptPath, "$ "]);

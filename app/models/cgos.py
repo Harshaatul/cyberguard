@@ -1,5 +1,5 @@
 """
-CyberGuard OS tables (blueprint section 11).
+CyberGuard Terminal tables (blueprint section 11).
 
 os_machines     - the practice machines (filesystem image + lab network), loaded from
                   content/cgos/machines/*.json at startup.
@@ -41,7 +41,7 @@ class OsSession(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     machine_id: Mapped[int] = mapped_column(ForeignKey("os_machines.id", ondelete="CASCADE"))
-    # "lab" for the free CyberGuard OS page, "lesson:<slug>" for a terminal inside a lesson.
+    # "lab" for the free CyberGuard Terminal page, "lesson:<slug>" for a terminal inside a lesson.
     scope: Mapped[str] = mapped_column(String(100), default="lab")
     cwd: Mapped[str] = mapped_column(String(512))
     prev_cwd: Mapped[str | None] = mapped_column(String(512), nullable=True)  # for `cd -`

@@ -303,14 +303,14 @@
           "type": "callout",
           "tone": "warning",
           "title": "Only scan what you own",
-          "text": "Scanning other people's networks without permission can be illegal. CyberGuard OS only reaches the lab."
+          "text": "Scanning other people's networks without permission can be illegal. CyberGuard Terminal only reaches the lab."
         }
       ],
       "panel": {
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "List every host that is up on 10.10.20.0/24 and spot the one that should not be there.",
         "hints": [
           "ip addr shows your address and the /24 network.",

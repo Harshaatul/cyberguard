@@ -322,7 +322,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/var/log/suricata",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Show only the priority 1 alerts in fast.log.",
         "hints": [
           "Each alert line contains [Priority: N].",

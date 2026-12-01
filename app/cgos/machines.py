@@ -6,7 +6,7 @@ A machine file looks like:
     {"slug": "analyst-ws", "hostname": "analyst-ws", "title": "...",
      "user": {"name": "trainee", "uid": 1000, "gid": 1000, "home": "/home/trainee",
               "groups": [["trainee", 1000], ["adm", 4]]},
-     "os": {"name": "CyberGuard OS", "version": "1.0", "kernel": "6.8.0-cgos"},
+     "os": {"name": "CyberGuard Linux", "version": "1.0", "kernel": "6.8.0-cgos"},
      "motd": "welcome text shown when the terminal opens",
      "processes": [...], "files": {"/path": {node}, ...}, "network": {...}}
 """
@@ -68,9 +68,9 @@ def _builtin_programs(files: dict) -> dict:
         digest = hashlib.sha256(name.encode()).digest()
         programs[f"/usr/bin/{name}"] = {
             "type": "file", "mode": "755", "owner": "root", "group": "root", "binary": True,
-            "kind": "ELF 64-bit LSB pie executable, x86-64, dynamically linked (CyberGuard OS built-in)",
+            "kind": "ELF 64-bit LSB pie executable, x86-64, dynamically linked (CyberGuard Terminal built-in)",
             "size": 18_000 + int.from_bytes(digest[:3], "big") % 260_000,
-            "content": f"\x7fELF CyberGuard OS built-in program: {spec.alias_of or name}\n",
+            "content": f"\x7fELF CyberGuard Terminal built-in program: {spec.alias_of or name}\n",
             "mtime": "2026-11-01T09:00:00",
         }
     for folder in ("/usr", "/usr/bin"):

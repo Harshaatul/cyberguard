@@ -1,5 +1,5 @@
 """
-WebSocket /ws/terminal: the live line between the browser terminal and CyberGuard OS.
+WebSocket /ws/terminal: the live line between the browser terminal and CyberGuard Terminal.
 
 Why a WebSocket? A terminal is a conversation: type a command, get the answer, type the next.
 One connection stays open and each command is one small message, so answers arrive instantly
@@ -133,4 +133,4 @@ def _handle(db: Session, user: User, context, data: dict) -> dict:
     except Exception:  # never let one bad command kill the connection
         db.rollback()
         logger.exception("Terminal command failed")
-        return {"type": "error", "message": "CyberGuard OS hit an internal error. It has been logged."}
+        return {"type": "error", "message": "CyberGuard Terminal hit an internal error. It has been logged."}

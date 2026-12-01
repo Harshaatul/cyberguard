@@ -262,7 +262,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Ask shop.lab for the headers of /admin and read the status code and where it sends you.",
         "hints": [
           "-I shows only the headers.",
@@ -328,7 +328,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Count the 404 responses in /var/log/shop/access.log per IP address and find the scanner.",
         "hints": [
           "grep '\" 404 ' keeps only lines whose status is 404.",

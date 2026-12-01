@@ -1,5 +1,5 @@
 /**
- * One story mission: briefing, objectives, the mission's own CyberGuard OS terminal,
+ * One story mission: briefing, objectives, the mission's own CyberGuard Terminal,
  * the findings report, and the debrief.
  *
  * The server decides everything: when a step is done (GET /api/missions/{code}), whether a
@@ -134,7 +134,7 @@ function stepRow(step, index, started) {
 function terminalCard() {
   if (!terminal) {
     terminal = createTerminal({
-      url: `/ws/terminal?mission=${encodeURIComponent(code)}`, title: `CyberGuard OS · ${code}`, compact: true,
+      url: `/ws/terminal?mission=${encodeURIComponent(code)}`, title: `CyberGuard Terminal · ${code}`, compact: true,
       onResult: async (reply) => {
         if (!reply.mission) return;
         reply.mission.steps.forEach((s) => toast(`Objective complete: ${s.title}`));

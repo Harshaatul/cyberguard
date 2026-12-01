@@ -3,14 +3,14 @@ The pretend lab network 10.10.20.0/24.
 
 Every answer (ping times, open ports, web pages, DNS records) comes from the machine's
 network description in content/cgos/machines/<machine>.json. No packet ever leaves the
-server: there is no socket code anywhere in CyberGuard OS. Addresses outside the lab are
+server: there is no socket code anywhere in the CyberGuard Terminal. Addresses outside the lab are
 refused with a clear "offline" message, so learners cannot scan real systems from here.
 """
 
 import hashlib
 import ipaddress
 
-OFFLINE_NOTE = "Network unreachable (CyberGuard OS is offline: lab hosts only, 10.10.20.0/24)"
+OFFLINE_NOTE = "Network unreachable (CyberGuard Terminal is offline: lab hosts only, 10.10.20.0/24)"
 LEGAL_NOTE = ("Only scan systems you own or have written permission to test. Unauthorised scanning "
               "can be a crime (in India, under the IT Act 2000).")
 

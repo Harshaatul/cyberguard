@@ -345,7 +345,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/home/trainee",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Scan shop.lab with version detection and find the service that should not be reachable from the network.",
         "hints": [
           "-sV asks each open port which software and version it runs.",

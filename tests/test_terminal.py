@@ -1,5 +1,5 @@
 """
-CyberGuard OS over the WebSocket: login and origin checks, commands, saved state,
+CyberGuard Terminal over the WebSocket: login and origin checks, commands, saved state,
 Field Guide rewards (paid once), badges, and the terminal inside the Brute Force lesson.
 """
 
@@ -77,7 +77,7 @@ def test_socket_rejects_anonymous_and_cross_site(client, player):
 def test_commands_run_and_state_is_saved(player):
     with open_terminal(player) as socket:
         term = Terminal(socket)
-        assert term.ready["type"] == "ready" and "CyberGuard OS" in term.ready["motd"]
+        assert term.ready["type"] == "ready" and "CyberGuard Terminal" in term.ready["motd"]
         assert term.ready["prompt"] == {"user": "trainee", "host": "analyst-ws", "cwd": "~"}
         reply = term.run("whoami")
         assert reply["output"] == "trainee\n" and reply["exit_code"] == 0

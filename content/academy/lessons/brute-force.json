@@ -166,7 +166,7 @@
     {
       "key": "detect",
       "stage": "detect",
-      "title": "Investigate the auth log in CyberGuard OS",
+      "title": "Investigate the auth log in the CyberGuard Terminal",
       "xp": 40,
       "coins": 10,
       "check": {
@@ -228,7 +228,7 @@
         "type": "terminal",
         "machine": "analyst-ws",
         "cwd": "/var/log",
-        "title": "CyberGuard OS: analyst-ws",
+        "title": "CyberGuard Terminal: analyst-ws",
         "task": "Rank the IP addresses in /var/log/auth.log by their number of failed logins. The step completes when your ranking shows the attacker on top.",
         "hints": [
           "Start with:  grep \"Failed password\" /var/log/auth.log",

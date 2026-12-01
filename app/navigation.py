@@ -9,7 +9,7 @@ instead of being a button that does nothing.
 from dataclasses import dataclass
 
 # Change this number as each phase is finished; modules with phase <= it become live links.
-CURRENT_PHASE = 4
+CURRENT_PHASE = 5
 
 
 @dataclass(frozen=True)

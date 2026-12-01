@@ -1,0 +1,345 @@
+{
+  "_comment": "Public data used to build CyberGuard's ML dataset. Each file is pinned to an exact Git commit and checked against its SHA-256 before use. 'train' files are split into train/test pools; 'hard' files are never used for training (a different source, tested once); 'vocabulary' files only supply words and names for the simulator's benign inputs.",
+  "sources": [
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/Databases/SQLi/Generic-SQLi.txt",
+      "file": "SecLists__Fuzzing__Databases__SQLi__Generic-SQLi.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "09e5930609e4ce0663505168432796881f493ec0e63643300166d36ed57d40ec",
+      "bytes": 5383
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/Databases/SQLi/quick-SQLi.txt",
+      "file": "SecLists__Fuzzing__Databases__SQLi__quick-SQLi.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "99301faba9413833c02cf9d74a5a32a06482aea5b373f8e843edbca3ca2b0b7e",
+      "bytes": 1180
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/Databases/SQLi/Generic-BlindSQLi.fuzzdb.txt",
+      "file": "SecLists__Fuzzing__Databases__SQLi__Generic-BlindSQLi.fuzzdb.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "22ba3d13dfb64307ecf34aa1c572840774ecd1f84fdd86b44998b0a16d76069a",
+      "bytes": 1189
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/Databases/SQLi/SQLi-Polyglots.txt",
+      "file": "SecLists__Fuzzing__Databases__SQLi__SQLi-Polyglots.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "098c986d85783cf01dfdcec6d4d2b839d234c36a1f2e0dc2a130d7b3de4ba9a3",
+      "bytes": 354
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/Databases/SQLi/MySQL.fuzzdb.txt",
+      "file": "SecLists__Fuzzing__Databases__SQLi__MySQL.fuzzdb.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "f4aa035bf77a5faf6fb1f558a5043653ffbfa707ca05e433ccc42b6d1bc16c04",
+      "bytes": 108
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/Databases/SQLi/MSSQL.fuzzdb.txt",
+      "file": "SecLists__Fuzzing__Databases__SQLi__MSSQL.fuzzdb.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "294c2b98fcb89c911c2d0bb33ce789a1cbd03b06c3c5876712f4d0ca70a3f709",
+      "bytes": 1058
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/Databases/SQLi/Oracle.fuzzdb.txt",
+      "file": "SecLists__Fuzzing__Databases__SQLi__Oracle.fuzzdb.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "5f0329bfa5aa8b7559841c6fd7b4ca36f8558750c958f07132b1844335a0b859",
+      "bytes": 7873
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/Databases/SQLi/MySQL-SQLi-Login-Bypass.fuzzdb.txt",
+      "file": "SecLists__Fuzzing__Databases__SQLi__MySQL-SQLi-Login-Bypass.fuzzdb.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "d8c4b6064db3b477226cef44acf3ad325bb3ae7f372c21512bb73f66f2680308",
+      "bytes": 373
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/Databases/SQLi/sqli.auth.bypass.txt",
+      "file": "SecLists__Fuzzing__Databases__SQLi__sqli.auth.bypass.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "07887121de5aeab2d5541c6b40142797addea4e1eaf808f43d236d3a7be2bc82",
+      "bytes": 1774
+    },
+    {
+      "project": "fuzzdb",
+      "licence": "CC BY 3.0 / Apache-2.0",
+      "url": "https://raw.githubusercontent.com/fuzzdb-project/fuzzdb/5656ab25dc6bb43bae32236fab775658a90d7380/attack/sql-injection/detect/xplatform.txt",
+      "file": "fuzzdb__attack__sql-injection__detect__xplatform.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "eca4a122e72eb2677a730ca330218ef64c9cc3bad8c291e1b88d939601c08875",
+      "bytes": 3900
+    },
+    {
+      "project": "fuzzdb",
+      "licence": "CC BY 3.0 / Apache-2.0",
+      "url": "https://raw.githubusercontent.com/fuzzdb-project/fuzzdb/5656ab25dc6bb43bae32236fab775658a90d7380/attack/sql-injection/detect/GenericBlind.txt",
+      "file": "fuzzdb__attack__sql-injection__detect__GenericBlind.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "224a67f0923dee5395c0b00b68d273ebf1ad1baeed8bef292409407a5e27ae3c",
+      "bytes": 911
+    },
+    {
+      "project": "fuzzdb",
+      "licence": "CC BY 3.0 / Apache-2.0",
+      "url": "https://raw.githubusercontent.com/fuzzdb-project/fuzzdb/5656ab25dc6bb43bae32236fab775658a90d7380/attack/sql-injection/detect/MySQL.txt",
+      "file": "fuzzdb__attack__sql-injection__detect__MySQL.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "05698d9b9ff0b19ea473a0df81a397d36528d720db4ac3939faba534130efb52",
+      "bytes": 152
+    },
+    {
+      "project": "fuzzdb",
+      "licence": "CC BY 3.0 / Apache-2.0",
+      "url": "https://raw.githubusercontent.com/fuzzdb-project/fuzzdb/5656ab25dc6bb43bae32236fab775658a90d7380/attack/sql-injection/detect/MSSQL.txt",
+      "file": "fuzzdb__attack__sql-injection__detect__MSSQL.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "787c10d50b61f3f812e8c801c30e2f480994433808b576a803eaac7f91965fbe",
+      "bytes": 448
+    },
+    {
+      "project": "fuzzdb",
+      "licence": "CC BY 3.0 / Apache-2.0",
+      "url": "https://raw.githubusercontent.com/fuzzdb-project/fuzzdb/5656ab25dc6bb43bae32236fab775658a90d7380/attack/sql-injection/detect/oracle.txt",
+      "file": "fuzzdb__attack__sql-injection__detect__oracle.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "4ea50e4006609ac0ce904a265fe53020a7502e55d980a516d31cf0c537faea68",
+      "bytes": 7838
+    },
+    {
+      "project": "fuzzdb",
+      "licence": "CC BY 3.0 / Apache-2.0",
+      "url": "https://raw.githubusercontent.com/fuzzdb-project/fuzzdb/5656ab25dc6bb43bae32236fab775658a90d7380/attack/sql-injection/exploit/mysql-injection-login-bypass.txt",
+      "file": "fuzzdb__attack__sql-injection__exploit__mysql-injection-login-bypass.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "44886c92c4d0016758cb29aed81b6a4ae90a06655556dac8aadf0da69c709f27",
+      "bytes": 165
+    },
+    {
+      "project": "fuzzdb",
+      "licence": "CC BY 3.0 / Apache-2.0",
+      "url": "https://raw.githubusercontent.com/fuzzdb-project/fuzzdb/5656ab25dc6bb43bae32236fab775658a90d7380/attack/sql-injection/exploit/postgres-enumeration.txt",
+      "file": "fuzzdb__attack__sql-injection__exploit__postgres-enumeration.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "0671859ed8c9cd33459b64847e07e537ba19da3b20fdd6cb5016a4fad0fd6154",
+      "bytes": 649
+    },
+    {
+      "project": "fuzzdb",
+      "licence": "CC BY 3.0 / Apache-2.0",
+      "url": "https://raw.githubusercontent.com/fuzzdb-project/fuzzdb/5656ab25dc6bb43bae32236fab775658a90d7380/attack/sql-injection/exploit/ms-sql-enumeration.txt",
+      "file": "fuzzdb__attack__sql-injection__exploit__ms-sql-enumeration.txt",
+      "label": "sqli",
+      "role": "train",
+      "sha256": "aa54da9aa39171bbc00162fb0a279990e49fab7297fb217de590ff14437ea02a",
+      "bytes": 476
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/XSS/human-friendly/XSS-Jhaddix.txt",
+      "file": "SecLists__Fuzzing__XSS__human-friendly__XSS-Jhaddix.txt",
+      "label": "xss",
+      "role": "train",
+      "sha256": "11d5df9fdea3ee664734a4e447386a5712d7074b26529dbbe95c7625dcf0d72d",
+      "bytes": 19066
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/XSS/human-friendly/XSS-BruteLogic.txt",
+      "file": "SecLists__Fuzzing__XSS__human-friendly__XSS-BruteLogic.txt",
+      "label": "xss",
+      "role": "train",
+      "sha256": "9faf159b2952897d957b1a94906bd9e1d8be54fcde13952128527646e1a2d6c2",
+      "bytes": 4173
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/XSS/human-friendly/XSS-RSNAKE.txt",
+      "file": "SecLists__Fuzzing__XSS__human-friendly__XSS-RSNAKE.txt",
+      "label": "xss",
+      "role": "train",
+      "sha256": "d6b20fe69e0cc9afe3d9913aa4ebe9461715705ffde408c6332f9c6b11b79cd6",
+      "bytes": 4204
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/XSS/human-friendly/XSS-Somdev.txt",
+      "file": "SecLists__Fuzzing__XSS__human-friendly__XSS-Somdev.txt",
+      "label": "xss",
+      "role": "train",
+      "sha256": "006a620d48d56c8e3ed769c68ff1fb42cd682da65bcbb08bc48c6659b28102fe",
+      "bytes": 829
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Fuzzing/XSS/human-friendly/XSS-Cheat-Sheet-PortSwigger.txt",
+      "file": "SecLists__Fuzzing__XSS__human-friendly__XSS-Cheat-Sheet-PortSwigger.txt",
+      "label": "xss",
+      "role": "train",
+      "sha256": "9d8fe14f259eb51a652a85b4974e6e4f2479c43b537392afe670b158489001e2",
+      "bytes": 410029
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/SQL%20Injection/Intruder/Auth_Bypass.txt",
+      "file": "PayloadsAllTheThings__SQL_Injection__Intruder__Auth_Bypass.txt",
+      "label": "sqli",
+      "role": "hard",
+      "sha256": "37c699933b6985816b53235d21efbcd89a6c3fa7538abab913bc6796ca481d9e",
+      "bytes": 1202
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/SQL%20Injection/Intruder/Auth_Bypass2.txt",
+      "file": "PayloadsAllTheThings__SQL_Injection__Intruder__Auth_Bypass2.txt",
+      "label": "sqli",
+      "role": "hard",
+      "sha256": "40f2e77d466ae55f782440a8b625df8930800f7599afe5f3bb4ac648794b9291",
+      "bytes": 1873
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/SQL%20Injection/Intruder/Generic_ErrorBased.txt",
+      "file": "PayloadsAllTheThings__SQL_Injection__Intruder__Generic_ErrorBased.txt",
+      "label": "sqli",
+      "role": "hard",
+      "sha256": "0db851ce365ffa9042b0609f692abc5e06e39c1af175503f12a9ae58e2459b32",
+      "bytes": 2928
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/SQL%20Injection/Intruder/Generic_TimeBased.txt",
+      "file": "PayloadsAllTheThings__SQL_Injection__Intruder__Generic_TimeBased.txt",
+      "label": "sqli",
+      "role": "hard",
+      "sha256": "5151d74486f125e2cea74c5a4883036680892f36df2bd9aaa40fa42ecacda810",
+      "bytes": 2529
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/SQL%20Injection/Intruder/Generic_UnionSelect.txt",
+      "file": "PayloadsAllTheThings__SQL_Injection__Intruder__Generic_UnionSelect.txt",
+      "label": "sqli",
+      "role": "hard",
+      "sha256": "97c0c29b5a7dd86522968f697aa945c99279a46bcfdc23abc91380b5843ddf10",
+      "bytes": 37386
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/SQL%20Injection/Intruder/Generic_Fuzz.txt",
+      "file": "PayloadsAllTheThings__SQL_Injection__Intruder__Generic_Fuzz.txt",
+      "label": "sqli",
+      "role": "hard",
+      "sha256": "57dc54806d681efb0e2c990a9688202dab5152a759eba8489f56a87029e403b8",
+      "bytes": 90
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/SQL%20Injection/Intruder/SQL-Injection",
+      "file": "PayloadsAllTheThings__SQL_Injection__Intruder__SQL-Injection",
+      "label": "sqli",
+      "role": "hard",
+      "sha256": "1d51160e3359506768927e68b8003bb69e3c70aabfd596dd600fdcdfb29bf137",
+      "bytes": 1117
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/XSS%20Injection/Intruders/IntrudersXSS.txt",
+      "file": "PayloadsAllTheThings__XSS_Injection__Intruders__IntrudersXSS.txt",
+      "label": "xss",
+      "role": "hard",
+      "sha256": "37df594154abd07a8d380e69bbae7444134837a6c229522f066e17b34fa59982",
+      "bytes": 11751
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/XSS%20Injection/Intruders/XSS_Polyglots.txt",
+      "file": "PayloadsAllTheThings__XSS_Injection__Intruders__XSS_Polyglots.txt",
+      "label": "xss",
+      "role": "hard",
+      "sha256": "9f6c3b5e327827b24bd30f7786fd4e0834a13ea5d3ebceee401e0d63f4e754eb",
+      "bytes": 1938
+    },
+    {
+      "project": "PayloadsAllTheThings",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/08ea40e77db3f42ef8f20c65196f3936a19b6c86/XSS%20Injection/Intruders/JHADDIX_XSS.txt",
+      "file": "PayloadsAllTheThings__XSS_Injection__Intruders__JHADDIX_XSS.txt",
+      "label": "xss",
+      "role": "hard",
+      "sha256": "8465814a841462c2996e43c04df12419b428a9fa1205dc809feac6d5748bbad6",
+      "bytes": 19076
+    },
+    {
+      "project": "SecLists",
+      "licence": "MIT",
+      "url": "https://raw.githubusercontent.com/danielmiessler/SecLists/a3c9d5a21221dfd4321fb667ff48190e51d02bd9/Usernames/Names/names.txt",
+      "file": "SecLists__Usernames__Names__names.txt",
+      "label": "normal",
+      "role": "vocabulary",
+      "sha256": "b8532dd064a6ea410cbcc00afae347dccd9d6df83ad834a5500b5a2881229bdb",
+      "bytes": 75280
+    },
+    {
+      "project": "english-words",
+      "licence": "Unlicense (public domain)",
+      "url": "https://raw.githubusercontent.com/dwyl/english-words/20f5cc9b3f0ccc8ce45d814c532b7c2031bba31c/words_alpha.txt",
+      "file": "english-words__words_alpha.txt",
+      "label": "normal",
+      "role": "vocabulary",
+      "sha256": "3ed0c94610d8bcf7c11bbb49c56aa49c7234d32b66824df91f554169e572da48",
+      "bytes": 4234910
+    }
+  ]
+}

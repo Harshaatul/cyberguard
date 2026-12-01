@@ -29,6 +29,7 @@ from app.routers import pages, sandbox_pages
 from app.routers.api import academy as academy_api
 from app.routers.api import auth as auth_api
 from app.routers.api import missions as missions_api
+from app.routers.api import ml as ml_api
 from app.routers.api import player as player_api
 from app.routers.api import system as system_api
 from app.routers.api import terminal as terminal_api
@@ -82,6 +83,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_api.router)
     app.include_router(player_api.router)
     app.include_router(missions_api.router)
+    app.include_router(ml_api.router)
     app.include_router(academy_api.router)
     app.include_router(terminal_api.router)
     app.include_router(ws_terminal.router)

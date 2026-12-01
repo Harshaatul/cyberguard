@@ -16,7 +16,7 @@ pydantic-settings==2.16.3      # reads secrets from the .env file
 pwdlib[argon2]==0.4.2          # Argon2 password hashing
 PyJWT==2.15.1                  # JSON Web Tokens for login sessions
 
-# --- CyberGuard OS ---
+# --- CyberGuard Terminal ---
 regex==2026.11.19              # like Python's re, but a search can be stopped after a time limit,
                                # so a learner's grep pattern can never freeze the server
 
@@ -24,7 +24,11 @@ regex==2026.11.19              # like Python's re, but a search can be stopped a
 pytest==9.2.0
 httpx==0.28.1                  # used by FastAPI's TestClient
 
-# Machine learning packages (scikit-learn, pandas, numpy, joblib) are added in Phase 5.
+# --- AI Threat Intelligence (Phase 5) ---
+scikit-learn==1.9.1            # Random Forest, cross-validation, calibration
+numpy==2.4.6                   # fast number arrays (scikit-learn needs it)
+scipy==1.17.1                  # maths library scikit-learn is built on
+joblib==1.6.0                  # saves and loads the trained model file
 
 # Time-zone data. Windows has no built-in time-zone database; streaks need it.
 tzdata==2025.3

@@ -96,6 +96,15 @@ def mission(code: str, request: Request, user: User | None = Depends(get_optiona
     return render(request, "missions/mission.html", user=user, active="missions", mission_code=code.upper()[:20])
 
 
+@router.get("/intel")
+def intel(request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _redirect("/login")
+    if not user.profile.onboarding_done:
+        return _redirect("/onboarding")
+    return render(request, "intel/intel.html", user=user, active="intel")
+
+
 @router.get("/account")
 def account(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:

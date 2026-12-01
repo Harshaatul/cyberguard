@@ -29,6 +29,7 @@ from app.services.academy_service import sandbox_runs  # noqa: E402
 from app.services.mission_service import findings_rate  # noqa: E402
 from app.main import app  # noqa: E402
 from app.security.rate_limit import ALL_LIMITERS  # noqa: E402
+from app.routers.api.ml import analyze_rate  # noqa: E402
 
 
 @pytest.fixture()
@@ -55,7 +56,7 @@ def client(db_session_factory):
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
-    for limiter in (*ALL_LIMITERS, sandbox_runs, command_rate, findings_rate):
+    for limiter in (*ALL_LIMITERS, sandbox_runs, command_rate, findings_rate, analyze_rate):
         limiter.reset()
     with TestClient(app) as test_client:
         test_client.get("/login")  # receive the CSRF cookie like a real browser would

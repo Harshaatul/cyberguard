@@ -6,6 +6,13 @@ CyberGuard command-line tools for the person running the server.
     python -m app.cli demote USERNAME         turn an administrator back into a trainee
     python -m app.cli list-admins             show every administrator
 
+Machine learning (Phase 5; train-model.bat runs the first three in order):
+    python -m app.cli ml-build                download the public data, build the dataset
+    python -m app.cli ml-approve [--yes]      review the dataset (sources, licences, hashes) and approve it
+    python -m app.cli ml-train                train, evaluate and save a new model version
+    python -m app.cli ml-list                 every model version and its scores
+    python -m app.cli ml-activate N           make version N the model the website uses
+
 Why here and not on the website? Nobody can make themselves an administrator through a web
 page: you need access to the server's own command line. That is the safest place for it.
 
@@ -85,6 +92,85 @@ def list_admins() -> int:
     return 0
 
 
+def ml_build() -> int:
+    from app.ml.dataset import DatasetError, build
+    from app.services import ml_service
+    print("Building the dataset (downloads about 5 MB of public files the first time)...")
+    try:
+        manifest = build()
+    except (DatasetError, OSError) as error:
+        print(f"Could not build the dataset: {error}")
+        return 1
+    with SessionLocal() as db:
+        dataset = ml_service.register_dataset(db, manifest)
+        for split, info in manifest["files"].items():
+            print(f"  {split:5} {info['rows']:5} rows  {info['classes']}")
+        print(f"Dataset #{dataset.id} ({dataset.status}). Next: python -m app.cli ml-approve")
+    return 0
+
+
+def ml_approve(assume_yes: bool) -> int:
+    from app.services import ml_service
+    with SessionLocal() as db:
+        dataset = ml_service.latest_dataset(db)
+        if dataset is None:
+            print("No dataset to approve. Run: python -m app.cli ml-build")
+            return 1
+        if dataset.status == "approved":
+            print(f"Dataset #{dataset.id} is already approved (by {dataset.approved_by}).")
+            return 0
+        manifest = dataset.manifest_json
+        print(f"Dataset #{dataset.id}: {manifest['name']}, fingerprint {dataset.fingerprint[:16]}...")
+        for source in manifest["sources"]:
+            print(f"  [{source['role']:10}] {source['project']:20} {source['licence']:24} sha256 {source['sha256'][:12]}...")
+        for note in manifest["notes"]:
+            print(f"  * {note}")
+        if not assume_yes and input("Approve this dataset for training? [y/N] ").strip().lower() not in ("y", "yes"):
+            print("Not approved.")
+            return 1
+        ml_service.approve_dataset(db, dataset, getpass.getuser())
+        print("Approved. Next: python -m app.cli ml-train")
+    return 0
+
+
+def ml_train() -> int:
+    from app.services import ml_service
+    print("Training the Random Forest (this takes a few minutes)...")
+    with SessionLocal() as db:
+        try:
+            version = ml_service.train_version(db)
+        except ml_service.MLError as error:
+            print(error)
+            return 1
+        state = "active" if version.is_active else "saved, not active (python -m app.cli ml-activate %d)" % version.version
+        print(f"Model version {version.version} {state}.")
+    return 0
+
+
+def ml_list() -> int:
+    from app.services import ml_service
+    with SessionLocal() as db:
+        rows = ml_service.model_view(db, include_versions=True).get("versions", [])
+        if not rows:
+            print("No model versions yet. Run train-model.bat")
+        for row in rows:
+            print(f"  v{row['version']}  {'ACTIVE' if row['is_active'] else '      '}  accuracy {row['accuracy']}"
+                  f"  macro F1 {row['macro_f1']}  hard-set detection {row['hard_detection']}")
+    return 0
+
+
+def ml_activate(number: int) -> int:
+    from app.services import ml_service
+    with SessionLocal() as db:
+        try:
+            ml_service.activate(db, number)
+        except ml_service.MLError as error:
+            print(error)
+            return 1
+    print(f"Version {number} is now active. Restart the server if it is running.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description="CyberGuard server tools")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -94,7 +180,23 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("promote", help="make an existing account an administrator").add_argument("username")
     commands.add_parser("demote", help="turn an administrator back into a trainee").add_argument("username")
     commands.add_parser("list-admins", help="show every administrator")
+    commands.add_parser("ml-build", help="build the machine learning dataset")
+    commands.add_parser("ml-approve", help="approve the dataset for training").add_argument("--yes", action="store_true")
+    commands.add_parser("ml-train", help="train and evaluate a new model version")
+    commands.add_parser("ml-list", help="list model versions")
+    commands.add_parser("ml-activate", help="activate a model version").add_argument("number", type=int)
     args = parser.parse_args(argv)
+
+    if args.command == "ml-build":
+        return ml_build()
+    if args.command == "ml-approve":
+        return ml_approve(args.yes)
+    if args.command == "ml-train":
+        return ml_train()
+    if args.command == "ml-list":
+        return ml_list()
+    if args.command == "ml-activate":
+        return ml_activate(args.number)
 
     if args.command == "create-admin":
         return create_admin(args.username, args.email)

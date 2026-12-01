@@ -20,6 +20,8 @@ ml_models/*.joblib
 # Raw datasets (download them with the scripts instead)
 data/raw/*
 !data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
 
 # Editors and OS
 .vscode/

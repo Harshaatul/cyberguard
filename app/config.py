@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     # ...and ends earlier after this many minutes without activity (report FR 3.2.1: 30 minutes).
     session_idle_minutes: int = Field(30, ge=1, le=60 * 24)
     cookie_secure: bool = False
+    # The Attack Lab's practice site listens on 127.0.0.1 only, on this port.
+    lab_target_port: int = Field(8080, ge=1024, le=65535)
 
     # Fixed values (not read from .env)
     jwt_algorithm: str = "HS256"

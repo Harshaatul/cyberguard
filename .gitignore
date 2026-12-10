@@ -16,6 +16,10 @@ venv/
 *.db-wal
 *.db-shm
 ml_models/*.joblib
+# Trained model folders are made on each computer by train-model.bat
+ml_models/v*/
+# Practice-site access logs written by the Attack Simulation Lab
+data/logs/
 
 # Raw datasets (download them with the scripts instead)
 data/raw/*

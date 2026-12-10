@@ -21,8 +21,10 @@ export function getCookie(name) {
   return match ? decodeURIComponent(match.split("=").slice(1).join("=")) : "";
 }
 
-export async function api(path, { method = "GET", body } = {}) {
+export async function api(path, { method = "GET", body, background = false } = {}) {
   const headers = { Accept: "application/json" };
+  // Automatic refreshes (live dashboards) are not "activity": they must not keep an idle session alive.
+  if (background) headers["X-CG-Background"] = "1";
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) headers["X-CSRF-Token"] = getCookie("cg_csrf");
 

@@ -30,6 +30,9 @@ from app.routers import pages, sandbox_pages
 from app.routers.api import academy as academy_api
 from app.routers.api import auth as auth_api
 from app.routers.api import missions as missions_api
+from app.routers.api import alerts as alerts_api
+from app.routers.api import lab as lab_api
+from app.routers.api import reports as reports_api
 from app.routers.api import ml as ml_api
 from app.routers.api import player as player_api
 from app.routers.api import system as system_api
@@ -56,6 +59,12 @@ async def lifespan(_app: FastAPI):
             sync_academy(db)
             sync_machines(db)
             sync_missions(db)
+            from app.services.lab_service import stale_cleanup
+            stale_cleanup(db)  # simulations cut off by a server stop are marked terminated
+        import os
+        if not os.environ.get("CG_DISABLE_SCHEDULER"):  # tests switch the background scheduler off
+            from app.services.report_service import Scheduler
+            Scheduler(SessionLocal).start()
     except OperationalError:
         logger.warning("Database tables are missing. Run:  alembic upgrade head")
     except ContentError as error:
@@ -85,6 +94,9 @@ def create_app() -> FastAPI:
     app.include_router(player_api.router)
     app.include_router(missions_api.router)
     app.include_router(ml_api.router)
+    app.include_router(lab_api.router)
+    app.include_router(alerts_api.router)
+    app.include_router(reports_api.router)
     app.include_router(academy_api.router)
     app.include_router(terminal_api.router)
     app.include_router(ws_terminal.router)

@@ -9,7 +9,7 @@ import {
   applyProgressBars, formatLocalTimes, refreshIcons, setupPasswordToggles, toast,
 } from "./ui.js";
 
-const NOTIFICATION_ICONS = { level_up: "chevrons-up", badge: "award", mission: "target", streak: "flame" };
+const NOTIFICATION_ICONS = { level_up: "chevrons-up", badge: "award", mission: "target", streak: "flame", alert: "shield-alert" };
 
 function setupDropdowns() {
   const buttons = document.querySelectorAll("[data-dropdown]");

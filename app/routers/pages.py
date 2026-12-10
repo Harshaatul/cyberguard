@@ -116,6 +116,49 @@ def intel(request: Request, user: User | None = Depends(get_optional_user)):
     return render(request, "intel/intel.html", user=user, active="intel")
 
 
+@router.get("/lab/attack")
+def attack_lab(request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _to_login(request)
+    if not user.profile.onboarding_done:
+        return _redirect("/onboarding")
+    return render(request, "lab/attack.html", user=user, active="simulation")
+
+
+@router.get("/lab/attack/runs/{run_id}")
+def attack_run(run_id: int, request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _to_login(request)
+    return render(request, "lab/run.html", user=user, active="simulation", run_id=run_id)
+
+
+@router.get("/lab/website")
+def website_lab(request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _to_login(request)
+    if not user.profile.onboarding_done:
+        return _redirect("/onboarding")
+    return render(request, "lab/website.html", user=user, active="website")
+
+
+@router.get("/events")
+def security_events(request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _to_login(request)
+    if not user.profile.onboarding_done:
+        return _redirect("/onboarding")
+    return render(request, "events/events.html", user=user, active="events")
+
+
+@router.get("/reports")
+def reports_page(request: Request, user: User | None = Depends(get_optional_user)):
+    if user is None:
+        return _to_login(request)
+    if not user.profile.onboarding_done:
+        return _redirect("/onboarding")
+    return render(request, "reports/reports.html", user=user, active="reports")
+
+
 @router.get("/account")
 def account(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:

@@ -29,7 +29,8 @@ def build_engine(database_url: str) -> Engine:
     """
     if database_url.startswith("sqlite"):
         # SQLite needs check_same_thread=False because FastAPI uses threads.
-        engine = create_engine(database_url, connect_args={"check_same_thread": False})
+        # timeout: wait up to 15 s for another writer (the Attack Lab's detector) instead of failing.
+        engine = create_engine(database_url, connect_args={"check_same_thread": False, "timeout": 15})
     else:
         # MySQL closes idle connections after 8 hours: test each connection before use
         # (pre_ping) and replace connections older than 1 hour (recycle).

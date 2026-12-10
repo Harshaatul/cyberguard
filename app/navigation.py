@@ -9,7 +9,7 @@ instead of being a button that does nothing.
 from dataclasses import dataclass
 
 # Change this number as each phase is finished; modules with phase <= it become live links.
-CURRENT_PHASE = 5
+CURRENT_PHASE = 6
 
 
 @dataclass(frozen=True)
@@ -31,12 +31,12 @@ NAV_ITEMS: tuple[NavItem, ...] = (
     NavItem("home", "Command Center", "layout-dashboard", "/", "Learn", 1),
     NavItem("academy", "Training Academy", "graduation-cap", "/academy", "Learn", 3),
     NavItem("missions", "Mission Center", "target", "/missions", "Learn", 4),
-    NavItem("simulation", "Live Simulation Lab", "radar", "/lab/simulation", "Practice", 6),
+    NavItem("simulation", "Attack Simulation Lab", "radar", "/lab/attack", "Practice", 6),
     NavItem("terminal", "CyberGuard Terminal", "terminal", "/lab/terminal", "Practice", 3),
-    NavItem("website", "Website Security Lab", "globe", "/lab/website", "Practice", 7),
+    NavItem("website", "Website Security Lab", "globe", "/lab/website", "Practice", 6),
     NavItem("intel", "AI Threat Intelligence", "brain-circuit", "/intel", "Operate", 5),
-    NavItem("events", "Security Events", "shield-alert", "/events", "Operate", 7),
-    NavItem("reports", "Reports", "file-text", "/reports", "Operate", 7),
+    NavItem("events", "Security Events", "shield-alert", "/events", "Operate", 6),
+    NavItem("reports", "Reports", "file-text", "/reports", "Operate", 6),
     NavItem("achievements", "Achievements", "trophy", "/achievements", "Compete", 8),
     NavItem("leaderboard", "Leaderboard", "medal", "/leaderboard", "Compete", 8),
     NavItem("mentor", "AI Cyber Mentor", "bot", "/mentor", "Assist", 9),

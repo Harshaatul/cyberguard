@@ -15,6 +15,7 @@ import secrets
 # Settings must exist BEFORE the app is imported.
 os.environ.setdefault("SECRET_KEY", secrets.token_urlsafe(48))
 os.environ["DATABASE_URL"] = "sqlite://"  # placeholder; each test swaps in its own database
+os.environ["CG_DISABLE_SCHEDULER"] = "1"   # scheduled reports are tested by calling run_due() directly
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

@@ -97,29 +97,44 @@ def _normal_source(rng: random.Random) -> dict:
             "distinct_endpoints": rng.randint(1, 14), "error_share": round(errors, 3)}
 
 
+def with_heavy_source(target: dict, rps: float) -> dict:
+    """The whole-site numbers once one extra, busy source is added (an attacker, a crawler, a script).
+
+    Found by live testing in the Attack Lab: an attacker's own requests are part of the site's
+    traffic, so while one IP sends 10 requests a second, EVERY visitor sees "many requests per IP"
+    for the site. Training data without this made ordinary shoppers look like a DDoS."""
+    total = target["rps"] * 10 + rps * 10
+    ips = target["distinct_ips"] + 1
+    return {"rps": round(total / 10, 2), "distinct_ips": ips, "avg_per_ip": round(total / ips, 2)}
+
+
 def context(label: str, rng: random.Random, manual: bool = False) -> dict:
     """Source and target behaviour for one request of the given class.
     manual=True: an attacker typing by hand, who looks like an ordinary visitor."""
     target = _normal_target(rng)
     if label in ("normal", "xss") or (manual and label == "sqli"):
+        # A quarter of the time, someone else on the site is busy (an attacker or a crawler).
+        if rng.random() < 0.25:
+            target = with_heavy_source(target, rng.uniform(1.0, 60.0))
         return {"source": _normal_source(rng), "target": target}
     if label == "sqli":
         automated = rng.random() < 0.6  # sqlmap-like tool, or a person testing by hand
-        return {"source": {"rps": round(rng.uniform(1.0, 9.0) if automated else rng.lognormvariate(-1.4, 0.7), 3),
-                           "failed_logins": rng.choice([0, 0, 0, 1]), "distinct_usernames": rng.choice([0, 1]),
-                           "distinct_endpoints": rng.randint(1, 5),
-                           "error_share": round(rng.uniform(0.15, 0.8) if automated else rng.uniform(0, 0.4), 3)},
-                "target": target}
+        source = {"rps": round(rng.uniform(1.0, 9.0) if automated else rng.lognormvariate(-1.4, 0.7), 3),
+                  "failed_logins": rng.choice([0, 0, 0, 1]), "distinct_usernames": rng.choice([0, 1]),
+                  "distinct_endpoints": rng.randint(1, 5),
+                  "error_share": round(rng.uniform(0.15, 0.8) if automated else rng.uniform(0, 0.4), 3)}
+        return {"source": source, "target": with_heavy_source(target, source["rps"]) if automated else target}
     if label == "brute_force":
         slow = rng.random() < 0.25  # spread out on purpose, to stay under simple alarms
         spraying = rng.random() < 0.25  # one password, many usernames
         failed = rng.randint(4, 12) if slow else rng.randint(15, 420)
-        return {"source": {"rps": round(rng.uniform(0.05, 0.3) if slow else rng.uniform(0.3, 9.0), 3),
-                           "failed_logins": failed,
-                           "distinct_usernames": min(failed, rng.randint(5, 40)) if spraying else rng.randint(1, 2),
-                           "distinct_endpoints": rng.randint(1, 6) if slow else rng.randint(1, 2),
-                           "error_share": round(rng.uniform(0.35, 0.9) if slow else rng.uniform(0.75, 1.0), 3)},
-                "target": target}
+        source = {"rps": round(rng.uniform(0.05, 0.3) if slow else rng.uniform(0.3, 40.0), 3),
+                  "failed_logins": failed,
+                  "distinct_usernames": min(failed, rng.randint(5, 40)) if spraying else rng.randint(1, 2),
+                  "distinct_endpoints": rng.randint(1, 6) if slow else rng.randint(1, 2),
+                  "error_share": round(rng.uniform(0.35, 0.9) if slow else rng.uniform(0.75, 1.0), 3)}
+        # The attacker's own guesses are part of the site's traffic.
+        return {"source": source, "target": target if slow else with_heavy_source(target, source["rps"])}
     if label == "ddos":
         small = rng.random() < 0.25  # a small botnet that overlaps with a busy flash sale
         ips = rng.randint(60, 500) if small else rng.randint(150, 2500)

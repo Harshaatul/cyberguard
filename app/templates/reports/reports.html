@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="/static/css/pages/missions.css">
+<link rel="stylesheet" href="/static/css/pages/intel.css">
+<link rel="stylesheet" href="/static/css/pages/lab.css">
+<link rel="stylesheet" href="/static/css/pages/reports.css">
+{% endblock %}
+
+{% block content %}
+<div id="reports-root" data-admin="{{ 'yes' if user.is_admin else 'no' }}" aria-busy="true"><div class="card skeleton skeleton--block"></div></div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/reports.js"></script>{% endblock %}

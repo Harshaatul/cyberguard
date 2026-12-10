@@ -34,5 +34,8 @@ joblib==1.6.0                  # saves and loads the trained model file
 tensorflow==2.22.0             # Autoencoder, LSTM and Transformer (report 3.2.4); about 400 MB to download
 shap==0.51.0                   # SHAP explanations (report 3.2.5); 0.51 is the newest with Python 3.11 builds
 
+# --- Reports (Phase 6) ---
+reportlab==5.1.3               # PDF export of security reports (report FR 3.2.7)
+
 # Time-zone data. Windows has no built-in time-zone database; streaks need it.
 tzdata==2025.3

@@ -9,7 +9,9 @@ import json
 import zipfile
 from datetime import timedelta
 
+import pytest
 from sqlalchemy import func, select
+from starlette.websockets import WebSocketDisconnect
 
 from app.models.gamification import Notification
 from app.models.lab import Detection, NetworkData
@@ -172,6 +174,10 @@ def test_maintenance_mode_lets_only_admins_in(client, db_session_factory):
     api = client.get("/api/auth/me")
     assert api.status_code == 503 and api.json()["maintenance"] is True
     assert client.get("/login").status_code == 200 and client.get("/api/health").status_code == 200
+    with pytest.raises(WebSocketDisconnect) as closed:  # the CyberGuard Terminal is closed too
+        with client.websocket_connect("/ws/terminal") as socket:
+            socket.receive_text()
+    assert closed.value.code == 1013  # "try again later"
     login(client, "chief")
     client.put("/api/admin/settings", json={"values": {"maintenance_mode": False}}, headers=csrf_headers(client))
     assert login(client, "cadet_2").status_code == 200

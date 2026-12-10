@@ -10,7 +10,7 @@ CyberGuard command-line tools for the person running the server.
 Machine learning (Phase 5; train-model.bat runs the first three in order):
     python -m app.cli ml-build                download the public data, build the dataset
     python -m app.cli ml-approve [--yes]      review the dataset (sources, licences, hashes) and approve it
-    python -m app.cli ml-train                train, evaluate and save a new model version
+    python -m app.cli ml-train [--activate]   train, evaluate and save a new model version
     python -m app.cli ml-list                 every model version and its scores
     python -m app.cli ml-activate N           make version N the model the website uses
 
@@ -230,12 +230,15 @@ def ml_approve(assume_yes: bool) -> int:
     return 0
 
 
-def ml_train() -> int:
+def ml_train(activate: bool = False) -> int:
     from app.services import ml_service
-    print("Training the Random Forest (this takes a few minutes)...")
+    print("Training Random Forest, Gradient Boosting, LSTM, Transformer, Autoencoder and the ensemble,")
+    print("then the NSL-KDD benchmark (5-15 minutes)...")
     with SessionLocal() as db:
         try:
             version = ml_service.train_version(db)
+            if activate and not version.is_active:
+                version = ml_service.activate(db, version.version)
         except ml_service.MLError as error:
             print(error)
             return 1
@@ -289,7 +292,8 @@ def main(argv: list[str] | None = None) -> int:
     copy.add_argument("target")
     commands.add_parser("ml-build", help="build the machine learning dataset")
     commands.add_parser("ml-approve", help="approve the dataset for training").add_argument("--yes", action="store_true")
-    commands.add_parser("ml-train", help="train and evaluate a new model version")
+    commands.add_parser("ml-train", help="train and evaluate a new model version").add_argument(
+        "--activate", action="store_true", help="make the new version the one the website uses")
     commands.add_parser("ml-list", help="list model versions")
     commands.add_parser("ml-activate", help="activate a model version").add_argument("number", type=int)
     args = parser.parse_args(argv)
@@ -299,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "ml-approve":
         return ml_approve(args.yes)
     if args.command == "ml-train":
-        return ml_train()
+        return ml_train(args.activate)
     if args.command == "ml-list":
         return ml_list()
     if args.command == "ml-activate":

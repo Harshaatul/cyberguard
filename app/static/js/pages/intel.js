@@ -35,14 +35,22 @@ function bar(value, max, label) {
 
 // ----------------------------------------------------------------------------- sections
 
+const isEnsemble = (m) => m.kind === "ensemble";
+const MODEL_NAMES = { rf: "Random Forest", gb: "Gradient Boosting", lstm: "LSTM", transformer: "Transformer",
+  ensemble: "Ensemble (all four)", autoencoder: "Autoencoder" };
+
 function header(m) {
+  const intro = isEnsemble(m)
+    ? "Four models (Random Forest, Gradient Boosting, LSTM and Transformer) vote on each web request: Normal, SQL Injection, XSS, Brute Force or DDoS. An Autoencoder trained on normal traffic flags anything unlike normal as Other / Unknown. These are their real results on data they never saw during training."
+    : "A Random Forest classifies each web request as Normal, SQL Injection, XSS, Brute Force or DDoS. These are its real results on data it never saw during training.";
   return el("div", { class: "missions-hero intel-hero" }, [
     el("div", {}, [el("span", { class: "eyebrow" }, "Operate"), el("h1", {}, "AI Threat Intelligence"),
-      el("p", { class: "muted" }, "A Random Forest classifies each web request as Normal, SQL Injection, XSS, Brute Force or DDoS. These are its real results on data it never saw during training.")]),
+      el("p", { class: "muted" }, intro)]),
     el("div", { class: "intel-model-tags" }, [
       el("span", { class: "tag tag--lime" }, `Model v${m.version}`),
-      el("span", { class: "tag tag--cyan" }, `Random Forest · ${m.trees} trees`),
-      el("span", { class: "tag tag--muted" }, m.calibration.used ? "Calibrated confidence" : "Tree vote share"),
+      el("span", { class: "tag tag--cyan" }, isEnsemble(m) ? "Ensemble · 4 models + autoencoder" : `Random Forest · ${m.trees} trees`),
+      isEnsemble(m) ? el("span", { class: "tag tag--muted" }, `TensorFlow ${m.environment.tensorflow}`)
+        : el("span", { class: "tag tag--muted" }, m.calibration.used ? "Calibrated confidence" : "Tree vote share"),
       el("span", { class: "tag tag--muted" }, `Trained ${new Date(m.trained_at).toLocaleDateString()}`),
     ]),
   ]);
@@ -51,7 +59,7 @@ function header(m) {
 function kpis(m) {
   const items = [
     ["Test accuracy", pct(m.metrics.accuracy), `${m.dataset.files.test.rows} requests it never saw`],
-    ["Macro F1", m.metrics.macro_f1.toFixed(3), "average over the 5 classes"],
+    ["Macro F1", m.metrics.macro_f1.toFixed(3), isEnsemble(m) ? "ensemble, average over the 5 classes" : "average over the 5 classes"],
     ["Hard-set detection", pct(m.hard.attack_detection_rate), "attacks from a different source"],
     ["Text-only detection", pct(m.hard.text_only.attack_detection_rate), "same attacks, sent by a quiet visitor"],
     ["False alarms", pct(m.hard.false_alarm_rate), "tricky but harmless inputs flagged"],
@@ -137,6 +145,72 @@ function importance(m) {
   ]);
 }
 
+function comparison(m) {
+  const rows = Object.entries(m.models).map(([key, s]) => [MODEL_NAMES[key], s, key === "ensemble",
+    key === "ensemble" ? "-" : (m.ensemble.weights[key] ?? 0).toFixed(1)]);
+  rows.push(["Hand-written rules", { ...m.baselines.rules, hard: m.baselines.rules.hard }, false, "-"]);
+  return card("Every model, same test", "scale", [
+    table(["Model", "Weight", "Accuracy", "Macro F1", "Hard-set detection", "Text only", "False alarms"],
+      rows.map(([name, s, ours, weight]) => el("tr", { class: ours ? "is-ours" : "" }, [
+        el("th", { scope: "row" }, name), el("td", { class: "mono" }, weight), el("td", {}, pct(s.accuracy)),
+        el("td", {}, s.macro_f1.toFixed(3)), el("td", {}, pct(s.hard.attack_detection_rate)),
+        el("td", {}, s.hard.text_only ? pct(s.hard.text_only.attack_detection_rate) : "-"),
+        el("td", {}, pct(s.hard.false_alarm_rate))])),
+      "Weight: each model's share of the ensemble vote, chosen on a validation set the models did not train on (lowest log loss)."),
+    el("p", { class: "muted intel-note" }, `Always guessing "Normal" scores ${pct(m.baselines.dummy.accuracy)} accuracy. ${m.models.ensemble.unknown_flags} of ${m.dataset.files.test.rows} test requests were flagged Other / Unknown by the autoencoder.`),
+  ], { class: "intel-wide" });
+}
+
+function autoencoderCard(m) {
+  const a = m.autoencoder;
+  return card("Autoencoder: anomaly detection", "radar", [
+    el("ul", { class: "intel-facts" }, [
+      el("li", {}, "Trained only on normal requests: it learns to rebuild them through a 6-number bottleneck. A request it rebuilds badly is unlike normal traffic."),
+      el("li", {}, [`Threshold τ = ${a.tau.toFixed(4)}: the ${a.tau_percentile}th percentile of the error on held-out normal requests. Error above τ = anomaly (report: A(X) > τ).`]),
+      el("li", {}, `On the test set, telling attacks from normal without any attack labels: ROC-AUC ${a.evaluation.roc_auc.toFixed(3)}, ${pct(a.evaluation.detection_rate)} of attacks above τ, ${pct(a.evaluation.false_alarm_rate)} of normal requests above τ.`),
+      el("li", {}, "In the ensemble it only speaks when the four classifiers say Normal: then a high error turns the answer into Other / Unknown, so unfamiliar traffic is not waved through."),
+    ]),
+  ]);
+}
+
+function shapCard(m) {
+  const items = m.shap.ranking.slice(0, 10);
+  const max = Math.max(...items.map((i) => i.mean_abs_shap), 0.0001);
+  return card("SHAP: which features move predictions", "sigma", [
+    el("ul", { class: "importance-list" }, items.map((item) => el("li", {}, [
+      el("span", { class: "importance-name" }, item.label),
+      bar(item.mean_abs_shap, max, `${item.label}: mean |SHAP| ${item.mean_abs_shap}`),
+      el("span", { class: "mono importance-value" }, item.mean_abs_shap.toFixed(3)),
+    ]))),
+    el("p", { class: "muted intel-note" }, `Mean absolute SHAP value over ${m.shap.rows} test requests (${m.shap.method}). SHAP splits each prediction into a share per feature; a bigger average share means the feature changes decisions more often.`),
+  ]);
+}
+
+function benchmarkCard(m) {
+  const b = m.benchmark;
+  if (!b || !b.available) return null;
+  const names = { rf: "Random Forest", gb: "Gradient Boosting", ensemble: "RF + GB average" };
+  const rows = Object.entries(names).map(([key, name]) => {
+    const s = b.models[key];
+    return el("tr", { class: key === "ensemble" ? "is-ours" : "" }, [el("th", { scope: "row" }, name), el("td", {}, pct(s.accuracy)),
+      el("td", {}, s.macro_f1.toFixed(3)), el("td", {}, pct(s.detection_rate)), el("td", {}, pct(s.false_alarm_rate)),
+      el("td", {}, pct(s.new_attack_detection))]);
+  });
+  const ae = b.models.autoencoder;
+  rows.push(el("tr", {}, [el("th", { scope: "row" }, "Autoencoder (no attack labels)"), el("td", {}, "-"), el("td", {}, "-"),
+    el("td", {}, pct(ae.detection_rate)), el("td", {}, pct(ae.false_alarm_rate)), el("td", {}, pct(ae.new_attack_detection))]));
+  const ens = b.models.ensemble.per_class;
+  return card("Benchmark: NSL-KDD", "library", [
+    el("p", { class: "muted intel-note" }, `The public intrusion-detection dataset from the report: ${b.train_rows.toLocaleString()} network connections to train (KDDTrain+), ${b.test_rows.toLocaleString()} to test (KDDTest+), 41 features, 5 classes. ${b.new_attack_rows.toLocaleString()} test attacks are of types never seen in training.`),
+    table(["Model", "Accuracy", "Macro F1", "Attacks detected", "False alarms", "New attack types caught"], rows,
+      `Autoencoder ROC-AUC ${ae.roc_auc.toFixed(3)}. Published results on KDDTest+ are usually 75-85% accuracy: this test is hard on purpose.`),
+    table(["Class", "Precision", "Recall", "Connections"], b.classes.map((c) => el("tr", {}, [el("th", { scope: "row" }, c),
+      el("td", {}, pct(ens[c].precision)), el("td", {}, pct(ens[c].recall)), el("td", {}, ens[c].support.toLocaleString())])),
+      "RF + GB average, per class. U2R and R2L are rare in training, so they are caught least."),
+    el("p", { class: "muted intel-note" }, b.note),
+  ], { class: "intel-wide" });
+}
+
 function datasetCard(m) {
   const projects = {};
   m.dataset.sources.forEach((s) => {
@@ -145,7 +219,8 @@ function datasetCard(m) {
     projects[key].files += 1;
     projects[key].labels.add(s.label);
   });
-  const role = { train: "Training + test pool", hard: "Hard set only", vocabulary: "Words for benign inputs" };
+  const role = { train: "Training + test pool", hard: "Hard set only", vocabulary: "Words for benign inputs",
+    benchmark: "NSL-KDD benchmark" };
   const files = m.dataset.files;
   return card("Data and training", "database", [
     table(["Source", "Licence", "Used for", "Files"], Object.values(projects).map((p) =>
@@ -158,9 +233,11 @@ function datasetCard(m) {
       el("li", {}, `Tuned with 5-fold grouped cross-validation (macro F1 ${m.cv_macro_f1.toFixed(3)}): max_depth ${m.params.max_depth ?? "none"}, min_samples_leaf ${m.params.min_samples_leaf}, class_weight balanced.`),
       el("li", {}, `Calibration: Brier score ${m.calibration.brier_vote_share} (vote share) vs ${m.calibration.brier_calibrated} (calibrated). ${m.calibration.used ? "Calibrated confidence is used." : "Vote share is kept."}`),
       m.dropped_features.length ? el("li", {}, `Dropped features: ${m.dropped_features.map((d) => d.feature).join(", ")} (never helped in cross-validation).`) : null,
-      el("li", {}, `Approved by ${m.dataset.approved_by || "?"}; dataset fingerprint ${m.dataset.fingerprint.slice(0, 16)}…; scikit-learn ${m.environment.sklearn}.`),
+      isEnsemble(m) ? el("li", {}, `Gradient Boosting: learning rate ${m.gb_params.learning_rate}, ${m.gb_params.max_leaf_nodes} leaves per tree, ${m.gb_params.max_iter} rounds (cross-validated macro F1 ${m.gb_cv_macro_f1.toFixed(3)}).`) : null,
+      isEnsemble(m) ? el("li", {}, `LSTM: ${m.deep.lstm.parameters.toLocaleString()} weights, ${m.deep.lstm.epochs} epochs; Transformer: ${m.deep.transformer.parameters.toLocaleString()} weights, ${m.deep.transformer.epochs} epochs. Both read the first ${m.deep.max_len} characters plus ${m.deep.behaviour.length} behaviour numbers; early stopping on a grouped validation set.`) : null,
+      el("li", {}, `Approved by ${m.dataset.approved_by || "?"}; dataset fingerprint ${m.dataset.fingerprint.slice(0, 16)}…; scikit-learn ${m.environment.sklearn}${m.environment.tensorflow ? `, TensorFlow ${m.environment.tensorflow}` : ""}.`),
     ]),
-  ]);
+  ], { class: isEnsemble(m) ? "intel-wide intel-data" : "" });
 }
 
 function limits() {
@@ -168,7 +245,8 @@ function limits() {
     el("ul", { class: "intel-facts" }, [
       el("li", {}, "SQL injection and XSS strings are real, public attack payloads. Everything around them (request rates, failed logins, site load) and all Brute Force and DDoS rows come from CyberGuard's simulator, so those scores show how well the model learned the simulator, not the internet."),
       el("li", {}, "Public payload lists are cleaner than real traffic. Expect lower scores on a real website, especially for attacks disguised in new ways."),
-      el("li", {}, "Live accuracy on the simulated traffic feed, and \"Analyst vs AI\", arrive with the Live Simulation Lab (Phase 6)."),
+      el("li", {}, "The NSL-KDD benchmark uses network connection records, not web requests, so it is a separate test of the same model types, not of the live detector."),
+      el("li", {}, "SHAP explains the Random Forest inside the ensemble exactly; the neural networks are explained by their votes and the evidence sentences."),
     ]),
   ], { class: "intel-limits" });
 }
@@ -209,6 +287,16 @@ function analyzer(m) {
         ]),
         el("ul", { class: "score-list" }, Object.entries(r.scores).map(([c, p]) => el("li", {}, [
           el("span", {}, m.class_names[c]), bar(p, 1, `${m.class_names[c]}: ${pct(p)}`), el("span", { class: "mono" }, pct(p))]))),
+        r.votes && Object.keys(r.votes).length > 1 ? el("div", {}, [el("span", { class: "result-label" }, "Each model's vote"),
+          el("ul", { class: "vote-list" }, Object.entries(r.votes).map(([key, v]) => el("li", {}, [
+            el("span", {}, MODEL_NAMES[key]), el("strong", {}, m.class_names[v.label]),
+            el("span", { class: "mono" }, `${pct(v.confidence)} · weight ${v.weight.toFixed(1)}`)])))]) : null,
+        r.anomaly ? el("p", { class: `anomaly-line${r.anomaly.is_anomaly ? " is-anomaly" : ""}` }, [icon("radar"),
+          `Autoencoder: error ${r.anomaly.score.toFixed(2)}× the threshold τ: ${r.anomaly.is_anomaly ? "unlike normal traffic" : "looks like normal traffic"}.`]) : null,
+        r.shap ? el("div", {}, [el("span", { class: "result-label" }, `SHAP: what pushed the Random Forest towards ${m.class_names[r.shap.class]}`),
+          el("ul", { class: "shap-list" }, r.shap.contributions.map((c) => el("li", { class: c.shap >= 0 ? "is-up" : "is-down" }, [
+            el("span", {}, `${c.label} = ${c.value}`),
+            el("span", { class: "mono" }, `${c.shap >= 0 ? "+" : ""}${c.shap.toFixed(3)}`)])))]) : null,
         r.evidence.length ? el("div", {}, [el("span", { class: "result-label" }, r.evidence_title),
           el("ul", { class: "intel-facts" }, r.evidence.map((e) => el("li", {}, e.text)))]) : null,
         el("div", {}, [el("span", { class: "result-label" }, "Recommended action"), el("ul", { class: "intel-facts" }, r.actions.map((a) => el("li", {}, a)))]),
@@ -261,9 +349,11 @@ async function load() {
     if (!m.ready) {
       mount(root, notReady(m.reason));
     } else {
-      mount(root, [header(m), kpis(m), analyzer(m),
-        el("div", { class: "intel-grid" }, [baselines(m), perClass(m), confusion(m), hardSet(m), importance(m), datasetCard(m)]),
-        limits(), versions(m)]);
+      const grid = isEnsemble(m)
+        ? [comparison(m), perClass(m), confusion(m), hardSet(m), autoencoderCard(m), shapCard(m), importance(m),
+          benchmarkCard(m), datasetCard(m)]
+        : [baselines(m), perClass(m), confusion(m), hardSet(m), importance(m), datasetCard(m)];
+      mount(root, [header(m), kpis(m), analyzer(m), el("div", { class: "intel-grid" }, grid), limits(), versions(m)]);
       shadeMatrix();
     }
     root.removeAttribute("aria-busy");

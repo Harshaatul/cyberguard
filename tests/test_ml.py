@@ -88,7 +88,7 @@ def test_every_source_is_pinned_and_licensed():
     for item in spec:
         assert item["url"].startswith("https://raw.githubusercontent.com/")
         assert len(item["sha256"]) == 64
-        assert item["licence"] and item["role"] in ("train", "hard", "vocabulary")
+        assert item["licence"] and item["role"] in ("train", "hard", "vocabulary", "benchmark")
 
 
 # ---------------------------------------------------------------- simulator and rules
@@ -268,10 +268,12 @@ def test_intel_page(client):
 def test_real_model_on_clear_examples():
     from app.config import BASE_DIR
     from app.ml.predict import load, predict
-    files = sorted((BASE_DIR / "ml_models").glob("rf_v*.joblib"))
-    if not files:
+    folder = BASE_DIR / "ml_models"
+    models = sorted([p for p in folder.glob("v*") if p.is_dir() and p.name[1:].isdigit()],
+                    key=lambda p: int(p.name[1:])) or sorted(folder.glob("rf_v*.joblib"))
+    if not models:
         pytest.skip("No trained model yet. Run train-model.bat.")
-    bundle = load(files[-1])
+    bundle = load(models[-1])  # the newest: the ensemble folder if there is one
     assert predict(bundle, {"payload": "' OR 1=1--", **QUIET_VISITOR})["label"] == "sqli"
     assert predict(bundle, {"payload": "<script>alert(1)</script>", **QUIET_VISITOR})["label"] == "xss"
     for text in ("O'Brien", "blue usb hub"):
@@ -279,3 +281,110 @@ def test_real_model_on_clear_examples():
     flood = ml_service.PRESETS["flood"]
     assert predict(bundle, {"payload": "", "source": flood["source"], "target": flood["target"]})["label"] == "ddos"
     assert TRICKY_BENIGN  # the tricky-benign list the hard set is built from is not empty
+
+
+# ---------------------------------------------------------------- the ensemble (report 3.2.4) and SHAP (3.2.5)
+
+def test_choose_weights_prefers_the_better_model():
+    from app.ml import ensemble
+    classes = ["a", "b"]
+    y = np.array(["a", "b", "a", "b"])
+    good = np.array([[0.9, 0.1], [0.1, 0.9], [0.9, 0.1], [0.1, 0.9]])
+    bad = np.array([[0.4, 0.6], [0.6, 0.4], [0.4, 0.6], [0.6, 0.4]])
+    result = ensemble.choose_weights(y, {"rf": good, "gb": bad}, classes)
+    assert result["weights"] == {"rf": 1.0, "gb": 0.0}
+    assert abs(sum(result["weights"].values()) - 1) < 1e-9
+
+
+def test_autoencoder_turns_a_strange_normal_into_unknown():
+    from app.ml import ensemble
+    proba = np.array([[0.9, 0.1], [0.9, 0.1], [0.2, 0.8]])
+    labels = ensemble.decide(["normal", "sqli"], proba, np.array([0.5, 2.0, 5.0]))
+    assert labels == ["normal", "unknown", "sqli"]  # only a "normal" answer can become unknown
+
+
+def test_text_encoding_is_bytes_with_padding():
+    from app.ml import deep
+    encoded = deep.encode_text(["AB", "x" * 500])
+    assert encoded.shape == (2, deep.MAX_LEN)
+    assert list(encoded[0][:3]) == [ord("A") + 1, ord("B") + 1, 0]
+    assert encoded[1].min() > 0  # long inputs are cut at MAX_LEN, not wrapped
+
+
+def test_scaler_round_trip():
+    from app.ml import deep
+    X = np.array([[0.0, 10.0], [3.0, 1000.0], [9.0, 5.0]])
+    scaler = deep.Scaler.fit(X)
+    again = deep.Scaler.from_dict(scaler.to_dict())
+    assert np.allclose(scaler.transform(X), again.transform(X))
+    assert abs(float(scaler.transform(X).mean())) < 1e-6
+
+
+def tiny_ensemble(tmp_path):
+    """A complete ensemble (4 classifiers + autoencoder) trained for one epoch: tests the plumbing only."""
+    from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+
+    from app.ml import deep, ensemble
+    vocab, rng = Vocabulary(), random.Random(5)
+    obs, labels = [], []
+    for _ in range(25):
+        for label in ("normal", "brute_force", "ddos"):
+            obs.append(observation(label, rng, vocab)); labels.append(label)
+        obs.append(observation("sqli", rng, vocab, payload=rng.choice(SQLI))); labels.append("sqli")
+        obs.append(observation("xss", rng, vocab, payload=rng.choice(XSS))); labels.append("xss")
+    X, y = np.array([extract(o) for o in obs]), np.array(labels)
+    classes = sorted(set(labels))
+    y_index = np.array([classes.index(label) for label in y])
+    beh = deep.Scaler.fit(deep.behaviour_matrix(X))
+    ae_scaler = deep.Scaler.fit(X[y == "normal"])
+    text, behaviour = deep.encode_text([o["payload"] for o in obs]), beh.transform(deep.behaviour_matrix(X))
+    seq = {}
+    for kind in ("lstm", "transformer"):
+        model = deep.build_sequence_model(kind, len(classes))
+        model.fit({"text": text, "behaviour": behaviour}, y_index, epochs=1, verbose=0)
+        seq[kind] = model
+    ae = deep.build_autoencoder(X.shape[1])
+    ae.fit(ae_scaler.transform(X[y == "normal"]), ae_scaler.transform(X[y == "normal"]), epochs=1, verbose=0)
+    forest = RandomForestClassifier(n_estimators=10, random_state=0).fit(X, y)
+    info = {**tiny_bundle()["info"], "kind": "ensemble", "classes": classes, "version": 9,
+            "autoencoder": {"tau": 1e9, "tau_percentile": 99.5}}
+    bundle = {"kind": "ensemble", "info": info, "rf": forest, "forest": forest,
+              "gb": HistGradientBoostingClassifier(max_iter=10).fit(X, y),
+              "weights": {"rf": 0.25, "gb": 0.25, "lstm": 0.25, "transformer": 0.25},
+              "beh_scaler": beh.to_dict(), "ae_scaler": ae_scaler.to_dict(),
+              "deep": {"lstm": seq["lstm"], "transformer": seq["transformer"], "autoencoder": ae}}
+    folder = tmp_path / "v9"
+    ensemble.save(folder, bundle)
+    return folder
+
+
+def test_ensemble_saves_loads_and_explains(tmp_path):
+    from app.ml import ensemble
+    from app.ml.predict import predict, predict_many
+    folder = tiny_ensemble(tmp_path)
+    assert {p.name for p in folder.iterdir()} == {"ensemble.joblib", "lstm.keras", "transformer.keras",
+                                                   "autoencoder.keras", "info.json"}
+    fingerprint = ensemble.folder_sha256(folder)
+    assert len(fingerprint) == 64 and fingerprint == ensemble.folder_sha256(folder)
+
+    bundle = ensemble.load(folder)
+    result = predict(bundle, {"payload": "' OR 1=1--", **QUIET_VISITOR})
+    assert set(result["votes"]) == {"rf", "gb", "lstm", "transformer"}
+    assert abs(sum(result["scores"].values()) - 1) < 1e-3
+    assert 0 <= result["risk_score"] <= 100 and result["anomaly"]["is_anomaly"] is False  # tau is huge here
+    assert result["shap"] and len(result["shap"]["contributions"]) == 5
+    assert result["confidence_kind"].startswith("Ensemble")
+    batch = predict_many(bundle, [{"payload": "hello", **QUIET_VISITOR}] * 3)
+    assert len(batch) == 3 and len({r["label"] for r in batch}) == 1
+
+
+def test_nsl_kdd_attack_families():
+    from app.ml import nslkdd
+    assert nslkdd.ATTACK_FAMILY["neptune"] == "DoS" and nslkdd.ATTACK_FAMILY["portsweep"] == "Probe"
+    assert nslkdd.ATTACK_FAMILY["guess_passwd"] == "R2L" and nslkdd.ATTACK_FAMILY["rootkit"] == "U2R"
+    assert len(nslkdd.COLUMNS) == 41
+    train = [["0", "tcp", "http", "SF"] + ["1"] * 37]
+    other = [["0", "icmp", "unknown_service", "SF"] + ["2"] * 37]
+    X_train, X_other, names = nslkdd.encode(train, other)
+    assert X_train.shape[1] == X_other.shape[1] == len(names) == 38 + 3
+    assert "service=http" in names and X_other[0, names.index("service=http")] == 0  # unseen service: all zeros

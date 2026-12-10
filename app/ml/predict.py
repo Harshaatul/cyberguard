@@ -21,7 +21,7 @@ from app.ml.features import FAMILY, FEATURES, LABELS, extract
 DISCLAIMER = ("These are the signals the model reacted to. They match the attack pattern, "
               "but they do not prove intent or cause.")
 CLASS_NAMES = {"normal": "Normal", "sqli": "SQL Injection", "xss": "Cross-Site Scripting",
-               "brute_force": "Brute Force", "ddos": "DDoS"}
+               "brute_force": "Brute Force", "ddos": "DDoS", "unknown": "Other / Unknown anomaly"}
 ACTIONS = {
     "normal": ["No action needed."],
     "sqli": ["Block the request and review the endpoint's queries: use parameterised queries.",
@@ -32,9 +32,13 @@ ACTIONS = {
                     "Enable MFA for the targeted accounts.", "Block or challenge the source IP."],
     "ddos": ["Turn on rate limiting and your DDoS protection or CDN.",
              "Serve cached pages and drop requests that bypass the cache.", "Contact your hosting provider if it continues."],
+    "unknown": ["Review this request by hand: it matches no known attack, but it is unlike normal traffic.",
+                "Check the source IP's other requests around the same time.",
+                "If it is harmless, note it so the next model version can learn it."],
 }
 # Which feature families can be evidence for which class (behaviour classes are about behaviour).
 RELEVANT = {"sqli": {"payload", "source"}, "xss": {"payload", "source"}, "brute_force": {"source"},
+            "unknown": {"payload", "source", "target"},
             "ddos": {"target", "source"}, "normal": {"payload", "source", "target"}}
 
 
@@ -47,10 +51,15 @@ _cache: dict = {"path": None, "bundle": None}
 
 
 def load(path: Path) -> dict:
+    """Load a model version once and keep it: a folder (ensemble, v2+) or a .joblib file (Phase 5 forest)."""
     import joblib  # imported here so the web app starts even before ML packages are installed
     with _lock:
         if _cache["path"] != path:
-            _cache["bundle"] = joblib.load(path)
+            if path.is_dir():
+                from app.ml import ensemble
+                _cache["bundle"] = ensemble.load(path)
+            else:
+                _cache["bundle"] = joblib.load(path)
             _cache["path"] = path
         return _cache["bundle"]
 
@@ -130,31 +139,72 @@ def risk_score(label: str, p_attack: float, values: dict, info: dict) -> int:
     return max(0, min(100, round(100 * p_attack * SEVERITY[label] * intensity)))
 
 
-def predict(bundle: dict, observation: dict) -> dict:
-    model, info = bundle["model"], bundle["info"]
-    row = extract(observation)
-    values = dict(zip(FEATURES, row))
-    X = np.array([[values[f] for f in info["features"]]])
-    proba = model.predict_proba(X)[0]
-    classes = list(model.classes_)
-    best = int(np.argmax(proba))
-    label = classes[best]
-    return {
-        "label": label, "name": CLASS_NAMES[label],
-        "confidence": round(float(proba[best]), 4),
-        "confidence_kind": "Model confidence (calibrated)" if info["calibration"]["used"] else "Tree vote share",
-        "scores": {c: round(float(p), 4) for c, p in sorted(zip(classes, proba), key=lambda item: -item[1])},
-        "risk_score": (score := risk_score(label, 1 - float(dict(zip(classes, proba)).get("normal", 0.0)),
-                                           values, info)),
-        "risk": risk_level(score),
-        "evidence": evidence(values, label, info),
-        "evidence_title": ("Unusual details the model weighed, but not enough to flag" if label == "normal"
-                           else "Why the model flagged it"),
-        "actions": ACTIONS[label],
-        "disclaimer": DISCLAIMER,
-        "model_version": info["version"],
-        "features": {f: round(values[f], 4) for f in FEATURES},
-    }
+def predict_many(bundle: dict, observations: list[dict]) -> list[dict]:
+    """Classify several requests at once (the Attack Lab sends batches). Same result as predict()."""
+    from app.ml import ensemble
+    info = bundle["info"]
+    data = ensemble.inputs(bundle, observations)
+    probas = ensemble.component_probas(bundle, data)
+    classes = list(info.get("classes") or bundle["model"].classes_)
+    if ensemble.is_ensemble(bundle):
+        proba = ensemble.combine(bundle["weights"], probas)
+        anomaly = ensemble.anomaly_scores(bundle, data)
+    else:
+        proba, anomaly = probas["rf"], np.zeros(len(observations))
+    labels = ensemble.decide(classes, proba, anomaly)
+    results = []
+    for i, label in enumerate(labels):
+        values = dict(zip(FEATURES, data["X"][i]))
+        row = dict(zip(classes, proba[i]))
+        p_attack = 1 - float(row.get("normal", 0.0))
+        if label == "unknown":
+            # Unknown anomaly: the classifiers saw nothing known, the autoencoder disagrees.
+            score = max(40, min(59, round(40 + 10 * (float(anomaly[i]) - 1))))
+        else:
+            score = risk_score(label, p_attack, values, info)
+        top = classes.index(label) if label in classes else classes.index("normal")
+        results.append({
+            "label": label, "name": CLASS_NAMES[label],
+            "confidence": round(float(proba[i][top]), 4),
+            "confidence_kind": _confidence_kind(bundle),
+            "scores": {c: round(float(p), 4) for c, p in sorted(row.items(), key=lambda item: -item[1])},
+            "risk_score": score, "risk": risk_level(score),
+            "votes": {name: {"label": classes[int(np.argmax(p[i]))], "confidence": round(float(np.max(p[i])), 4),
+                             "weight": bundle.get("weights", {"rf": 1.0}).get(name, 0.0)}
+                      for name, p in probas.items()},
+            "anomaly": ({"score": round(float(anomaly[i]), 3), "is_anomaly": bool(anomaly[i] > 1.0),
+                         "tau": info["autoencoder"]["tau"]} if ensemble.is_ensemble(bundle) else None),
+            "evidence": evidence(values, "normal" if label == "unknown" else label, info),
+            "evidence_title": ("Unusual details the model weighed, but not enough to flag" if label == "normal"
+                               else "Why the model flagged it"),
+            "actions": ACTIONS[label],
+            "disclaimer": DISCLAIMER,
+            "model_version": info["version"],
+            "features": {f: round(float(values[f]), 4) for f in FEATURES},
+            "_x_used": data["X_used"][i],
+        })
+    return results
+
+
+def _confidence_kind(bundle: dict) -> str:
+    from app.ml import ensemble
+    if ensemble.is_ensemble(bundle):
+        return "Ensemble probability (weighted average of 4 models)"
+    return "Model confidence (calibrated)" if bundle["info"]["calibration"]["used"] else "Tree vote share"
+
+
+def predict(bundle: dict, observation: dict, explain_shap: bool = True) -> dict:
+    """One request: class, confidence, risk 0-100, each model's vote, anomaly score, evidence, SHAP."""
+    result = predict_many(bundle, [observation])[0]
+    x_used = result.pop("_x_used")
+    result["shap"] = None
+    if explain_shap:
+        try:
+            from app.ml.explain import local_shap
+            result["shap"] = local_shap(bundle, x_used, result["label"])
+        except ImportError:  # shap not installed: the evidence sentences still explain the result
+            result["shap"] = None
+    return result
 
 
 def models_dir() -> Path:

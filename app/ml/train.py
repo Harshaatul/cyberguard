@@ -1,7 +1,11 @@
 """
-Train, evaluate and save the Random Forest.
+Train, evaluate and save the AI models: Random Forest, Gradient Boosting, LSTM, Transformer,
+Autoencoder and their ensemble (report section 3.2.4), plus the NSL-KDD benchmark.
 
-    python scripts/train_model.py      (or train-model.bat)
+    python -m app.cli ml-train      (or train-model.bat)
+
+The Random Forest steps below are unchanged from Phase 5; the other models are described in
+deep.py (neural networks) and ensemble.py (how the votes are combined).
 
 Steps (blueprint section 8):
   Preprocess   features.extract() on every row. Random Forests need no scaling, so nothing is ever
@@ -34,7 +38,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precisio
 from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, cross_val_predict
 
 from app.config import BASE_DIR
-from app.ml import rules
+from app.ml import deep, ensemble, explain, nslkdd, rules
 from app.ml.dataset import group_key, read_manifest, read_split, row_to_observation, sha256_bytes
 from app.ml.features import FEATURES, QUIET_VISITOR, extract
 from app.simulations.traffic import CLASSES
@@ -42,6 +46,7 @@ from app.simulations.traffic import CLASSES
 MODELS_DIR = BASE_DIR / "ml_models"
 SEED = 42
 GRID = {"max_depth": [None, 16], "min_samples_leaf": [1, 3]}
+GB_GRID = {"learning_rate": [0.05, 0.1], "max_leaf_nodes": [15, 31]}
 MIN_IMPORTANCE = 0.0005  # a feature must improve macro F1 by at least this much in some fold to stay
 
 
@@ -96,25 +101,49 @@ def hard_scores(rows: list[dict], y_pred) -> dict:
     return out
 
 
+def _sample_weights(y: np.ndarray) -> np.ndarray:
+    """Balanced class weights for the neural networks (the same idea as class_weight='balanced')."""
+    labels, counts = np.unique(y, return_counts=True)
+    weight = {label: len(y) / (len(labels) * count) for label, count in zip(labels, counts)}
+    return np.array([weight[label] for label in y], dtype=np.float32)
+
+
+def _evaluate(name: str, bundle: dict, data: dict, y_true: np.ndarray, classes: list[str],
+              weights: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Predicted labels and probabilities for one component (or the ensemble) on prepared data."""
+    probas = ensemble.component_probas(bundle, data)
+    proba = ensemble.combine(weights, probas) if name == "ensemble" else probas[name]
+    if name == "ensemble":
+        labels = np.array(ensemble.decide(classes, proba, ensemble.anomaly_scores(bundle, data)))
+    else:
+        labels = np.array([classes[i] for i in proba.argmax(axis=1)])
+    return labels, proba
+
+
 def train(log=print, version: int | None = None) -> dict:
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    from sklearn.metrics import log_loss, roc_auc_score
+
     started = time.time()
     manifest = read_manifest()
     train_rows, test_rows, hard_rows = read_split("train"), read_split("test"), read_split("hard")
-    X_train, y_train, _ = _matrix(train_rows)
-    X_test, y_test, _ = _matrix(test_rows)
+    X_train, y_train, train_obs = _matrix(train_rows)
+    X_test, y_test, test_obs = _matrix(test_rows)
     X_hard, y_hard, hard_obs = _matrix(hard_rows)
+    quiet_obs = [{**o, "source": QUIET_VISITOR["source"], "target": QUIET_VISITOR["target"]} for o in hard_obs]
     groups = _groups(train_rows)
     folds = list(StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED).split(X_train, y_train, groups))
+    classes = sorted(CLASSES)
     log(f"  rows: train {len(y_train)}, test {len(y_test)}, hard {len(y_hard)}; {len(FEATURES)} features")
 
-    # --- tune on the training set only
+    # ------------------------------------------------------------------ 1. Random Forest
+    log("[1/6] Random Forest")
     base = RandomForestClassifier(n_estimators=300, class_weight="balanced", random_state=SEED, n_jobs=-1)
     search = GridSearchCV(base, GRID, scoring="f1_macro", cv=folds, n_jobs=1)
     search.fit(X_train, y_train)
     params = {**search.best_params_, "n_estimators": 300, "class_weight": "balanced", "random_state": SEED}
     log(f"  best params {search.best_params_} (cross-validated macro F1 {search.best_score_:.4f})")
 
-    # --- feature selection: permutation importance on every validation fold
     fold_importance = []
     for train_idx, val_idx in folds:
         model = RandomForestClassifier(**params, n_jobs=-1).fit(X_train[train_idx], y_train[train_idx])
@@ -128,78 +157,157 @@ def train(log=print, version: int | None = None) -> dict:
                for i in range(len(FEATURES)) if i not in keep]
     used = [FEATURES[i] for i in keep]
     log(f"  kept {len(used)} features, dropped {[d['feature'] for d in dropped] or 'none'}")
-    Xtr, Xte, Xha = X_train[:, keep], X_test[:, keep], X_hard[:, keep]
+    Xtr = X_train[:, keep]
 
-    # --- calibration decision, on out-of-fold predictions (training data only)
-    plain = RandomForestClassifier(**params, n_jobs=-1)
-    folds_kept = folds
-    proba_plain = cross_val_predict(plain, Xtr, y_train, cv=folds_kept, method="predict_proba")
+    proba_plain = cross_val_predict(RandomForestClassifier(**params, n_jobs=-1), Xtr, y_train, cv=folds,
+                                    method="predict_proba")
     calibrated = CalibratedClassifierCV(RandomForestClassifier(**params, n_jobs=-1), method="sigmoid", cv=3)
-    proba_cal = cross_val_predict(calibrated, Xtr, y_train, cv=folds_kept, method="predict_proba")
-    classes_sorted = sorted(CLASSES)
-    brier_plain, brier_cal = brier(y_train, proba_plain, classes_sorted), brier(y_train, proba_cal, classes_sorted)
+    proba_cal = cross_val_predict(calibrated, Xtr, y_train, cv=folds, method="predict_proba")
+    brier_plain, brier_cal = brier(y_train, proba_plain, classes), brier(y_train, proba_cal, classes)
     use_calibration = brier_cal < brier_plain
-    log(f"  Brier score (lower is better): vote share {brier_plain:.4f}, calibrated {brier_cal:.4f}"
-        f" -> {'calibrated' if use_calibration else 'vote share'}")
+    log(f"  Brier score: vote share {brier_plain:.4f}, calibrated {brier_cal:.4f} -> "
+        f"{'calibrated' if use_calibration else 'vote share'}")
 
-    final = (CalibratedClassifierCV(RandomForestClassifier(**params, n_jobs=-1), method="sigmoid", cv=3)
-             if use_calibration else RandomForestClassifier(**params, n_jobs=-1))
-    final.fit(Xtr, y_train)
-    forest = final.calibrated_classifiers_[0].estimator if use_calibration else final
+    def make_rf():
+        return (CalibratedClassifierCV(RandomForestClassifier(**params, n_jobs=-1), method="sigmoid", cv=3)
+                if use_calibration else RandomForestClassifier(**params, n_jobs=-1))
 
-    # --- the test set, used once
-    pred_test = final.predict(Xte)
-    pred_hard = final.predict(Xha)
-    # Text-only check: the same hard-set payloads, sent by a quiet, ordinary visitor. This shows how
-    # much the model can tell from the text alone, without help from suspicious behaviour.
-    quiet = [{**o, "source": QUIET_VISITOR["source"], "target": QUIET_VISITOR["target"]} for o in hard_obs]
-    pred_quiet = final.predict(np.array([extract(o) for o in quiet])[:, keep])
-    metrics = scores(y_test, pred_test)
-    metrics["brier_test"] = round(brier(y_test, final.predict_proba(Xte), list(final.classes_)), 4)
+    # ------------------------------------------------------------------ 2. Gradient Boosting
+    log("[2/6] Gradient Boosting")
+    gb_search = GridSearchCV(
+        HistGradientBoostingClassifier(max_iter=300, class_weight="balanced", random_state=SEED, early_stopping=False),
+        GB_GRID, scoring="f1_macro", cv=folds, n_jobs=1)
+    gb_search.fit(Xtr, y_train)
+    gb_params = {**gb_search.best_params_, "max_iter": 300, "class_weight": "balanced", "random_state": SEED,
+                 "early_stopping": False}
+    log(f"  best params {gb_search.best_params_} (cross-validated macro F1 {gb_search.best_score_:.4f})")
 
-    rules_test = np.array([rules.predict_one(row_to_observation(r)) for r in test_rows])
-    rules_hard = np.array([rules.predict_one(o) for o in hard_obs])
-    dummy = DummyClassifier(strategy="most_frequent").fit(Xtr, y_train)
-    baselines = {
-        "rules": {**{k: v for k, v in scores(y_test, rules_test).items()}, "hard": hard_scores(hard_rows, rules_hard)},
-        "dummy": {k: v for k, v in scores(y_test, dummy.predict(Xte)).items() if k != "per_class"},
-    }
+    # ------------------------------------------------------------------ validation split for the deep models
+    # The first cross-validation fold: grouped, so no payload family is on both sides.
+    tr_idx, val_idx = folds[0]
+    beh_scaler = deep.Scaler.fit(deep.behaviour_matrix(X_train[tr_idx]))
+    normal_tr = tr_idx[y_train[tr_idx] == "normal"]
+    normal_val = val_idx[y_train[val_idx] == "normal"]
+    ae_scaler = deep.Scaler.fit(X_train[normal_tr])
+    text_train = deep.encode_text([r["payload"] for r in train_rows])
+    beh_train = beh_scaler.transform(deep.behaviour_matrix(X_train))
+    y_index = np.array([classes.index(label) for label in y_train])
+    weights_train = _sample_weights(y_train[tr_idx])
 
-    importance = permutation_importance(final, Xte, y_test, scoring="f1_macro", n_repeats=5, random_state=SEED, n_jobs=1)
-    global_importance = sorted(({"feature": f, "importance": round(float(m), 5), "std": round(float(s), 5)}
-                                for f, m, s in zip(used, importance.importances_mean, importance.importances_std)),
-                               key=lambda item: -item["importance"])
+    # ------------------------------------------------------------------ 3-4. LSTM and Transformer
+    log("[3/6] LSTM (bidirectional, characters + behaviour)")
+    lstm, lstm_info = deep.fit_sequence_model(
+        "lstm", text_train[tr_idx], beh_train[tr_idx], y_index[tr_idx], text_train[val_idx], beh_train[val_idx],
+        y_index[val_idx], weights_train, len(classes), log)
+    log("[4/6] Transformer (self-attention, characters + behaviour)")
+    transformer, transformer_info = deep.fit_sequence_model(
+        "transformer", text_train[tr_idx], beh_train[tr_idx], y_index[tr_idx], text_train[val_idx],
+        beh_train[val_idx], y_index[val_idx], weights_train, len(classes), log)
+
+    # ------------------------------------------------------------------ 5. Autoencoder
+    log("[5/6] Autoencoder (trained on normal traffic only)")
+    autoencoder, ae_info = deep.fit_autoencoder(ae_scaler.transform(X_train[normal_tr]),
+                                                ae_scaler.transform(X_train[normal_val]), log)
+
+    # ------------------------------------------------------------------ 6. Ensemble weights
+    log("[6/6] Ensemble weights (validation set)")
+    rf_val = make_rf().fit(Xtr[tr_idx], y_train[tr_idx]).predict_proba(Xtr[val_idx])
+    gb_val = HistGradientBoostingClassifier(**gb_params).fit(Xtr[tr_idx], y_train[tr_idx]).predict_proba(Xtr[val_idx])
+    val_probas = {"rf": rf_val, "gb": gb_val,
+                  "lstm": deep.predict_proba(lstm, text_train[val_idx], beh_train[val_idx]),
+                  "transformer": deep.predict_proba(transformer, text_train[val_idx], beh_train[val_idx])}
+    weighting = ensemble.choose_weights(y_train[val_idx], val_probas, classes)
+    weighting["validation_log_loss_each"] = {
+        name: round(float(log_loss(y_train[val_idx], p, labels=classes)), 5) for name, p in val_probas.items()}
+    log(f"  weights {weighting['weights']} (validation log loss {weighting['validation_log_loss']})")
+
+    # Final tree models on the whole training set (the deep models keep their validation-checked weights).
+    final_rf = make_rf().fit(Xtr, y_train)
+    forest = final_rf.calibrated_classifiers_[0].estimator if use_calibration else final_rf
+    final_gb = HistGradientBoostingClassifier(**gb_params).fit(Xtr, y_train)
 
     normal = X_train[y_train == "normal"]
     normal_ranges = {f: {"p5": round(float(np.percentile(normal[:, i], 5)), 3),
                          "p50": round(float(np.percentile(normal[:, i], 50)), 3),
                          "p95": round(float(np.percentile(normal[:, i], 95)), 3)} for i, f in enumerate(FEATURES)}
-    class_means = {c: {f: round(float(X_train[y_train == c][:, i].mean()), 3) for i, f in enumerate(FEATURES)}
-                   for c in CLASSES}
+    info = {"version": version, "features": used, "classes": classes, "autoencoder": ae_info,
+            "normal_ranges": normal_ranges, "calibration": {"used": use_calibration}}
+    bundle = {"kind": "ensemble", "info": info, "rf": final_rf, "forest": forest, "gb": final_gb,
+              "weights": weighting["weights"], "beh_scaler": beh_scaler.to_dict(), "ae_scaler": ae_scaler.to_dict(),
+              "deep": {"lstm": lstm, "transformer": transformer, "autoencoder": autoencoder}}
+
+    # ------------------------------------------------------------------ evaluation: test set used once
+    log("Evaluating every model on the test set, the hard set and the text-only check...")
+    data = {name: ensemble.inputs(bundle, obs) for name, obs in
+            (("test", test_obs), ("hard", hard_obs), ("quiet", quiet_obs))}
+    models = {}
+    for name in (*ensemble.COMPONENTS, "ensemble"):
+        pred_test, proba_test = _evaluate(name, bundle, data["test"], y_test, classes, weighting["weights"])
+        pred_hard, _ = _evaluate(name, bundle, data["hard"], y_hard, classes, weighting["weights"])
+        pred_quiet, _ = _evaluate(name, bundle, data["quiet"], y_hard, classes, weighting["weights"])
+        result = scores(y_test, pred_test)
+        result["brier_test"] = round(brier(y_test, proba_test, classes), 4)
+        result["hard"] = {**hard_scores(hard_rows, pred_hard), "text_only": hard_scores(hard_rows, pred_quiet)}
+        result["unknown_flags"] = int(np.sum(pred_test == "unknown"))
+        models[name] = result
+        log(f"  {ensemble.COMPONENT_NAMES[name]:<18} accuracy {result['accuracy']:.4f}  macro F1 {result['macro_f1']:.4f}"
+            f"  hard detection {result['hard']['attack_detection_rate']:.4f}"
+            f"  text-only {result['hard']['text_only']['attack_detection_rate']:.4f}")
+
+    errors_test = ensemble.anomaly_scores(bundle, data["test"])
+    is_attack = (y_test != "normal").astype(int)
+    ae_flags = errors_test > 1.0
+    ae_eval = {"roc_auc": round(float(roc_auc_score(is_attack, errors_test)), 4),
+               "detection_rate": round(float(ae_flags[is_attack == 1].mean()), 4),
+               "false_alarm_rate": round(float(ae_flags[is_attack == 0].mean()), 4)}
+    log(f"  Autoencoder (attack vs normal): ROC-AUC {ae_eval['roc_auc']}, detection {ae_eval['detection_rate']}, "
+        f"false alarms {ae_eval['false_alarm_rate']}")
+
+    rules_test = np.array([rules.predict_one(row_to_observation(r)) for r in test_rows])
+    rules_hard = np.array([rules.predict_one(o) for o in hard_obs])
+    dummy = DummyClassifier(strategy="most_frequent").fit(Xtr, y_train)
+    baselines = {
+        "rules": {**scores(y_test, rules_test), "hard": hard_scores(hard_rows, rules_hard)},
+        "dummy": {k: v for k, v in scores(y_test, dummy.predict(data["test"]["X_used"])).items() if k != "per_class"},
+    }
+
+    importance = permutation_importance(final_rf, data["test"]["X_used"], y_test, scoring="f1_macro", n_repeats=5,
+                                        random_state=SEED, n_jobs=1)
+    global_importance = sorted(({"feature": f, "importance": round(float(m), 5), "std": round(float(s), 5)}
+                                for f, m, s in zip(used, importance.importances_mean, importance.importances_std)),
+                               key=lambda item: -item["importance"])
+    shap_global = explain.global_shap(forest, data["test"]["X_used"], used, classes, log)
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     if version is None:
-        version = 1 + max([int(p.stem.split("_v")[-1]) for p in MODELS_DIR.glob("rf_v*.joblib")] or [0])
-    path = MODELS_DIR / f"rf_v{version}.joblib"
-    info = {
-        "version": version, "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "params": params, "cv_macro_f1": round(float(search.best_score_), 4),
-        "features": used, "dropped_features": dropped, "classes": list(final.classes_),
+        version = 1 + max([int(p.name[1:]) for p in MODELS_DIR.glob("v*") if p.name[1:].isdigit()] +
+                          [int(p.stem.split("_v")[-1]) for p in MODELS_DIR.glob("rf_v*.joblib")] or [0])
+    folder = MODELS_DIR / f"v{version}"
+    import keras
+    import tensorflow as tf
+    info.update({
+        "version": version, "kind": "ensemble", "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "params": params, "gb_params": {k: v for k, v in gb_params.items()}, "cv_macro_f1": round(float(search.best_score_), 4),
+        "gb_cv_macro_f1": round(float(gb_search.best_score_), 4), "dropped_features": dropped,
         "calibration": {"used": use_calibration, "method": "sigmoid" if use_calibration else None,
                         "brier_vote_share": round(brier_plain, 4), "brier_calibrated": round(brier_cal, 4)},
-        "metrics": metrics, "hard": {**hard_scores(hard_rows, pred_hard), "text_only": hard_scores(hard_rows, pred_quiet)},
-        "baselines": baselines,
-        "importance": global_importance, "normal_ranges": normal_ranges, "class_means": class_means,
+        "metrics": models["ensemble"], "hard": models["ensemble"]["hard"], "models": models,
+        "ensemble": weighting, "deep": {"lstm": lstm_info, "transformer": transformer_info,
+                                        "max_len": deep.MAX_LEN, "behaviour": deep.BEHAVIOUR},
+        "autoencoder": {**ae_info, "evaluation": ae_eval},
+        "baselines": baselines, "importance": global_importance, "shap": shap_global,
+        "class_means": {c: {f: round(float(X_train[y_train == c][:, i].mean()), 3) for i, f in enumerate(FEATURES)}
+                        for c in CLASSES},
         "dataset": {"name": manifest["name"], "fingerprint": manifest["fingerprint"], "files": manifest["files"]},
-        "environment": {"sklearn": sklearn.__version__, "numpy": np.__version__, "python": platform.python_version()},
-        "trees": len(forest.estimators_), "seconds": round(time.time() - started, 1),
-    }
-    joblib.dump({"model": final, "info": info}, path, compress=3)
-    info["file"] = str(path.relative_to(BASE_DIR)).replace("\\", "/")
-    info["file_sha256"] = sha256_bytes(path.read_bytes())
-    log(f"  test: accuracy {metrics['accuracy']}, macro F1 {metrics['macro_f1']}; "
-        f"hard: detection {info['hard']['attack_detection_rate']}, false alarms {info['hard']['false_alarm_rate']}, "
-        f"text-only detection {info['hard']['text_only']['attack_detection_rate']}")
+        "environment": {"sklearn": sklearn.__version__, "numpy": np.__version__, "tensorflow": tf.__version__,
+                        "keras": keras.__version__, "python": platform.python_version()},
+        "trees": len(forest.estimators_), "validation_rows": int(len(val_idx)),
+    })
+    info["benchmark"] = nslkdd.run(log) if nslkdd.available() else {"available": False}
+    info["seconds"] = round(time.time() - started, 1)
+    ensemble.save(folder, bundle)
+    info["file"] = str(folder.relative_to(BASE_DIR)).replace("\\", "/")
+    info["file_sha256"] = ensemble.folder_sha256(folder)
     log(f"  rules baseline: accuracy {baselines['rules']['accuracy']}, macro F1 {baselines['rules']['macro_f1']}")
     log(f"  saved {info['file']} in {info['seconds']} s")
     return info

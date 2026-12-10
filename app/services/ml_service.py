@@ -69,7 +69,9 @@ def train_version(db: Session, log=print) -> ModelVersion:
     version = ModelVersion(
         version=next_version, dataset_id=dataset.id, params_json=info["params"],
         metrics_json={key: info[key] for key in ("metrics", "hard", "baselines", "calibration", "cv_macro_f1",
-                                                 "features", "dropped_features", "environment", "trees", "seconds")},
+                                                 "features", "dropped_features", "environment", "trees", "seconds",
+                                                 "kind", "models", "ensemble", "autoencoder", "gb_cv_macro_f1",
+                                                 "benchmark") if key in info},
         feature_importance_json=info["importance"], file_path=info["file"], file_sha256=info["file_sha256"])
     db.add(version)
     db.flush()
@@ -136,7 +138,12 @@ def model_view(db: Session, include_versions: bool = False) -> dict:
         "calibration": info["calibration"], "cv_macro_f1": info["cv_macro_f1"], "params": info["params"],
         "features": info["features"], "dropped_features": info["dropped_features"],
         "importance": [{**item, "label": LABELS[item["feature"]], "family": FAMILY[item["feature"]]} for item in info["importance"]],
-        "classes": list(CLASS_NAMES), "class_names": CLASS_NAMES, "environment": info["environment"], "trees": info["trees"],
+        "classes": [c for c in CLASS_NAMES if c != "unknown"], "class_names": CLASS_NAMES,
+        "environment": info["environment"], "trees": info["trees"],
+        "kind": info.get("kind", "random_forest"),
+        "models": info.get("models"), "ensemble": info.get("ensemble"), "deep": info.get("deep"),
+        "autoencoder": info.get("autoencoder"), "shap": info.get("shap"), "benchmark": info.get("benchmark"),
+        "gb_params": info.get("gb_params"), "gb_cv_macro_f1": info.get("gb_cv_macro_f1"),
         "dataset": {"name": dataset["name"], "fingerprint": dataset["fingerprint"], "files": dataset["files"],
                     "sources": dataset["sources"], "attack_payloads": dataset["attack_payloads"], "notes": dataset["notes"],
                     "approved_by": version.dataset.approved_by, "approved_at": version.dataset.approved_at},

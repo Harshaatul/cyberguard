@@ -1,5 +1,5 @@
 {
-  "_comment": "Public data used to build CyberGuard's ML dataset. Each file is pinned to an exact Git commit and checked against its SHA-256 before use. 'train' files are split into train/test pools; 'hard' files are never used for training (a different source, tested once); 'vocabulary' files only supply words and names for the simulator's benign inputs.",
+  "_comment": "Public data used to build CyberGuard's ML dataset. Each file is pinned to an exact Git commit and checked against its SHA-256 before use. 'train' files are split into train/test pools; 'hard' files are never used for training (a different source, tested once); 'vocabulary' files only supply words and names for the simulator's benign inputs. 'benchmark' files (NSL-KDD) are the public intrusion-detection benchmark from report section 3.1: train on KDDTrain+, test once on KDDTest+; they are a separate evaluation, not part of CyberGuard's own dataset.",
   "sources": [
     {
       "project": "SecLists",
@@ -340,6 +340,26 @@
       "role": "vocabulary",
       "sha256": "3ed0c94610d8bcf7c11bbb49c56aa49c7234d32b66824df91f554169e572da48",
       "bytes": 4234910
+    },
+    {
+      "project": "NSL-KDD",
+      "licence": "Free for research use (UNB Canadian Institute for Cybersecurity); cite Tavallaee et al. 2009",
+      "url": "https://raw.githubusercontent.com/defcom17/NSL_KDD/27bbbdf5c5cccf9970b8b6037a0f19dc09c5a0a9/KDDTrain+.txt",
+      "label": "network",
+      "role": "benchmark",
+      "file": "NSL-KDD__KDDTrain+.txt",
+      "sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+      "bytes": 19109424
+    },
+    {
+      "project": "NSL-KDD",
+      "licence": "Free for research use (UNB Canadian Institute for Cybersecurity); cite Tavallaee et al. 2009",
+      "url": "https://raw.githubusercontent.com/defcom17/NSL_KDD/27bbbdf5c5cccf9970b8b6037a0f19dc09c5a0a9/KDDTest+.txt",
+      "label": "network",
+      "role": "benchmark",
+      "file": "NSL-KDD__KDDTest+.txt",
+      "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+      "bytes": 3441513
     }
   ]
 }

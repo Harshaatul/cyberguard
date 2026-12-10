@@ -100,3 +100,18 @@
   .importance-list li { grid-template-columns: minmax(0, 1fr) 70px 44px; }
   .score-list li { grid-template-columns: 110px minmax(0, 1fr) 48px; }
 }
+
+/* Ensemble additions: wide cards, model votes, autoencoder line, SHAP contributions */
+.intel-grid > .intel-wide { grid-column: 1 / -1; }
+.vote-list, .shap-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+.vote-list li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) auto; gap: var(--space-3); align-items: baseline; padding: 4px 0; border-bottom: 1px dashed var(--line-1); }
+.vote-list .mono, .shap-list .mono { color: var(--text-3); font-size: var(--text-xs); text-align: right; }
+.shap-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 4px var(--space-2); border-left: 3px solid var(--line-2); }
+.shap-list li.is-up { border-left-color: var(--red-400); }
+.shap-list li.is-down { border-left-color: var(--green-400); }
+.anomaly-line { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); color: var(--text-2); margin: 0; }
+.anomaly-line.is-anomaly { color: var(--amber-400); }
+.analyze-verdict.is-unknown { border-color: rgba(251, 191, 36, 0.45); background: var(--amber-tint); }
+.intel-data .intel-facts { columns: 2; column-gap: var(--space-6); }
+.intel-data .intel-facts li { break-inside: avoid; }
+@media (max-width: 960px) { .intel-data .intel-facts { columns: 1; } }

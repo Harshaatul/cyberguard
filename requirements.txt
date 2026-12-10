@@ -31,6 +31,8 @@ scikit-learn==1.9.1            # Random Forest, cross-validation, calibration
 numpy==2.4.6                   # fast number arrays (scikit-learn needs it)
 scipy==1.17.1                  # maths library scikit-learn is built on
 joblib==1.6.0                  # saves and loads the trained model file
+tensorflow==2.22.0             # Autoencoder, LSTM and Transformer (report 3.2.4); about 400 MB to download
+shap==0.51.0                   # SHAP explanations (report 3.2.5); 0.51 is the newest with Python 3.11 builds
 
 # Time-zone data. Windows has no built-in time-zone database; streaks need it.
 tzdata==2025.3

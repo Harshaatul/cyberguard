@@ -1,9 +1,10 @@
 @echo off
 REM ======================================================================
-REM  CyberGuard - build the dataset and train the AI Threat Intelligence model
+REM  CyberGuard - build the dataset and train the AI Threat Intelligence models
 REM  Double-click this file, or type "train-model" in Command Prompt.
 REM
-REM  1. Installs the machine learning packages (scikit-learn, numpy, scipy, joblib).
+REM  1. Installs the AI packages (scikit-learn, TensorFlow, SHAP; about 500 MB the
+REM     first time).
 REM  2. Downloads about 5 MB of public attack lists from GitHub (pinned versions,
 REM     every file checked against its SHA-256 hash) and builds the dataset.
 REM  3. Shows you the sources and licences and asks you to approve them.
@@ -20,7 +21,7 @@ if not exist venv\Scripts\activate.bat (
 )
 call venv\Scripts\activate.bat
 
-echo [1/5] Installing packages (scikit-learn is about 10 MB the first time)...
+echo [1/5] Installing packages (TensorFlow is about 400 MB the first time)...
 python -m pip install --disable-pip-version-check -q -r requirements.txt || goto :failed
 
 echo [2/5] Updating the database...
@@ -34,8 +35,8 @@ echo [4/5] Review the dataset below, then type y and press Enter to approve it.
 python -m app.cli ml-approve || goto :failed
 
 echo.
-echo [5/5] Training...
-python -m app.cli ml-train || goto :failed
+echo [5/5] Training all models (5-15 minutes; the screen stays quiet between steps)...
+python -m app.cli ml-train --activate || goto :failed
 
 echo.
 python -m app.cli ml-list

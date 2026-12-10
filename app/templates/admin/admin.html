@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="/static/css/pages/missions.css">
+<link rel="stylesheet" href="/static/css/pages/events.css">
+<link rel="stylesheet" href="/static/css/pages/intel.css">
+<link rel="stylesheet" href="/static/css/pages/lab.css">
+<link rel="stylesheet" href="/static/css/pages/admin.css">
+{% endblock %}
+
+{% block content %}
+<div id="admin-root" data-me="{{ user.id }}" aria-busy="true"><div class="card skeleton skeleton--block"></div></div>
+{% endblock %}
+
+{% block scripts %}<script type="module" src="/static/js/pages/admin.js"></script>{% endblock %}

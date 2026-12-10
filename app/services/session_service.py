@@ -5,7 +5,7 @@ How it works
 1. Logging in creates a row in `user_sessions` and puts a random session id (sid) inside the
    signed login token. The database stores only the SHA-256 of the sid.
 2. Every request checks that session: it must not be revoked, not past its absolute expiry
-   (ACCESS_TOKEN_MINUTES) and not idle for more than SESSION_IDLE_MINUTES (30 by default).
+   (ACCESS_TOKEN_MINUTES) and not idle for longer than the Admin Panel setting (30 minutes by default).
 3. Activity moves `last_seen_at` forward (at most once a minute, to save database writes).
    Background polling (dashboards refreshing themselves) sends the header X-CG-Background: 1
    and does NOT count as activity, so an unattended screen still times out.
@@ -24,6 +24,12 @@ from app.config import get_settings
 from app.models.user import User, UserSession, utcnow  # noqa: F401 (UserSession used by routers)
 
 TOUCH_EVERY = timedelta(seconds=60)
+
+
+def idle_minutes(db: Session) -> int:
+    """Minutes without activity before a login ends: set on the Admin Panel, 30 by default."""
+    from app.services import settings_service  # local import: settings_service imports audit models
+    return int(settings_service.get(db, "session_idle_minutes"))
 
 
 def _hash(sid: str) -> str:
@@ -56,7 +62,7 @@ def check(db: Session, sid: str | None, user_id: int, touch: bool = True) -> Use
     if session is None or session.user_id != user_id or session.revoked_at is not None:
         return None
     now = utcnow()
-    idle = timedelta(minutes=get_settings().session_idle_minutes)
+    idle = timedelta(minutes=idle_minutes(db))
     if now >= session.expires_at or now - session.last_seen_at > idle:
         end(db, session, "idle" if now < session.expires_at else "expired")
         db.commit()
@@ -86,7 +92,7 @@ def end_all(db: Session, user_id: int, reason: str, keep_id: int | None = None) 
 def active(db: Session, user_id: int) -> list[UserSession]:
     """Open sessions that are not expired or idle, newest first."""
     now = utcnow()
-    idle_since: datetime = now - timedelta(minutes=get_settings().session_idle_minutes)
+    idle_since: datetime = now - timedelta(minutes=idle_minutes(db))
     return list(db.scalars(
         select(UserSession)
         .where(UserSession.user_id == user_id, UserSession.revoked_at.is_(None),

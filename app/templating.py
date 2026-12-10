@@ -34,5 +34,9 @@ def render(request: Request, template: str, *, user: User | None = None, active:
     if user is not None:
         base["progress"] = progress_for_xp(user.profile.total_xp)
         base["unread_notifications"] = _unread_count(user)
+        db = object_session(user)
+        if user.is_admin and db is not None:
+            from app.services import settings_service
+            base["maintenance_on"] = bool(settings_service.get(db, "maintenance_mode"))
     base.update(context)
     return templates.TemplateResponse(request, template, base, status_code=status_code)

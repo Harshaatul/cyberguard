@@ -21,11 +21,13 @@ export function getCookie(name) {
   return match ? decodeURIComponent(match.split("=").slice(1).join("=")) : "";
 }
 
-export async function api(path, { method = "GET", body, background = false } = {}) {
+export async function api(path, { method = "GET", body, raw, background = false } = {}) {
   const headers = { Accept: "application/json" };
   // Automatic refreshes (live dashboards) are not "activity": they must not keep an idle session alive.
   if (background) headers["X-CG-Background"] = "1";
   if (body !== undefined) headers["Content-Type"] = "application/json";
+  // `raw` sends a file exactly as it is (used to upload a backup file).
+  if (raw !== undefined) headers["Content-Type"] = "application/octet-stream";
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) headers["X-CSRF-Token"] = getCookie("cg_csrf");
 
   let response;
@@ -34,7 +36,7 @@ export async function api(path, { method = "GET", body, background = false } = {
       method,
       headers,
       credentials: "same-origin",
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: raw !== undefined ? raw : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError("Cannot reach the CyberGuard server. Is it running?", 0, null);
@@ -51,6 +53,10 @@ export async function api(path, { method = "GET", body, background = false } = {
     // A logged-in page whose session expired: send the user to the login page.
     if (response.status === 401 && !path.startsWith("/api/auth/")) {
       window.location.href = "/login";
+    }
+    // An administrator switched on maintenance mode: reload to show the maintenance page.
+    if (response.status === 503 && data && data.maintenance) {
+      window.location.reload();
     }
     const message = (data && data.detail) || `Request failed (${response.status}).`;
     throw new ApiError(message, response.status, data);

@@ -6,7 +6,8 @@ declared with `user: User = Depends(get_current_user)` only runs if the visitor 
 and receives the logged-in user as an argument. This keeps security checks in ONE place.
 """
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, WebSocketException, status
+from starlette.requests import HTTPConnection
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -22,6 +23,18 @@ PASSWORD_CHANGE_PATHS = ("/account", "/api/auth/", "/static/", "/logout")
 
 class PasswordChangeRequired(Exception):
     """Raised for a user with a temporary password; main.py turns it into a redirect or a 403."""
+
+
+# While maintenance mode is on, these still work for everyone, so an administrator can log in.
+MAINTENANCE_OPEN_PATHS = ("/login", "/api/auth/login", "/api/auth/logout", "/logout", "/api/health")
+
+
+class MaintenanceMode(Exception):
+    """Raised for non-administrators while maintenance mode is on; main.py shows the 503 page."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
 
 
 def client_ip(request: Request) -> str:
@@ -78,3 +91,20 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     if not user.is_admin:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrators only.")
     return user
+
+
+def maintenance_gate(connection: HTTPConnection, db: Session = Depends(get_db)) -> None:
+    """Runs before every page, API call and WebSocket (report FR 3.2.8 "maintenance mode").
+
+    While an administrator has maintenance mode on, only administrators get through. Static
+    files (CSS, JavaScript) are served outside the routers, so the 503 page still looks right."""
+    from app.services import settings_service  # local import: avoids an import cycle at startup
+
+    if not settings_service.get(db, "maintenance_mode") or connection.url.path in MAINTENANCE_OPEN_PATHS:
+        return
+    user, _ = user_from_token(db, connection.cookies.get(get_settings().access_cookie_name), touch=False)
+    if user is not None and user.is_admin:
+        return
+    if connection.scope["type"] == "websocket":
+        raise WebSocketException(code=1013, reason="CyberGuard is in maintenance mode.")  # 1013 = try again later
+    raise MaintenanceMode(str(settings_service.get(db, "maintenance_message")))

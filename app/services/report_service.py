@@ -399,8 +399,12 @@ def run_due(session_factory, now: datetime | None = None) -> int:
 
 
 class Scheduler(threading.Thread):
-    """Checks once a minute for scheduled reports that are due. It only runs while CyberGuard runs:
-    a report due while the server was off is made the next time it starts."""
+    """Checks once a minute for scheduled reports that are due, and runs the daily backup and
+    data-retention jobs (services/backup_service.py). It only runs while CyberGuard runs:
+    anything due while the server was off is done the next time it starts."""
+
+    last_tick: float | None = None  # when it last woke up; the Admin Panel health check reads it
+    instance: "Scheduler | None" = None
 
     def __init__(self, session_factory) -> None:
         super().__init__(daemon=True, name="report-scheduler")
@@ -408,10 +412,18 @@ class Scheduler(threading.Thread):
         self.stop_event = threading.Event()
 
     def run(self) -> None:
+        import time
+        from app.services import backup_service
+        Scheduler.instance = self
         while True:
+            Scheduler.last_tick = time.time()
             try:
                 run_due(self.session_factory)
             except Exception:  # noqa: BLE001 - try again next minute
                 logger.exception("Scheduled report failed")
+            try:
+                backup_service.run_daily(self.session_factory)
+            except Exception:  # noqa: BLE001 - try again next minute
+                logger.exception("Daily backup or archiving failed")
             if self.stop_event.wait(60):
                 return

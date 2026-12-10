@@ -3,7 +3,7 @@ Alerting and response (report FR 3.2.6) and the security dashboard's numbers (se
 
 on_detections() is called by the lab's collector after every batch of verdicts:
 - every request the AI flags (anything but Normal) feeds an alert for (source IP, attack type);
-- an open alert seen again within GROUP_MINUTES grows (count, last seen, highest risk) instead of
+- an open alert seen again within the alert grouping time (Admin Panel, 2 minutes by default) grows (count, last seen, highest risk) instead of
   a new alert being created;
 - severity follows the report's bands on the highest risk score: Critical >= 80, High 60-79,
   Medium 40-59, Low < 40;
@@ -27,7 +27,6 @@ from app.models.lab import AttackRun, Detection, NetworkData
 from app.models.user import Role, User, utcnow
 from app.services.audit_service import log_action
 
-GROUP_MINUTES = 2
 
 
 class AlertError(Exception):
@@ -47,6 +46,8 @@ def on_detections(db: Session, pairs: list[tuple[NetworkData, Detection]]) -> li
     if not flagged:
         return []
     now = utcnow()
+    from app.services import settings_service
+    group_minutes = int(settings_service.get(db, "alert_group_minutes"))
     owners = dict(db.execute(select(AttackRun.id, AttackRun.user_id).where(
         AttackRun.id.in_({row.run_id for row, _ in flagged if row.run_id}))).all())
     admins = set(db.scalars(select(User.id).where(User.role == Role.ADMIN, User.is_active.is_(True))))
@@ -59,7 +60,7 @@ def on_detections(db: Session, pairs: list[tuple[NetworkData, Detection]]) -> li
             select(Alert).where(Alert.source_ip == source, Alert.attack_type == detection.label,
                                 Alert.status.in_(AlertStatus.OPEN),
                                 Alert.run_id.is_(None) if row.run_id is None else Alert.run_id == row.run_id,
-                                Alert.last_seen >= row.ts - timedelta(minutes=GROUP_MINUTES))
+                                Alert.last_seen >= row.ts - timedelta(minutes=group_minutes))
             .order_by(Alert.id.desc()))
         if alert is None:
             alert = Alert(run_id=row.run_id, owner_id=owners.get(row.run_id), source_ip=source,

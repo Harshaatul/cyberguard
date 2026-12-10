@@ -8,11 +8,14 @@ and players who have not finished onboarding are sent to /onboarding first.
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
+from sqlalchemy.orm import Session
 
+from app.database import get_db
 from app.dependencies import get_optional_user
 from app.gamification.avatars import AVATARS
 from app.gamification.levels import LEVEL_THRESHOLDS, RANK_TITLES
 from app.models.user import User
+from app.services import session_service
 from app.templating import render
 
 router = APIRouter(include_in_schema=False)
@@ -159,22 +162,30 @@ def reports_page(request: Request, user: User | None = Depends(get_optional_user
     return render(request, "reports/reports.html", user=user, active="reports")
 
 
-@router.get("/account")
-def account(request: Request, user: User | None = Depends(get_optional_user)):
+@router.get("/admin")
+def admin_page(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
         return _to_login(request)
-    from app.config import get_settings
+    if not user.is_admin:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=403, detail="Administrators only.")
+    return render(request, "admin/admin.html", user=user, active="admin")
+
+
+@router.get("/account")
+def account(request: Request, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
+    if user is None:
+        return _to_login(request)
     return render(request, "pages/account.html", user=user, active="account",
-                  idle_minutes=get_settings().session_idle_minutes)
+                  idle_minutes=session_service.idle_minutes(db))
 
 
 @router.get("/login")
-def login_page(request: Request, user: User | None = Depends(get_optional_user)):
+def login_page(request: Request, user: User | None = Depends(get_optional_user), db: Session = Depends(get_db)):
     if user is not None:
         return _redirect("/")
-    from app.config import get_settings
     return render(request, "auth/login.html", expired=request.query_params.get("expired") == "1",
-                  idle_minutes=get_settings().session_idle_minutes)
+                  idle_minutes=session_service.idle_minutes(db))
 
 
 @router.get("/register")

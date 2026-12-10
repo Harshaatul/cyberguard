@@ -30,7 +30,7 @@ from app.schemas.auth import (
 )
 from app.security.csrf import verify_csrf
 from app.security.tokens import create_access_token
-from app.services import auth_service, session_service
+from app.services import auth_service, session_service, settings_service
 from app.services.audit_service import log_action
 from app.services.user_service import to_user_out
 
@@ -62,6 +62,9 @@ def _raise_http(error: auth_service.AuthError) -> None:
 
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(data: RegisterRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    if not settings_service.get(db, "allow_registration"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN,
+                            "New accounts are switched off. Ask your administrator to create one for you.")
     try:
         user = auth_service.register_user(db, data, client_ip(request))
     except auth_service.AuthError as error:
@@ -76,6 +79,8 @@ def login(data: LoginRequest, request: Request, response: Response, db: Session 
         user = auth_service.authenticate(db, data.login, data.password, client_ip(request))
     except auth_service.AuthError as error:
         _raise_http(error)
+    if settings_service.get(db, "maintenance_mode") and not user.is_admin:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(settings_service.get(db, "maintenance_message")))
     _set_login_cookie(response, user, db, request)
     return to_user_out(user)
 
@@ -126,7 +131,7 @@ def change_password(
 @router.get("/sessions")
 def my_sessions(request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     current = getattr(request.state, "session_id", None)
-    return {"idle_minutes": get_settings().session_idle_minutes,
+    return {"idle_minutes": session_service.idle_minutes(db),
             "sessions": [session_service.view(s, current) for s in session_service.active(db, user.id)]}
 
 

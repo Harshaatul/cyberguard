@@ -16,6 +16,8 @@ import secrets
 os.environ.setdefault("SECRET_KEY", secrets.token_urlsafe(48))
 os.environ["DATABASE_URL"] = "sqlite://"  # placeholder; each test swaps in its own database
 os.environ["CG_DISABLE_SCHEDULER"] = "1"   # scheduled reports are tested by calling run_due() directly
+import tempfile  # noqa: E402
+os.environ["CG_LOG_FILE"] = os.path.join(tempfile.mkdtemp(prefix="cg-test-logs-"), "cyberguard.log")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -36,6 +38,20 @@ from app.routers.api.ml import analyze_rate  # noqa: E402
 
 
 TEST_DATABASE_URL = os.environ.get("CG_TEST_DATABASE_URL")
+
+
+@pytest.fixture(autouse=True)
+def _fresh_state(tmp_path, monkeypatch):
+    """Each test: its own backup and archive folders, no remembered settings, no request timings."""
+    from app.services import metrics, settings_service
+    monkeypatch.setenv("CG_BACKUP_DIR", str(tmp_path / "backups"))
+    monkeypatch.setenv("CG_ARCHIVE_DIR", str(tmp_path / "archive"))
+    from app.routers.api.admin import heavy_rate
+    settings_service.clear_cache()
+    metrics.reset()
+    heavy_rate.reset()
+    yield
+    settings_service.clear_cache()
 
 
 @pytest.fixture()

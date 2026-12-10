@@ -19,6 +19,12 @@
     <div class="app-main">
       {% include "partials/topbar.html" %}
       <main class="page" id="main">
+        {% if maintenance_on %}
+        <div class="alert alert--warning maintenance-banner" role="status">
+          <i data-lucide="construction"></i>
+          <span>Maintenance mode is on: only administrators can use CyberGuard right now. <a href="/admin?tab=settings">Turn it off</a> when you are done.</span>
+        </div>
+        {% endif %}
         {% block content %}{% endblock %}
       </main>
     </div>

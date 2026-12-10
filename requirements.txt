@@ -36,6 +36,7 @@ shap==0.51.0                   # SHAP explanations (report 3.2.5); 0.51 is the n
 
 # --- Reports (Phase 6) ---
 reportlab==5.1.3               # PDF export of security reports (report FR 3.2.7)
+psutil==7.2.2                  # memory and CPU on the Admin Panel performance card (report FR 3.2.8)
 
 # Time-zone data. Windows has no built-in time-zone database; streaks need it.
 tzdata==2025.3

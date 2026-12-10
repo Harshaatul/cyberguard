@@ -30,3 +30,20 @@ class AuditLog(Base):
     details_json: Mapped[dict] = mapped_column(JSON, default=dict)
     ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, index=True)
+
+
+class SystemSetting(Base):
+    """Settings an administrator changes on the Admin Panel (report FR 3.2.8 "configuration").
+
+    One row per setting; the value is stored as JSON so it keeps its type (true, 30, "text").
+    Which keys exist, their defaults and limits are defined in services/settings_service.py.
+    Settings that need a restart or contain secrets stay in the .env file instead."""
+
+    __tablename__ = "system_settings"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value_json: Mapped[object] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    updated_by: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )

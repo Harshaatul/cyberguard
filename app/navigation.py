@@ -41,7 +41,7 @@ NAV_ITEMS: tuple[NavItem, ...] = (
     NavItem("leaderboard", "Leaderboard", "medal", "/leaderboard", "Compete", 8),
     NavItem("mentor", "AI Cyber Mentor", "bot", "/mentor", "Assist", 9),
     NavItem("account", "Account & Security", "user", "/account", "Assist", 1),
-    NavItem("admin", "Admin Panel", "settings", "/admin", "Admin", 9, admin_only=True),
+    NavItem("admin", "Admin Panel", "settings", "/admin", "Admin", 6, admin_only=True),
 )
 
 NAV_GROUPS = ("Learn", "Practice", "Operate", "Compete", "Assist", "Admin")

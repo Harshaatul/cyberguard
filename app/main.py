@@ -12,7 +12,7 @@ It contains no business logic itself.
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,13 +21,14 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import BASE_DIR, get_settings
 from app.database import SessionLocal
-from app.dependencies import PasswordChangeRequired
+from app.dependencies import MaintenanceMode, PasswordChangeRequired, maintenance_gate
 from app.academy.content import ContentError, sync_academy
 from app.cgos.machines import MachineError, sync_machines
 from app.gamification.seed import sync_badges
 from app.missions.content import sync_missions
 from app.routers import pages, sandbox_pages
 from app.routers.api import academy as academy_api
+from app.routers.api import admin as admin_api
 from app.routers.api import auth as auth_api
 from app.routers.api import missions as missions_api
 from app.routers.api import alerts as alerts_api
@@ -39,6 +40,7 @@ from app.routers.api import system as system_api
 from app.routers.api import terminal as terminal_api
 from app.routers import ws_terminal
 from app.security.headers import SecurityHeadersMiddleware
+from app.services.metrics import RequestMetricsMiddleware
 from app.templating import render
 
 logger = logging.getLogger("cyberguard")
@@ -53,8 +55,11 @@ ERROR_TEXT = {
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Runs once when the server starts: load content files (badges, lessons, machines) into the database."""
+    from app.logging_setup import setup as setup_logging
     try:
         with SessionLocal() as db:
+            from app.services import settings_service
+            setup_logging(str(settings_service.get(db, "log_level")))
             sync_badges(db)
             sync_academy(db)
             sync_machines(db)
@@ -65,7 +70,9 @@ async def lifespan(_app: FastAPI):
         if not os.environ.get("CG_DISABLE_SCHEDULER"):  # tests switch the background scheduler off
             from app.services.report_service import Scheduler
             Scheduler(SessionLocal).start()
+        logger.info("CyberGuard started")
     except OperationalError:
+        setup_logging()
         logger.warning("Database tables are missing. Run:  alembic upgrade head")
     except ContentError as error:
         logger.error("Academy content problem: %s", error)
@@ -84,9 +91,11 @@ def create_app() -> FastAPI:
         docs_url="/docs" if settings.is_development else None,
         redoc_url=None,
         openapi_url="/openapi.json" if settings.is_development else None,
+        dependencies=[Depends(maintenance_gate)],
     )
 
     app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(RequestMetricsMiddleware)  # outermost: times everything below it
     app.mount("/static", StaticFiles(directory=BASE_DIR / "app" / "static"), name="static")
 
     app.include_router(pages.router)
@@ -102,6 +111,7 @@ def create_app() -> FastAPI:
     app.include_router(ws_terminal.router)
     app.include_router(sandbox_pages.router)
     app.include_router(system_api.router)
+    app.include_router(admin_api.router)
 
     _register_error_handlers(app)
     return app
@@ -118,6 +128,16 @@ def _register_error_handlers(app: FastAPI) -> None:
             return JSONResponse({"detail": "Choose a new password first: your administrator "
                                            "gave you a temporary one."}, status_code=403)
         return RedirectResponse("/account?change=required", status_code=303)
+
+    @app.exception_handler(MaintenanceMode)
+    async def maintenance(request: Request, exc: MaintenanceMode):
+        headers = {"Retry-After": "300"}
+        if _wants_json(request):
+            return JSONResponse({"detail": exc.message, "maintenance": True}, status_code=503, headers=headers)
+        response = render(request, "errors/error.html", status_code=503, code=503,
+                          title="Down for maintenance", text=exc.message, maintenance=True)
+        response.headers.update(headers)
+        return response
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):

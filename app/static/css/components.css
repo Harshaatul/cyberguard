@@ -356,3 +356,4 @@
 /* Shared tag colours */
 .tag--green { color: var(--green-400); background: var(--green-tint); border-color: rgba(52, 211, 153, 0.4); }
 .tag--amber { color: var(--amber-400); background: var(--amber-tint); border-color: rgba(251, 191, 36, 0.4); }
+.maintenance-banner { margin-bottom: var(--space-4); }

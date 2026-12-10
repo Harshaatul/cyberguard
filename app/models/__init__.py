@@ -16,14 +16,14 @@ from app.models.missions import Mission, MissionStep, UserMission, UserMissionSt
 from app.models.lab import AttackRun, Detection, NetworkData
 from app.models.ml import MLDataset, ModelVersion
 from app.models.reports import Report, ReportSchedule
-from app.models.system import AuditLog
+from app.models.system import AuditLog, SystemSetting
 from app.models.user import Role, User, UserProfile, UserSession
 
 __all__ = [
     "Chapter", "Course", "LearningPath", "Lesson", "LessonStep", "Question", "Quiz", "QuizAttempt",
     "UserLessonProgress", "UserStepProgress",
     "OsCommandLog", "OsMachine", "OsSession",
-    "ActivityDay", "AuditLog", "Badge", "Notification", "Role", "User", "UserBadge",
+    "ActivityDay", "AuditLog", "SystemSetting", "Badge", "Notification", "Role", "User", "UserBadge",
     "UserProfile", "UserSession", "XPLedger",
     "Mission", "MissionStep", "UserMission", "UserMissionStep",
     "MLDataset", "ModelVersion",

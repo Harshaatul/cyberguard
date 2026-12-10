@@ -8,6 +8,10 @@
   <div class="error-code mono">ERR_{{ code }}</div>
   <h1>{{ title }}</h1>
   <p class="muted">{{ text }}</p>
+  {% if maintenance %}
+  <a class="btn btn--secondary" href="/login"><i data-lucide="log-in"></i>Administrator login</a>
+  {% else %}
   <a class="btn btn--primary" href="/"><i data-lucide="layout-dashboard"></i>Back to Command Center</a>
+  {% endif %}
 </main>
 {% endblock %}

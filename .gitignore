@@ -20,6 +20,9 @@ ml_models/*.joblib
 ml_models/v*/
 # Practice-site access logs written by the Attack Simulation Lab
 data/logs/
+# Database backups and archives contain password hashes: never commit them
+data/backups/
+data/archive/
 
 # Raw datasets (download them with the scripts instead)
 data/raw/*

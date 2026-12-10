@@ -14,14 +14,14 @@ from app.models.gamification import ActivityDay, Badge, Notification, UserBadge,
 from app.models.missions import Mission, MissionStep, UserMission, UserMissionStep
 from app.models.ml import MLDataset, ModelVersion
 from app.models.system import AuditLog
-from app.models.user import Role, User, UserProfile
+from app.models.user import Role, User, UserProfile, UserSession
 
 __all__ = [
     "Chapter", "Course", "LearningPath", "Lesson", "LessonStep", "Question", "Quiz", "QuizAttempt",
     "UserLessonProgress", "UserStepProgress",
     "OsCommandLog", "OsMachine", "OsSession",
     "ActivityDay", "AuditLog", "Badge", "Notification", "Role", "User", "UserBadge",
-    "UserProfile", "XPLedger",
+    "UserProfile", "UserSession", "XPLedger",
     "Mission", "MissionStep", "UserMission", "UserMissionStep",
     "MLDataset", "ModelVersion",
 ]

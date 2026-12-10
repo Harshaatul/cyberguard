@@ -9,6 +9,7 @@ A token's payload (readable by anyone, but tamper-proof):
     sub  - the user id
     role - trainee or admin
     tv   - token version (changes when the password changes, which kills old tokens)
+    sid  - the session id (see services/session_service.py: 30-minute inactivity timeout)
     iat  - issued at (time)
     exp  - expires at (time)
     jti  - a random unique id for this token
@@ -23,13 +24,14 @@ from app.config import get_settings
 from app.models.user import User
 
 
-def create_access_token(user: User) -> str:
+def create_access_token(user: User, sid: str) -> str:
     settings = get_settings()
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user.id),
         "role": user.role,
         "tv": user.token_version,
+        "sid": sid,
         "iat": now,
         "exp": now + timedelta(minutes=settings.access_token_minutes),
         "jti": secrets.token_hex(8),
@@ -46,7 +48,7 @@ def decode_access_token(token: str) -> dict | None:
             token,
             settings.secret_key,
             algorithms=[settings.jwt_algorithm],
-            options={"require": ["sub", "exp", "iat", "tv"]},
+            options={"require": ["sub", "exp", "iat", "tv", "sid"]},
         )
     except jwt.PyJWTError:
         return None

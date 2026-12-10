@@ -204,7 +204,7 @@ function analyzer(m) {
         el("div", { class: `analyze-verdict is-${r.label}` }, [
           el("span", { class: "result-label" }, "Prediction"),
           el("strong", {}, r.name),
-          el("span", { class: `tag ${riskClass}` }, `Risk: ${r.risk}`),
+          el("span", { class: `tag ${riskClass}` }, `Risk ${r.risk_score}/100 · ${r.risk}`),
           el("span", { class: "mono" }, `${r.confidence_kind}: ${pct(r.confidence)}`),
         ]),
         el("ul", { class: "score-list" }, Object.entries(r.scores).map(([c, p]) => el("li", {}, [

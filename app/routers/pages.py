@@ -22,10 +22,21 @@ def _redirect(url: str) -> RedirectResponse:
     return RedirectResponse(url=url, status_code=303)
 
 
+def _to_login(request: Request) -> RedirectResponse:
+    """Send a logged-out visitor to /login. If the browser still had a login cookie, the session
+    has ended (30 minutes without activity, or signed out elsewhere): say so on the login page."""
+    from app.config import get_settings
+    had_cookie = bool(request.cookies.get(get_settings().access_cookie_name))
+    response = _redirect("/login?expired=1" if had_cookie else "/login")
+    if had_cookie:
+        response.delete_cookie(get_settings().access_cookie_name, path="/")
+    return response
+
+
 @router.get("/")
 def home(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     if not user.profile.onboarding_done:
         return _redirect("/onboarding")
     return render(request, "pages/home.html", user=user, active="home")
@@ -34,7 +45,7 @@ def home(request: Request, user: User | None = Depends(get_optional_user)):
 @router.get("/onboarding")
 def onboarding(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     if user.profile.onboarding_done:
         return _redirect("/")
     ranks = list(zip(range(1, len(RANK_TITLES) + 1), RANK_TITLES, LEVEL_THRESHOLDS))
@@ -44,35 +55,35 @@ def onboarding(request: Request, user: User | None = Depends(get_optional_user))
 @router.get("/academy")
 def academy(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     return render(request, "academy/paths.html", user=user, active="academy")
 
 
 @router.get("/academy/course/{slug}")
 def course(slug: str, request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     return render(request, "academy/course.html", user=user, active="academy", course_slug=slug)
 
 
 @router.get("/academy/lesson/{slug}")
 def lesson(slug: str, request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     return render(request, "academy/lesson.html", user=user, active="academy", lesson_slug=slug)
 
 
 @router.get("/academy/self-check/{chapter}")
 def self_check(chapter: str, request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     return render(request, "academy/quiz.html", user=user, active="academy", chapter_slug=chapter)
 
 
 @router.get("/lab/terminal")
 def terminal(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     if not user.profile.onboarding_done:
         return _redirect("/onboarding")
     return render(request, "lab/terminal.html", user=user, active="terminal")
@@ -81,7 +92,7 @@ def terminal(request: Request, user: User | None = Depends(get_optional_user)):
 @router.get("/missions")
 def missions(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     if not user.profile.onboarding_done:
         return _redirect("/onboarding")
     return render(request, "missions/center.html", user=user, active="missions")
@@ -90,7 +101,7 @@ def missions(request: Request, user: User | None = Depends(get_optional_user)):
 @router.get("/missions/{code}")
 def mission(code: str, request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     if not user.profile.onboarding_done:
         return _redirect("/onboarding")
     return render(request, "missions/mission.html", user=user, active="missions", mission_code=code.upper()[:20])
@@ -99,7 +110,7 @@ def mission(code: str, request: Request, user: User | None = Depends(get_optiona
 @router.get("/intel")
 def intel(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
+        return _to_login(request)
     if not user.profile.onboarding_done:
         return _redirect("/onboarding")
     return render(request, "intel/intel.html", user=user, active="intel")
@@ -108,15 +119,19 @@ def intel(request: Request, user: User | None = Depends(get_optional_user)):
 @router.get("/account")
 def account(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
-        return _redirect("/login")
-    return render(request, "pages/account.html", user=user, active="account")
+        return _to_login(request)
+    from app.config import get_settings
+    return render(request, "pages/account.html", user=user, active="account",
+                  idle_minutes=get_settings().session_idle_minutes)
 
 
 @router.get("/login")
 def login_page(request: Request, user: User | None = Depends(get_optional_user)):
     if user is not None:
         return _redirect("/")
-    return render(request, "auth/login.html")
+    from app.config import get_settings
+    return render(request, "auth/login.html", expired=request.query_params.get("expired") == "1",
+                  idle_minutes=get_settings().session_idle_minutes)
 
 
 @router.get("/register")

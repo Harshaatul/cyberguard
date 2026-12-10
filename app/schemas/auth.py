@@ -105,6 +105,7 @@ class UserOut(BaseModel):
     username: str
     email: str
     role: str
+    must_change_password: bool = False
     created_at: datetime
     profile: ProfileOut
 

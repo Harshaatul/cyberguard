@@ -10,6 +10,8 @@ jinja2==3.1.6                  # HTML templates with a shared layout
 # --- Database ---
 SQLAlchemy==2.1.9              # ORM: Python classes <-> database tables
 alembic==1.20.1                # database migrations (safe schema upgrades)
+PyMySQL==1.2.4                 # MySQL driver (report 3.5.1: MySQL storage); SQLite needs nothing
+cryptography==51.0.1           # MySQL 8 sign-in (caching_sha2_password) needs it
 
 # --- Configuration and security ---
 pydantic-settings==2.16.3      # reads secrets from the .env file

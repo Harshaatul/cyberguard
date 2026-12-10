@@ -3,6 +3,8 @@ Shared test setup (pytest loads this file automatically).
 
 Every test gets:
 - a brand-new temporary SQLite database (so tests never touch your real cyberguard.db),
+  or, when CG_TEST_DATABASE_URL is set, an emptied MySQL test database
+  (e.g. CG_TEST_DATABASE_URL=mysql+pymysql://user:pass@localhost/cyberguard_test),
 - a TestClient that talks to the app without starting a real server,
 - clean rate-limiter memory.
 """
@@ -32,9 +34,14 @@ from app.security.rate_limit import ALL_LIMITERS  # noqa: E402
 from app.routers.api.ml import analyze_rate  # noqa: E402
 
 
+TEST_DATABASE_URL = os.environ.get("CG_TEST_DATABASE_URL")
+
+
 @pytest.fixture()
 def db_session_factory(tmp_path):
-    engine = build_engine(f"sqlite:///{tmp_path / 'test.db'}")
+    engine = build_engine(TEST_DATABASE_URL or f"sqlite:///{tmp_path / 'test.db'}")
+    if TEST_DATABASE_URL:
+        Base.metadata.drop_all(engine)  # a real server keeps tables between tests: start empty
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     with factory() as db:

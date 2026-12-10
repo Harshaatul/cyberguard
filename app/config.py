@@ -36,7 +36,10 @@ class Settings(BaseSettings):
     secret_key: str = Field(..., min_length=32)
 
     database_url: str = f"sqlite:///{BASE_DIR / 'cyberguard.db'}"
+    # A login lasts at most this long (absolute limit)...
     access_token_minutes: int = Field(120, ge=5, le=60 * 24 * 7)
+    # ...and ends earlier after this many minutes without activity (report FR 3.2.1: 30 minutes).
+    session_idle_minutes: int = Field(30, ge=1, le=60 * 24)
     cookie_secure: bool = False
 
     # Fixed values (not read from .env)

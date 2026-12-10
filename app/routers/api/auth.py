@@ -8,6 +8,8 @@ Authentication API: /api/auth/...
 | POST   | /api/auth/logout           | Log out (delete the login cookie)     |
 | GET    | /api/auth/me               | Who am I? (needs login)               |
 | POST   | /api/auth/change-password  | Change password (needs login)         |
+| GET    | /api/auth/sessions         | My open sessions (devices)            |
+| POST   | /api/auth/sessions/end-others | Sign out every other device        |
 
 Every POST here needs the CSRF header (see security/csrf.py).
 """
@@ -28,24 +30,29 @@ from app.schemas.auth import (
 )
 from app.security.csrf import verify_csrf
 from app.security.tokens import create_access_token
-from app.services import auth_service
+from app.services import auth_service, session_service
 from app.services.audit_service import log_action
 from app.services.user_service import to_user_out
 
 router = APIRouter(prefix="/api/auth", tags=["auth"], dependencies=[Depends(verify_csrf)])
 
 
-def _set_login_cookie(response: Response, user: User) -> None:
+def _set_login_cookie(response: Response, user: User, db: Session, request: Request) -> int:
+    """Start a session for this browser and put its token in the cookie. Returns the session id."""
     settings = get_settings()
+    sid = session_service.start_session(db, user, client_ip(request), request.headers.get("user-agent"))
+    session_id = session_service.find(db, sid).id
+    db.commit()
     response.set_cookie(
         key=settings.access_cookie_name,
-        value=create_access_token(user),
+        value=create_access_token(user, sid),
         max_age=settings.access_token_minutes * 60,
         httponly=True,       # JavaScript cannot read it, so an XSS bug cannot steal it
         secure=settings.cookie_secure,  # HTTPS only, when enabled
         samesite="lax",      # not sent on cross-site POSTs (CSRF defence)
         path="/",
     )
+    return session_id
 
 
 def _raise_http(error: auth_service.AuthError) -> None:
@@ -59,7 +66,7 @@ def register(data: RegisterRequest, request: Request, response: Response, db: Se
         user = auth_service.register_user(db, data, client_ip(request))
     except auth_service.AuthError as error:
         _raise_http(error)
-    _set_login_cookie(response, user)
+    _set_login_cookie(response, user, db, request)
     return to_user_out(user)
 
 
@@ -69,7 +76,7 @@ def login(data: LoginRequest, request: Request, response: Response, db: Session 
         user = auth_service.authenticate(db, data.login, data.password, client_ip(request))
     except auth_service.AuthError as error:
         _raise_http(error)
-    _set_login_cookie(response, user)
+    _set_login_cookie(response, user, db, request)
     return to_user_out(user)
 
 
@@ -81,6 +88,9 @@ def logout(
     db: Session = Depends(get_db),
 ):
     if user is not None:
+        session = db.get(session_service.UserSession, request.state.session_id)
+        if session is not None:
+            session_service.end(db, session, "logout")
         log_action(db, "auth.logout", actor_id=user.id, ip=client_ip(request))
         db.commit()
     response.delete_cookie(get_settings().access_cookie_name, path="/")
@@ -106,6 +116,24 @@ def change_password(
         )
     except auth_service.AuthError as error:
         _raise_http(error)
-    # The old token is now invalid; give this browser a fresh one so you stay logged in here.
-    _set_login_cookie(response, user)
+    # Every older token is now invalid: end all sessions, then give this browser a fresh one
+    # so you stay logged in here.
+    session_service.end_all(db, user.id, "password_changed")
+    _set_login_cookie(response, user, db, request)
     return MessageOut(message="Password changed. Other devices have been logged out.")
+
+
+@router.get("/sessions")
+def my_sessions(request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    current = getattr(request.state, "session_id", None)
+    return {"idle_minutes": get_settings().session_idle_minutes,
+            "sessions": [session_service.view(s, current) for s in session_service.active(db, user.id)]}
+
+
+@router.post("/sessions/end-others", response_model=MessageOut)
+def end_other_sessions(request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    ended = session_service.end_all(db, user.id, "revoked", keep_id=request.state.session_id)
+    log_action(db, "auth.sessions.ended_others", actor_id=user.id, ip=client_ip(request),
+               details={"ended": ended})
+    db.commit()
+    return MessageOut(message=f"Signed out {ended} other session{'s' if ended != 1 else ''}.")

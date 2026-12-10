@@ -11,6 +11,12 @@
   </div>
 </div>
 
+{% if user.must_change_password %}
+<div class="alert alert--warning account-force" role="alert">
+  <i data-lucide="triangle-alert"></i><span>Your administrator reset your password. Enter the temporary password as your current password and choose a new one to continue.</span>
+</div>
+{% endif %}
+
 <div class="account-grid">
   <section class="card" aria-label="Account details">
     <div class="card-header"><h2 class="card-title"><i data-lucide="user"></i>Details</h2></div>
@@ -60,6 +66,16 @@
         <span class="spinner" aria-hidden="true"></span><i data-lucide="shield-check"></i><span>Update password</span>
       </button>
     </form>
+  </section>
+
+  <section class="card account-sessions" aria-label="Active sessions">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="monitor-smartphone"></i>Active sessions</h2>
+      <button class="btn btn--ghost btn--sm" type="button" id="end-others" hidden><i data-lucide="log-out"></i><span>Sign out other sessions</span></button>
+    </div>
+    <p class="muted account-note">Each sign-in is a session. A session ends after {{ idle_minutes }} minutes without activity, when you sign out, or when your password changes.</p>
+    <div class="alert alert--success" id="sessions-msg" role="status" hidden><i data-lucide="circle-check"></i><span></span></div>
+    <ul class="session-list" id="session-list" aria-live="polite"><li class="muted">Loading…</li></ul>
   </section>
 </div>
 {% endblock %}

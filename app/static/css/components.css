@@ -105,6 +105,8 @@
 .alert[hidden] { display: none; }
 .alert--error { background: var(--red-tint); border-color: rgba(244, 63, 94, 0.4); color: #ffc2c9; }
 .alert--success { background: var(--green-tint); border-color: rgba(52, 211, 153, 0.4); color: #b4f5dc; }
+.alert--info { background: var(--cyan-tint); border-color: rgba(34, 211, 238, 0.4); color: #bdf3fb; }
+.alert--warning { background: var(--amber-tint); border-color: rgba(251, 191, 36, 0.45); color: #fde7a8; }
 .alert .lucide { margin-top: 2px; }
 
 /* ---------- Tags / chips ---------- */
@@ -350,3 +352,7 @@
 .notif-item span { color: var(--text-2); }
 .notif-item time { display: block; color: var(--text-3); font-size: var(--text-xs); margin-top: 2px; }
 @media (max-width: 420px) { .dropdown-panel--wide { width: calc(100vw - 24px); right: -60px; } }
+
+/* Shared tag colours */
+.tag--green { color: var(--green-400); background: var(--green-tint); border-color: rgba(52, 211, 153, 0.4); }
+.tag--amber { color: var(--amber-400); background: var(--amber-tint); border-color: rgba(251, 191, 36, 0.4); }

@@ -1,7 +1,7 @@
 """
 Database connection.
 
-- `engine`       : the connection to the SQLite file.
+- `engine`       : the connection to the database: SQLite (a file, the default) or MySQL.
 - `SessionLocal` : a factory that creates a new database session (a "conversation" with the DB).
 - `Base`         : every table class (model) inherits from this.
 - `get_db()`     : a FastAPI dependency that gives each request its own session
@@ -22,9 +22,22 @@ class Base(DeclarativeBase):
 
 
 def build_engine(database_url: str) -> Engine:
-    """Create an engine. SQLite needs check_same_thread=False because FastAPI uses threads."""
-    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
-    engine = create_engine(database_url, connect_args=connect_args)
+    """Create an engine.
+
+    SQLite (default):  sqlite:///./cyberguard.db
+    MySQL 8:           mysql+pymysql://USER:PASSWORD@localhost:3306/cyberguard?charset=utf8mb4
+    """
+    if database_url.startswith("sqlite"):
+        # SQLite needs check_same_thread=False because FastAPI uses threads.
+        engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    else:
+        # MySQL closes idle connections after 8 hours: test each connection before use
+        # (pre_ping) and replace connections older than 1 hour (recycle).
+        # READ COMMITTED: every query sees the latest committed data. MySQL's default
+        # (REPEATABLE READ) keeps showing a long-lived connection - like the terminal's
+        # WebSocket - an old snapshot, so it would miss a password change or a disabled account.
+        engine = create_engine(database_url, pool_pre_ping=True, pool_recycle=3600,
+                               isolation_level="READ COMMITTED")
 
     if database_url.startswith("sqlite"):
         @event.listens_for(engine, "connect")

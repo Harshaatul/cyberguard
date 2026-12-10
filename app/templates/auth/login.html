@@ -9,6 +9,11 @@
 </div>
 
 <form id="login-form" novalidate>
+  {% if expired %}
+  <div class="alert alert--info" role="status">
+    <i data-lucide="clock"></i><span>You were signed out: your session ended after {{ idle_minutes }} minutes without activity, or it was ended from another device. Sign in again to continue.</span>
+  </div>
+  {% endif %}
   <div class="alert alert--error" id="form-error" role="alert" hidden>
     <i data-lucide="circle-alert"></i><span></span>
   </div>
@@ -37,6 +42,11 @@
     <i data-lucide="log-in"></i><span>Sign in</span>
   </button>
 </form>
+
+<details class="auth-help">
+  <summary>Forgot your password?</summary>
+  <p>Ask your CyberGuard administrator to reset it. They will give you a temporary password, and you choose a new one the first time you sign in with it. CyberGuard runs locally and sends no email, so there is no reset link.</p>
+</details>
 
 <p class="auth-switch">New to CyberGuard? <a href="/register">Create an account</a></p>
 {% endblock %}

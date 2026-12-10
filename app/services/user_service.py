@@ -14,6 +14,7 @@ def to_user_out(user: User) -> UserOut:
         username=user.username,
         email=user.email,
         role=user.role,
+        must_change_password=user.must_change_password,
         created_at=user.created_at,
         profile=ProfileOut(
             display_name=profile.display_name,

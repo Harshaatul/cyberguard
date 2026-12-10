@@ -19,8 +19,9 @@ form.addEventListener("submit", async (event) => {
   const button = form.querySelector("button[type='submit']");
   setBusy(button, true);
   try {
-    await api("/api/auth/login", { method: "POST", body: { login: login.trim(), password } });
-    window.location.href = "/";
+    const user = await api("/api/auth/login", { method: "POST", body: { login: login.trim(), password } });
+    // A temporary password from an administrator must be replaced before anything else.
+    window.location.href = user.must_change_password ? "/account?change=required" : "/";
   } catch (error) {
     showAlert(errorBox, error.message);
     form.elements.namedItem("password").value = "";

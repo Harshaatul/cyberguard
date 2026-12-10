@@ -32,6 +32,7 @@ from starlette.concurrency import run_in_threadpool
 from app.config import get_settings
 from app.database import get_db
 from app.dependencies import user_from_token
+from app.services import session_service
 from app.models.user import User
 from app.services import terminal_service
 from app.services.terminal_service import TerminalError
@@ -50,10 +51,13 @@ def same_origin(websocket: WebSocket) -> bool:
     return bool(origin) and urlsplit(origin).netloc == websocket.headers.get("host")
 
 
-def _current_user(db: Session, user_id: int, token_version: int) -> User | None:
+def _current_user(db: Session, user_id: int, token_version: int, sid: str | None) -> User | None:
     db.expire_all()  # read fresh data: the account may have changed since the last message
     user = db.get(User, user_id)
     if user is None or not user.is_active or user.token_version != token_version:
+        return None
+    # The login session must still be open; typing a command counts as activity.
+    if session_service.check(db, sid, user.id) is None:
         return None
     return user
 
@@ -65,7 +69,7 @@ async def terminal_socket(websocket: WebSocket, db: Session = Depends(get_db)):
         return
     token = websocket.cookies.get(get_settings().access_cookie_name)
     user, payload = await run_in_threadpool(user_from_token, db, token)
-    if user is None:
+    if user is None or user.must_change_password:
         await websocket.close(code=CLOSE_UNAUTHORISED)
         return
 
@@ -84,6 +88,7 @@ async def terminal_socket(websocket: WebSocket, db: Session = Depends(get_db)):
     await websocket.send_json(ready)
 
     user_id, token_version, expires = user.id, payload.get("tv"), payload.get("exp", 0)
+    sid = payload.get("sid")
     while True:
         message = await websocket.receive()
         if message["type"] == "websocket.disconnect":
@@ -97,7 +102,7 @@ async def terminal_socket(websocket: WebSocket, db: Session = Depends(get_db)):
         if data is None:
             await websocket.send_json({"type": "error", "message": "Bad message."})
             continue
-        user = await run_in_threadpool(_current_user, db, user_id, token_version)
+        user = await run_in_threadpool(_current_user, db, user_id, token_version, sid)
         if user is None:
             await websocket.send_json({"type": "error", "fatal": True, "message": "Please log in again."})
             await websocket.close(code=CLOSE_UNAUTHORISED)

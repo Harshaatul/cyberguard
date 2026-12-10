@@ -14,13 +14,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import BASE_DIR, get_settings
 from app.database import SessionLocal
+from app.dependencies import PasswordChangeRequired
 from app.academy.content import ContentError, sync_academy
 from app.cgos.machines import MachineError, sync_machines
 from app.gamification.seed import sync_badges
@@ -99,6 +100,13 @@ def _wants_json(request: Request) -> bool:
 
 
 def _register_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(PasswordChangeRequired)
+    async def password_change_required(request: Request, _exc: PasswordChangeRequired):
+        if _wants_json(request):
+            return JSONResponse({"detail": "Choose a new password first: your administrator "
+                                           "gave you a temporary one."}, status_code=403)
+        return RedirectResponse("/account?change=required", status_code=303)
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):
         if _wants_json(request):

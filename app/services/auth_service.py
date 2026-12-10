@@ -5,6 +5,8 @@ The router (routers/api/auth.py) only handles HTTP details such as cookies.
 All decisions - is this password right? is this account blocked? - live here.
 """
 
+import secrets
+
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -115,6 +117,29 @@ def change_password(db: Session, user: User, current_password: str, new_password
 
     user.password_hash = hash_password(new_password)
     user.token_version += 1  # every older login token stops working now
+    user.must_change_password = False
     log_action(db, "auth.password.changed", actor_id=user.id, ip=ip)
     db.commit()
     return user
+
+
+def temporary_password() -> str:
+    """A random one-time password that meets the password rules, e.g. Temp-7f3a9c-c41e2b-58."""
+    return f"Temp-{secrets.token_hex(3)}-{secrets.token_hex(3)}-{secrets.randbelow(90) + 10}"
+
+
+def reset_password(db: Session, target: User, actor: User | None, ip: str | None) -> str:
+    """Administrator password reset (report FR 3.2.1). Returns the temporary password, which the
+    administrator passes on in person. The user must replace it at the next login, and every
+    existing session of that user ends now."""
+    from app.services import session_service  # local import: session_service imports models only
+
+    password = temporary_password()
+    target.password_hash = hash_password(password)
+    target.token_version += 1
+    target.must_change_password = True
+    session_service.end_all(db, target.id, "password_reset")
+    log_action(db, "auth.password.reset", actor_id=actor.id if actor else None, ip=ip,
+               target_type="user", target_id=target.id)
+    db.commit()
+    return password

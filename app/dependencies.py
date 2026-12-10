@@ -13,6 +13,15 @@ from app.config import get_settings
 from app.database import get_db
 from app.models.user import User
 from app.security.tokens import decode_access_token
+from app.services import session_service
+
+# While a temporary password is in place, only these paths work (everything else asks the
+# user to choose a new password first).
+PASSWORD_CHANGE_PATHS = ("/account", "/api/auth/", "/static/", "/logout")
+
+
+class PasswordChangeRequired(Exception):
+    """Raised for a user with a temporary password; main.py turns it into a redirect or a 403."""
 
 
 def client_ip(request: Request) -> str:
@@ -20,8 +29,10 @@ def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-def user_from_token(db: Session, token: str | None) -> tuple[User | None, dict | None]:
-    """Check a login token (from the cookie). Returns (user, token payload), or (None, None)."""
+def user_from_token(db: Session, token: str | None, touch: bool = True) -> tuple[User | None, dict | None]:
+    """Check a login token (from the cookie) and its session. Returns (user, payload) or (None, None).
+
+    touch=False checks the session without counting the request as activity."""
     if not token:
         return None, None
     payload = decode_access_token(token)
@@ -35,12 +46,23 @@ def user_from_token(db: Session, token: str | None) -> tuple[User | None, dict |
     # Reject tokens for deleted/disabled users, or issued before the last password change.
     if user is None or not user.is_active or payload.get("tv") != user.token_version:
         return None, None
+    # The session must still be open: not logged out, revoked, or idle for 30 minutes.
+    session = session_service.check(db, payload.get("sid"), user.id, touch=touch)
+    if session is None:
+        return None, None
+    payload["session_id"] = session.id
     return user, payload
 
 
 def get_optional_user(request: Request, db: Session = Depends(get_db)) -> User | None:
     """Return the logged-in user, or None for anonymous visitors."""
-    user, _payload = user_from_token(db, request.cookies.get(get_settings().access_cookie_name))
+    background = request.headers.get("X-CG-Background") == "1"
+    user, payload = user_from_token(db, request.cookies.get(get_settings().access_cookie_name),
+                                    touch=not background)
+    if user is not None:
+        request.state.session_id = payload["session_id"]
+        if user.must_change_password and not request.url.path.startswith(PASSWORD_CHANGE_PATHS):
+            raise PasswordChangeRequired()
     return user
 
 

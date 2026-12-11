@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}CyberGuard Terminal{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="/static/css/terminal.css">
-<link rel="stylesheet" href="/static/css/pages/lab-terminal.css">
+<link rel="stylesheet" href="{{ static }}/css/terminal.css">
+<link rel="stylesheet" href="{{ static }}/css/pages/lab-terminal.css">
 {% endblock %}
 
 {% block content %}
@@ -31,4 +31,4 @@
 </div>
 {% endblock %}
 
-{% block scripts %}<script type="module" src="/static/js/pages/lab-terminal.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ static }}/js/pages/lab-terminal.js"></script>{% endblock %}

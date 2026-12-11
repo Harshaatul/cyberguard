@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Attack Simulation Lab{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="/static/css/pages/intel.css">
-<link rel="stylesheet" href="/static/css/pages/lab.css">
+<link rel="stylesheet" href="{{ static }}/css/pages/intel.css">
+<link rel="stylesheet" href="{{ static }}/css/pages/lab.css">
 {% endblock %}
 
 {% block content %}
 <div id="lab-root" aria-busy="true"><div class="card skeleton skeleton--block"></div></div>
 {% endblock %}
 
-{% block scripts %}<script type="module" src="/static/js/pages/lab-attack.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ static }}/js/pages/lab-attack.js"></script>{% endblock %}

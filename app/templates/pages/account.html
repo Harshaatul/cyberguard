@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Account &amp; Security{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/pages/account.css">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ static }}/css/pages/account.css">{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -80,4 +80,4 @@
 </div>
 {% endblock %}
 
-{% block scripts %}<script type="module" src="/static/js/pages/account.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ static }}/js/pages/account.js"></script>{% endblock %}

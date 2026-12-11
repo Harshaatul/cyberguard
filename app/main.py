@@ -91,7 +91,12 @@ def create_app() -> FastAPI:
 
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestMetricsMiddleware)  # outermost: times everything below it
-    app.mount("/static", StaticFiles(directory=BASE_DIR / "app" / "static"), name="static")
+    # Pages link to /static/v-<version>/... (see templating.ASSET_VERSION). A new version
+    # is a new address, so browsers can never reuse an old copy of our JavaScript or CSS
+    # after an update. Any version is accepted, so an old open tab still loads.
+    static_files = StaticFiles(directory=BASE_DIR / "app" / "static")
+    app.mount("/static/v-{version}", static_files, name="static_versioned")
+    app.mount("/static", static_files, name="static")
 
     app.include_router(pages.router)
     app.include_router(auth_api.router)

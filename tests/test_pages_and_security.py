@@ -61,3 +61,17 @@ def test_static_files_are_revalidated_after_updates(client):
     assert first.status_code == 200 and first.headers["cache-control"] == "no-cache"
     again = client.get("/static/js/pages/dashboard.js", headers={"If-None-Match": first.headers["etag"]})
     assert again.status_code == 304  # unchanged: nothing is downloaded again
+
+
+def test_pages_link_versioned_static_files(client):
+    """A changed JS/CSS file gets a new address, so browsers cannot reuse an old cached copy."""
+    import re
+    from app.templating import ASSET_VERSION
+    html = client.get("/login").text
+    assert f"/static/v-{ASSET_VERSION}/js/pages/login.js" in html
+    assert not re.search(r'(src|href)="/static/(js|css)/', html)  # nothing unversioned left
+    current = client.get(f"/static/v-{ASSET_VERSION}/js/pages/dashboard.js")
+    assert current.status_code == 200 and "renderPlayer" in current.text
+    # A tab opened before an update asks for an older version: it still loads.
+    assert client.get("/static/v-0123456789/js/core/api.js").status_code == 200
+    assert client.get(f"/static/v-{ASSET_VERSION}/js/../../main.py").status_code == 404

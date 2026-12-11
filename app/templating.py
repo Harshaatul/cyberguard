@@ -3,6 +3,8 @@ The shared Jinja2 template engine, plus a helper that adds the data every page n
 (logged-in user, level progress, sidebar menu, unread notifications).
 """
 
+import hashlib
+
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
@@ -15,6 +17,22 @@ from app.models.user import User
 from app.navigation import nav_for
 
 templates = Jinja2Templates(directory=BASE_DIR / "app" / "templates")
+
+
+def _asset_version() -> str:
+    """A short fingerprint of every JS and CSS file. It changes whenever one of them changes."""
+    digest = hashlib.sha1()
+    static = BASE_DIR / "app" / "static"
+    for path in sorted(static.rglob("*")):
+        if path.is_file() and path.suffix in (".js", ".css"):
+            digest.update(path.relative_to(static).as_posix().encode())
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:10]
+
+
+ASSET_VERSION = _asset_version()
+# In templates:  <script src="{{ static }}/js/pages/dashboard.js">
+templates.env.globals["static"] = f"/static/v-{ASSET_VERSION}"
 
 
 def _unread_count(user: User) -> int:

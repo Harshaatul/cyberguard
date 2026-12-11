@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Training Academy{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/pages/academy.css">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ static }}/css/pages/academy.css">{% endblock %}
 
 {% block content %}
 <div class="academy-hero">
@@ -17,4 +17,4 @@
 </div>
 {% endblock %}
 
-{% block scripts %}<script type="module" src="/static/js/pages/academy-paths.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ static }}/js/pages/academy-paths.js"></script>{% endblock %}

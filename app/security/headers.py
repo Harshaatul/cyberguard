@@ -11,6 +11,10 @@ that the Website Security Lab will later teach you to look for:
   (stops "clickjacking").
 - Referrer-Policy: do not leak full URLs to other sites.
 - Permissions-Policy: the app never needs camera, microphone or location.
+
+Static files (JS, CSS) also get "Cache-Control: no-cache". The browser may keep a copy,
+but must ask the server "has this changed?" before using it (a tiny 304 reply if not).
+Without this, after an update a browser can run old JavaScript against the new server.
 """
 
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -48,6 +52,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "SAMEORIGIN"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if request.url.path.startswith("/static/") and "cache-control" not in response.headers:
+            response.headers["Cache-Control"] = "no-cache"
 
         # Make sure every visitor has a CSRF token cookie (see security/csrf.py).
         settings = get_settings()

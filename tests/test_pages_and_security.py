@@ -53,3 +53,11 @@ def test_level_progress():
     assert (p.level, p.xp_into_level, p.xp_for_next) == (2, 120, 450)
     top = progress_for_xp(99999)
     assert top.level == 10 and top.rank_title == "Cyber Legend" and top.percent == 100
+
+
+def test_static_files_are_revalidated_after_updates(client):
+    """After an update the browser must not run old JavaScript from its cache."""
+    first = client.get("/static/js/pages/dashboard.js")
+    assert first.status_code == 200 and first.headers["cache-control"] == "no-cache"
+    again = client.get("/static/js/pages/dashboard.js", headers={"If-None-Match": first.headers["etag"]})
+    assert again.status_code == 304  # unchanged: nothing is downloaded again

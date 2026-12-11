@@ -155,7 +155,7 @@ async function load() {
     const [timeline, events] = await Promise.all([api(`/api/lab/runs/${runId}/timeline`), allEvents()]);
     const p = run.params;
     mount(root, [
-      el("div", { class: "missions-hero" }, [
+      el("div", { class: "page-hero" }, [
         el("div", {}, [el("a", { href: "/lab/attack", class: "back-link" }, [icon("arrow-left"), "Attack Simulation Lab"]),
           el("h1", {}, `#${run.id} ${run.name}`),
           el("p", { class: "muted" }, `${p.intensity} requests/s for ${p.duration} s on ${p.target}${run.attack_type === "ddos" ? ` from ${p.botnet} bots` : ""}${p.background ? ", with shoppers in the background" : ""}. ${run.status} · model v${run.summary?.model_version ?? "–"}${run.user ? ` · by ${run.user}` : ""}.`)]),

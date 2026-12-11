@@ -18,15 +18,12 @@ def lesson(slug):
     return json.loads((ACADEMY_DIR / "lessons" / f"{slug}.json").read_text(encoding="utf-8"))
 
 
-def test_path_three_is_complete_with_a_badge():
+def test_path_three_is_complete():
     catalogue = json.loads((ACADEMY_DIR / "catalogue.json").read_text(encoding="utf-8"))
     web = next(p for p in catalogue["paths"] if p["slug"] == "web-security")
     listed = [slug for chapter in web["course"]["chapters"] for slug in chapter["lessons"]]
     assert listed == list(WEB_LESSONS)
     assert all(not chapter.get("planned") and chapter.get("quiz") for chapter in web["course"]["chapters"])
-    badges = json.loads((ACADEMY_DIR.parent / "badges.json").read_text(encoding="utf-8"))["badges"]
-    badge = next(b for b in badges if b["code"] == web["course"]["badge"])
-    assert badge["criteria_params"] == {"course": web["course"]["slug"]}
 
 
 @pytest.mark.parametrize("slug", WEB_LESSONS)

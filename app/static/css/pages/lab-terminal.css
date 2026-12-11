@@ -82,14 +82,6 @@
 .ch-solved-note { display: flex; gap: 6px; align-items: center; color: var(--green-400); font-size: var(--text-xs); }
 .ch-solved-note .lucide { width: 14px; height: 14px; }
 
-.guide-badges { display: grid; gap: var(--space-3); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line-1); }
-.guide-badge { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--space-3); align-items: center; }
-.guide-badge-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--line-2); color: var(--text-3); }
-.guide-badge-icon .lucide { width: 18px; height: 18px; }
-.guide-badge.is-earned .guide-badge-icon { color: var(--rarity-epic); border-color: rgba(177, 140, 255, 0.5); background: var(--purple-tint); }
-.guide-badge strong { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
-.guide-badge strong span { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-3); font-weight: 400; }
-.guide-badge .progress { margin-top: 6px; }
 
 .cmd-search { margin-bottom: var(--space-3); }
 .cmd-group + .cmd-group { margin-top: var(--space-4); }

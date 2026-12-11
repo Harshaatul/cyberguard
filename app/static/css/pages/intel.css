@@ -3,8 +3,8 @@
 .tag--green { color: var(--green-400); background: var(--green-tint); border-color: rgba(52, 211, 153, 0.4); }
 .tag--amber { color: var(--amber-400); background: var(--amber-tint); border-color: rgba(251, 191, 36, 0.4); }
 
-.intel-hero, .missions-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5); }
-.intel-hero h1, .missions-hero h1 { margin: var(--space-2) 0; }
+.intel-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5); }
+.intel-hero h1 { margin: var(--space-2) 0; }
 .intel-hero p { max-width: 70ch; }
 .intel-model-tags { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
 

@@ -86,7 +86,6 @@ class ChangePasswordRequest(BaseModel):
 
 class ProfileOut(BaseModel):
     display_name: str
-    avatar_key: str
     level: int
     rank_title: str
     total_xp: int
@@ -94,8 +93,6 @@ class ProfileOut(BaseModel):
     xp_for_next: int
     level_percent: int
     coins: int
-    current_streak: int
-    onboarding_done: bool
 
 
 class UserOut(BaseModel):

@@ -2,8 +2,7 @@
 HTML pages.
 
 Pages only render the layout. The data inside them is loaded by JavaScript from the
-JSON API, or passed in from the database here. Logged-out visitors are redirected to /login,
-and players who have not finished onboarding are sent to /onboarding first.
+JSON API, or passed in from the database here. Logged-out visitors are redirected to /login.
 """
 
 from fastapi import APIRouter, Depends, Request
@@ -12,8 +11,6 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_optional_user
-from app.gamification.avatars import AVATARS
-from app.gamification.levels import LEVEL_THRESHOLDS, RANK_TITLES
 from app.models.user import User
 from app.services import session_service
 from app.templating import render
@@ -40,19 +37,7 @@ def _to_login(request: Request) -> RedirectResponse:
 def home(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
         return _to_login(request)
-    if not user.profile.onboarding_done:
-        return _redirect("/onboarding")
     return render(request, "pages/home.html", user=user, active="home")
-
-
-@router.get("/onboarding")
-def onboarding(request: Request, user: User | None = Depends(get_optional_user)):
-    if user is None:
-        return _to_login(request)
-    if user.profile.onboarding_done:
-        return _redirect("/")
-    ranks = list(zip(range(1, len(RANK_TITLES) + 1), RANK_TITLES, LEVEL_THRESHOLDS))
-    return render(request, "pages/onboarding.html", user=user, avatars=AVATARS, ranks=ranks)
 
 
 @router.get("/academy")
@@ -87,35 +72,13 @@ def self_check(chapter: str, request: Request, user: User | None = Depends(get_o
 def terminal(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
         return _to_login(request)
-    if not user.profile.onboarding_done:
-        return _redirect("/onboarding")
     return render(request, "lab/terminal.html", user=user, active="terminal")
-
-
-@router.get("/missions")
-def missions(request: Request, user: User | None = Depends(get_optional_user)):
-    if user is None:
-        return _to_login(request)
-    if not user.profile.onboarding_done:
-        return _redirect("/onboarding")
-    return render(request, "missions/center.html", user=user, active="missions")
-
-
-@router.get("/missions/{code}")
-def mission(code: str, request: Request, user: User | None = Depends(get_optional_user)):
-    if user is None:
-        return _to_login(request)
-    if not user.profile.onboarding_done:
-        return _redirect("/onboarding")
-    return render(request, "missions/mission.html", user=user, active="missions", mission_code=code.upper()[:20])
 
 
 @router.get("/intel")
 def intel(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
         return _to_login(request)
-    if not user.profile.onboarding_done:
-        return _redirect("/onboarding")
     return render(request, "intel/intel.html", user=user, active="intel")
 
 
@@ -123,8 +86,6 @@ def intel(request: Request, user: User | None = Depends(get_optional_user)):
 def attack_lab(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
         return _to_login(request)
-    if not user.profile.onboarding_done:
-        return _redirect("/onboarding")
     return render(request, "lab/attack.html", user=user, active="simulation")
 
 
@@ -139,8 +100,6 @@ def attack_run(run_id: int, request: Request, user: User | None = Depends(get_op
 def website_lab(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
         return _to_login(request)
-    if not user.profile.onboarding_done:
-        return _redirect("/onboarding")
     return render(request, "lab/website.html", user=user, active="website")
 
 
@@ -148,8 +107,6 @@ def website_lab(request: Request, user: User | None = Depends(get_optional_user)
 def security_events(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
         return _to_login(request)
-    if not user.profile.onboarding_done:
-        return _redirect("/onboarding")
     return render(request, "events/events.html", user=user, active="events")
 
 
@@ -157,8 +114,6 @@ def security_events(request: Request, user: User | None = Depends(get_optional_u
 def reports_page(request: Request, user: User | None = Depends(get_optional_user)):
     if user is None:
         return _to_login(request)
-    if not user.profile.onboarding_done:
-        return _redirect("/onboarding")
     return render(request, "reports/reports.html", user=user, active="reports")
 
 

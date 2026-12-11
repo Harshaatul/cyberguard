@@ -1,44 +1,18 @@
 """
-Phase 2 tests: the reward engine, onboarding, streaks, notifications and the dashboard.
+Reward engine tests: the XP ledger, levels and ranks, coins, notifications and the dashboard.
 
 The most important promise: a reward can NEVER be claimed twice.
 """
 
-from datetime import datetime, timedelta, timezone
-
 from sqlalchemy import func, select
 
-from app.gamification.rewards import award, compute_streak, record_activity
-from app.models import ActivityDay, Notification, User, UserBadge, XPLedger
-from tests.conftest import complete_onboarding, csrf_headers, register
+from app.gamification.rewards import award
+from app.models import Notification, User, XPLedger
+from tests.conftest import csrf_headers, register
 
 
 def _user(db):
     return db.scalar(select(User))
-
-
-def test_onboarding_awards_first_login_badge_once(client, db_session_factory):
-    register(client)
-    first = complete_onboarding(client).json()["reward"]
-    assert first["xp"] == 50 and first["coins"] == 10
-    assert first["badges"][0]["code"] == "first-login"
-
-    # Replaying the request (double-click, script, edited JavaScript) pays nothing more.
-    second = complete_onboarding(client, avatar_key="cipher").json()["reward"]
-    assert second["xp"] == 0 and second["badges"] == []
-
-    with db_session_factory() as db:
-        user = _user(db)
-        assert user.profile.total_xp == 50
-        assert user.profile.coins == 10
-        assert user.profile.avatar_key == "cipher"  # the avatar CAN still be changed
-        assert db.scalar(select(func.count()).select_from(UserBadge)) == 1
-        assert db.scalar(select(func.count()).select_from(XPLedger)) == 1
-
-
-def test_unknown_avatar_is_rejected(client):
-    register(client)
-    assert complete_onboarding(client, avatar_key="hacker-cat").status_code == 422
 
 
 def test_ledger_blocks_duplicate_source_keys(client, db_session_factory):
@@ -48,7 +22,8 @@ def test_ledger_blocks_duplicate_source_keys(client, db_session_factory):
         assert award(db, user, "test:once", xp=40, coins=5, reason="test").xp == 40
         assert award(db, user, "test:once", xp=40, coins=5, reason="test").xp == 0
         db.commit()
-        assert user.profile.total_xp == 40
+        assert user.profile.total_xp == 40 and user.profile.coins == 5
+        assert db.scalar(select(func.count()).select_from(XPLedger)) == 1
 
 
 def test_level_up_creates_notification(client, db_session_factory):
@@ -73,49 +48,27 @@ def test_negative_xp_is_refused(client, db_session_factory):
     raise AssertionError("negative XP should raise")
 
 
-def test_streak_counts_consecutive_days_and_pays_milestone(client, db_session_factory):
-    register(client)
-    start = datetime(2026, 11, 10, 6, 0, tzinfo=timezone.utc)
+def _earn(db_session_factory, xp=50, coins=10, key="test:first"):
     with db_session_factory() as db:
-        user = _user(db)
-        for day in range(3):
-            record_activity(db, user, now=start + timedelta(days=day))
+        award(db, _user(db), key, xp=xp, coins=coins, reason="Lesson completed: test")
         db.commit()
-        assert user.profile.current_streak == 3
-        keys = db.scalars(select(XPLedger.source_key)).all()
-        assert "streak:3" in keys  # the 3-day milestone was paid exactly once
-        # A missed day resets the count.
-        today = (start + timedelta(days=4)).date()
-        assert compute_streak(db, user.id, today) == 0
 
 
-def test_streak_uses_local_day_not_utc(client, db_session_factory):
+def test_dashboard_returns_real_data(client, db_session_factory):
     register(client)
-    with db_session_factory() as db:
-        user = _user(db)
-        # 20:00 UTC is 01:30 the next day in India (Asia/Kolkata).
-        record_activity(db, user, now=datetime(2026, 11, 10, 20, 0, tzinfo=timezone.utc))
-        db.commit()
-        day = db.scalar(select(ActivityDay.day))
-        assert day.isoformat() == "2026-11-11"
-
-
-def test_dashboard_returns_real_data(client):
-    register(client)
-    complete_onboarding(client)
+    _earn(db_session_factory)
     data = client.get("/api/dashboard").json()
     player = data["player"]
     assert player["total_xp"] == 50 and player["coins"] == 10
-    assert player["level"] == 1 and player["streak"] == 1
-    assert player["avatar"]["key"] == "netrunner"
+    assert player["level"] == 1
     assert data["weekly_xp"][-1]["xp"] == 50
     assert len(data["weekly_xp"]) == 7
-    assert data["achievements"]["earned_count"] == 1
-    assert data["recent_activity"][0]["reason"] == "Badge earned: First Login"
+    assert data["recent_activity"][0]["reason"] == "Lesson completed: test"
     assert data["leaderboard"][0]["is_you"] is True
-    assert data["modules"]["missions"]["live"] is True
     assert data["modules"]["simulation"]["live"] is True  # the Attack Simulation Lab
-    assert data["modules"]["achievements"]["live"] is False  # still to come
+    # Removed features stay removed.
+    assert "missions" not in data["modules"] and "achievements" not in data["modules"]
+    assert "streak" not in player and "avatar" not in player
 
 
 def test_leaderboard_orders_by_xp(client, db_session_factory):
@@ -131,12 +84,12 @@ def test_leaderboard_orders_by_xp(client, db_session_factory):
     assert board[1]["is_you"] and board[1]["position"] == 2
 
 
-def test_notifications_can_be_read(client):
+def test_notifications_can_be_read(client, db_session_factory):
     register(client)
-    complete_onboarding(client)
+    _earn(db_session_factory, xp=320)  # enough for level 2, which sends a notification
     data = client.get("/api/notifications").json()
     assert data["unread"] >= 1
-    assert data["items"][0]["title"].startswith("Badge earned")
+    assert data["items"][0]["title"] == "Level 2 reached"
     client.post("/api/notifications/read-all", headers=csrf_headers(client))
     assert client.get("/api/notifications").json()["unread"] == 0
 
@@ -148,25 +101,18 @@ def test_there_is_no_endpoint_to_add_xp(client):
         assert response.status_code in (404, 405)
 
 
-def test_onboarded_player_sees_dashboard(client):
+def test_new_player_goes_straight_to_the_dashboard(client):
     register(client)
-    complete_onboarding(client)
-    page = client.get("/")
+    page = client.get("/", follow_redirects=False)
     assert page.status_code == 200
     assert "defender_07" in page.text
-    assert client.get("/onboarding", follow_redirects=False).status_code == 303
+    for removed in ("/onboarding", "/missions", "/api/missions/daily"):
+        assert client.get(removed, follow_redirects=False).status_code == 404
 
 
-def test_api_datetimes_carry_utc_offset(client):
+def test_api_datetimes_carry_utc_offset(client, db_session_factory):
     """SQLite drops time zones; UTCDateTime must put UTC back so browsers show correct times."""
     register(client)
-    complete_onboarding(client)
+    _earn(db_session_factory)
     at = client.get("/api/dashboard").json()["recent_activity"][0]["at"]
     assert at.endswith("+00:00") or at.endswith("Z")
-
-
-def test_dashboard_shows_next_streak_bonus(client):
-    register(client)
-    complete_onboarding(client)
-    streak = client.get("/api/dashboard").json()["next_reward"]["streak"]
-    assert streak == {"days": 3, "xp": 50, "coins": 10, "remaining": 2}

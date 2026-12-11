@@ -65,7 +65,7 @@ async function handleCompletion(step, response) {
   } else if (firstTime && reward && reward.xp) {
     toast(`+${reward.xp} XP${reward.coins ? `, +${reward.coins} coins` : ""}`);
     announceProgress();
-    if (reward.badges.length || reward.leveled_up) await showReward(reward);
+    if (reward.leveled_up) await showReward(reward);
   }
   refreshChrome();
 }
@@ -262,7 +262,7 @@ function renderFinished(courseCompleted) {
       icon("circle-check", "big"),
       el("h2", {}, "Lesson complete"),
       el("p", { class: "muted" }, courseCompleted
-        ? "You finished the whole course. The course badge is in your Achievements."
+        ? "You finished the whole course. Well done!"
         : `You worked through every stage of "${lesson.title}".`),
       el("ul", { class: "block-list" }, lesson.objectives.map((o) => el("li", {}, o))),
       el("div", { class: "lesson-done-actions" }, [

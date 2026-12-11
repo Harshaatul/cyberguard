@@ -42,14 +42,6 @@
         <span class="hud-value" data-hud="coins">{{ user.profile.coins }}</span>
       </div>
     </div>
-
-    <div class="hud-block hud-block--streak">
-      <i data-lucide="flame" class="hud-icon hud-icon--flame"></i>
-      <div class="hud-stack">
-        <span class="hud-label">Streak</span>
-        <span class="hud-value" data-hud="streak">{{ user.profile.current_streak }} {{ "day" if user.profile.current_streak == 1 else "days" }}</span>
-      </div>
-    </div>
   </div>
 
   <div class="topbar-actions">
@@ -71,8 +63,7 @@
 
     <div class="dropdown">
       <button class="user-button" type="button" data-dropdown="user" aria-expanded="false">
-        {% set av = avatar_for(user.profile.avatar_key) %}
-        <span class="avatar avatar--{{ av.key }}"><i data-lucide="{{ av.icon }}"></i></span>
+        <span class="avatar" aria-hidden="true">{{ user.profile.display_name[:1] }}</span>
         <span class="user-meta">
           <span class="user-name">{{ user.profile.display_name }}</span>
           <span class="user-role">{{ "Administrator" if user.is_admin else progress.rank_title }}</span>

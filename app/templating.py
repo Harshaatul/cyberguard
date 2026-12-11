@@ -9,15 +9,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import object_session
 
 from app.config import BASE_DIR
-from app.gamification.avatars import get_avatar
 from app.gamification.levels import progress_for_xp
 from app.models.gamification import Notification
 from app.models.user import User
 from app.navigation import nav_for
 
 templates = Jinja2Templates(directory=BASE_DIR / "app" / "templates")
-# Functions templates can call, e.g. {{ avatar_for(user.profile.avatar_key).icon }}
-templates.env.globals["avatar_for"] = get_avatar
 
 
 def _unread_count(user: User) -> int:

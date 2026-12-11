@@ -13,7 +13,7 @@ Built as a final-year project; the design follows the Stage-I report
 **What is built**
 
 - Secure accounts: Argon2 passwords, login sessions with a 30-minute inactivity timeout, roles (trainee, admin), password reset by an administrator, CSRF protection, rate limiting, security headers, audit log.
-- Training: Training Academy (lessons, sandboxes, quizzes), Mission Center, CyberGuard Terminal, XP, levels, badges and streaks.
+- Training: Training Academy (lessons, sandboxes, quizzes), CyberGuard Terminal, XP, levels, ranks and coins.
 - Attack Simulation Lab: SQL injection, XSS, brute force and DDoS against the local practice shop, with intensity, duration, target and payload settings, pause / resume / stop, history, replay, and CSV / JSON / PCAP export.
 - AI threat detection: Random Forest, Gradient Boosting, LSTM, Transformer and an Autoencoder combined in a weighted ensemble; risk score 0-100 with Critical / High / Medium / Low; SHAP explanations; a benchmark on the public NSL-KDD dataset.
 - Security Events: alerts grouped by source, automatic escalation of critical alerts, acknowledge / escalate / resolve, search and filters, live dashboard.
@@ -98,7 +98,7 @@ The first installs any new packages; the second adds any new database tables wit
 | Switch to MySQL (copies your data) | double-click `setup-mysql.bat` |
 | Which database am I using? | `python -m app.cli db-info` |
 | Back up, restore, archive old data, view logs | Admin Panel in the browser (`/admin`) |
-| Reload badges after editing content/badges.json | restart the server (or `python -m app.gamification.seed`) |
+| Reload lessons after editing content/academy/ | restart the server |
 | Apply new database migrations | `alembic upgrade head` |
 | Build the dataset and train the AI model | double-click `train-model.bat` |
 | List model versions / switch to one | `python -m app.cli ml-list` / `python -m app.cli ml-activate 2` |
@@ -121,17 +121,16 @@ app/
   routers/           pages.py (HTML) and api/ (JSON)
   services/          business logic: auth, sessions, lab, alerts, reports, admin, settings, backups, metrics
   security/          hashing, tokens, CSRF, rate limiting, headers
-  gamification/      reward engine: levels, XP ledger, badges, streaks, events, avatars
+  gamification/      reward engine: XP ledger, levels, ranks and coins
   academy/           content loader and the safe sandboxes (SQLi, XSS, brute force, crypto, passwords)
   cgos/              the CyberGuard Terminal: virtual file system, commands, machines
-  missions/          mission content loader
   ml/                features, dataset, training, deep models, ensemble, SHAP, NSL-KDD benchmark, prediction
   lab/               practice shop (vulnerable on purpose), attack engine, collector, payloads, PCAP export
   simulations/       the traffic simulator (request behaviour for the ML dataset)
   cli.py             server command line: admins and the ML workflow
   templates/         HTML layouts and pages
   static/            css/, js/, fonts/, img/, vendor/
-content/             badges.json, academy/, missions/, ml/sources.json (pinned public data sources)
+content/             academy/ (lessons, quizzes), machines for the terminal, ml/sources.json (pinned public data sources)
 data/                raw/ public lists, processed/ dataset (train-model.bat); logs/, backups/, archive/ (created while running)
 docs/                requirement traceability and Stage-II report notes
 ml_models/           trained model folders (v1, v2, ...), created by train-model.bat

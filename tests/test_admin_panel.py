@@ -18,7 +18,7 @@ from app.models.lab import Detection, NetworkData
 from app.models.system import AuditLog
 from app.models.user import User, utcnow
 from app.services import backup_service, settings_service
-from tests.conftest import complete_onboarding, csrf_headers, register
+from tests.conftest import csrf_headers, register
 
 ADMIN_PASSWORD = "Str0ng-pass-phrase"
 
@@ -30,7 +30,6 @@ def login(client, name, password=ADMIN_PASSWORD):
 
 def make_admin(client, db_session_factory, username="chief", email="chief@example.com"):
     assert register(client, username, email).status_code == 201
-    complete_onboarding(client)
     with db_session_factory() as db:
         db.scalar(select(User).where(User.username == username)).role = "admin"
         db.commit()
@@ -43,7 +42,6 @@ def admin_client(client, db_session_factory):
 
 def test_only_admins_reach_the_admin_panel(client, db_session_factory):
     register(client, "trainee_1", "t1@example.com")
-    complete_onboarding(client)
     assert client.get("/admin").status_code == 403
     for path in ("/api/admin/overview", "/api/admin/users", "/api/admin/settings", "/api/admin/backups",
                  "/api/admin/logs/audit", "/api/admin/logs/app", "/api/admin/models"):
@@ -159,7 +157,6 @@ def test_maintenance_mode_lets_only_admins_in(client, db_session_factory):
     make_admin(client, db_session_factory)
     client.cookies.delete("cg_access")
     register(client, "cadet_2", "c2@example.com")
-    complete_onboarding(client)
     login(client, "chief")
     client.put("/api/admin/settings", json={"values": {"maintenance_mode": True, "maintenance_message": "Back at 5 pm."}},
                headers=csrf_headers(client))
@@ -169,7 +166,7 @@ def test_maintenance_mode_lets_only_admins_in(client, db_session_factory):
     login(client, "cadet_2")
     assert login(client, "cadet_2").status_code == 503
     client.cookies.delete("cg_access")
-    page = client.get("/missions")
+    page = client.get("/academy")
     assert page.status_code == 503 and "Back at 5 pm." in page.text and page.headers["retry-after"] == "300"
     api = client.get("/api/auth/me")
     assert api.status_code == 503 and api.json()["maintenance"] is True

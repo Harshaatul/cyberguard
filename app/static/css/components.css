@@ -152,7 +152,6 @@
   font-family: var(--font-display); font-weight: 700; color: var(--lime-300);
   text-transform: uppercase;
 }
-.avatar--lg { width: 88px; height: 88px; font-size: var(--text-2xl); border-width: 3px; }
 
 /* ---------- Hexagon level badge ---------- */
 .hex {
@@ -231,18 +230,8 @@
    Phase 2 components
    ========================================================================= */
 
-/* ---------- Avatar emblems (one colour pair per avatar key) ---------- */
-.avatar .lucide { width: 55%; height: 55%; color: #fff; }
-.avatar--sentinel  { background: radial-gradient(circle at 30% 25%, #9be33a, #2f5a0b 75%); border-color: var(--lime-400); }
-.avatar--netrunner { background: radial-gradient(circle at 30% 25%, #38bdf8, #0b3a5c 75%); border-color: var(--cyan-400); }
-.avatar--analyst   { background: radial-gradient(circle at 30% 25%, #60a5fa, #172f6b 75%); border-color: #60a5fa; }
-.avatar--cipher    { background: radial-gradient(circle at 30% 25%, #b18cff, #3b1d7a 75%); border-color: var(--purple-400); }
-.avatar--hunter    { background: radial-gradient(circle at 30% 25%, #ff6b78, #6b0f1e 75%); border-color: var(--red-400); }
-.avatar--guardian  { background: radial-gradient(circle at 30% 25%, #34d399, #0b4a35 75%); border-color: var(--green-400); }
-.avatar--oracle    { background: radial-gradient(circle at 30% 25%, #fbbf24, #6b4708 75%); border-color: var(--amber-400); }
-.avatar--ghost     { background: radial-gradient(circle at 30% 25%, #94a3b8, #1e293b 75%); border-color: #94a3b8; }
 .avatar--sm { width: 30px; height: 30px; border-width: 1.5px; }
-.avatar--xl { width: 112px; height: 112px; border-width: 3px; }
+.avatar--xl { width: 112px; height: 112px; border-width: 3px; font-size: var(--text-3xl); }
 
 /* ---------- Layout grid (12 columns) ---------- */
 .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5); }
@@ -251,29 +240,6 @@
 .span-12 { grid-column: span 12; }
 @media (max-width: 1200px) { .span-4, .span-8 { grid-column: span 12; } .span-4.span-md-6 { grid-column: span 6; } }
 @media (max-width: 760px) { .span-4.span-md-6 { grid-column: span 12; } }
-
-/* ---------- Badge hexagon ---------- */
-.badge-hex {
-  --rarity: var(--rarity-common);
-  position: relative; display: grid; place-items: center; flex-shrink: 0;
-  width: 52px; height: 58px;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  background: var(--rarity);
-}
-.badge-hex::before {
-  content: ""; position: absolute; inset: 2px;
-  clip-path: inherit; background: radial-gradient(circle at 50% 30%, #1d2c48, #0b1324 80%);
-}
-.badge-hex .lucide { position: relative; width: 22px; height: 22px; color: var(--rarity); }
-.badge-hex--rare { --rarity: var(--rarity-rare); }
-.badge-hex--epic { --rarity: var(--rarity-epic); }
-.badge-hex--legendary { --rarity: var(--rarity-legendary); }
-.badge-hex--lg { width: 88px; height: 98px; }
-.badge-hex--lg .lucide { width: 36px; height: 36px; }
-.badge-hex--sm { width: 36px; height: 40px; }
-.badge-hex--sm .lucide { width: 16px; height: 16px; }
-.badge-hex.is-locked { --rarity: var(--line-2); }
-.badge-hex.is-locked .lucide { color: var(--text-3); }
 
 /* ---------- Locked / empty module panel ---------- */
 .locked-panel {
@@ -335,10 +301,6 @@
 .reward-total-value { display: block; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700; line-height: 1.1; }
 .reward-total--xp .reward-total-value { color: var(--amber-400); }
 .reward-total--coins .reward-total-value { color: var(--text-1); }
-.reward-badges { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
-.reward-badge { display: flex; align-items: center; gap: var(--space-4); text-align: left; padding: var(--space-3); border-radius: var(--radius-md); background: var(--purple-tint); border: 1px solid rgba(139, 92, 246, 0.35); }
-.reward-badge strong { display: block; font-family: var(--font-display); }
-.reward-badge span { font-size: var(--text-sm); color: var(--text-2); }
 .reward-levelup { margin-bottom: var(--space-5); color: var(--lime-300); font-family: var(--font-display); font-weight: 600; }
 
 /* ---------- Notifications dropdown ---------- */
@@ -357,3 +319,10 @@
 .tag--green { color: var(--green-400); background: var(--green-tint); border-color: rgba(52, 211, 153, 0.4); }
 .tag--amber { color: var(--amber-400); background: var(--amber-tint); border-color: rgba(251, 191, 36, 0.4); }
 .maintenance-banner { margin-bottom: var(--space-4); }
+
+/* ---------- Page header with a title on the left and small stats on the right ---------- */
+.page-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); flex-wrap: wrap; }
+.page-hero h1 { margin: var(--space-2) 0; }
+.page-hero p { max-width: 64ch; }
+.page-hero .stat { min-width: 150px; padding: var(--space-3) var(--space-4); }
+.page-hero .stat-value { font-size: var(--text-xl); }

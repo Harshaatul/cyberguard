@@ -15,16 +15,6 @@ def test_login_and_register_pages_render(client):
     assert "Create your account" in client.get("/register").text
 
 
-def test_new_player_is_sent_to_onboarding_first(client):
-    register(client)
-    response = client.get("/", follow_redirects=False)
-    assert response.status_code == 303
-    assert response.headers["location"] == "/onboarding"
-    page = client.get("/onboarding")
-    assert "Welcome to CyberGuard" in page.text
-    assert "Cyber Rookie" in page.text
-
-
 def test_admin_menu_hidden_from_trainees(client):
     register(client)
     assert "Admin Panel" not in client.get("/").text

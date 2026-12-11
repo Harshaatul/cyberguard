@@ -43,7 +43,7 @@ function header(m) {
   const intro = isEnsemble(m)
     ? "Four models (Random Forest, Gradient Boosting, LSTM and Transformer) vote on each web request: Normal, SQL Injection, XSS, Brute Force or DDoS. An Autoencoder trained on normal traffic flags anything unlike normal as Other / Unknown. These are their real results on data they never saw during training."
     : "A Random Forest classifies each web request as Normal, SQL Injection, XSS, Brute Force or DDoS. These are its real results on data it never saw during training.";
-  return el("div", { class: "missions-hero intel-hero" }, [
+  return el("div", { class: "page-hero intel-hero" }, [
     el("div", {}, [el("span", { class: "eyebrow" }, "Operate"), el("h1", {}, "AI Threat Intelligence"),
       el("p", { class: "muted" }, intro)]),
     el("div", { class: "intel-model-tags" }, [
@@ -329,7 +329,7 @@ function notReady(reason) {
     ? "A model version is registered, but its file is missing from ml_models. Train it again."
     : "No model has been trained on this computer yet.";
   return el("div", {}, [
-    el("div", { class: "missions-hero" }, [el("div", {}, [el("span", { class: "eyebrow" }, "Operate"), el("h1", {}, "AI Threat Intelligence")])]),
+    el("div", { class: "page-hero" }, [el("div", {}, [el("span", { class: "eyebrow" }, "Operate"), el("h1", {}, "AI Threat Intelligence")])]),
     el("div", { class: "card locked-panel intel-empty" }, [icon("brain-circuit"), el("strong", {}, "No model yet"), el("p", {}, text),
       el("p", {}, ["On the server, double-click ", el("code", {}, "train-model.bat"), " in the CyberGuard folder. It downloads the public data, asks you to approve it, and trains the model (a few minutes). Then reload this page."])]),
   ]);

@@ -11,8 +11,7 @@ from app.models.academy import (
     UserLessonProgress, UserStepProgress,
 )
 from app.models.cgos import OsCommandLog, OsMachine, OsSession
-from app.models.gamification import ActivityDay, Badge, Notification, UserBadge, XPLedger
-from app.models.missions import Mission, MissionStep, UserMission, UserMissionStep
+from app.models.gamification import Notification, XPLedger
 from app.models.lab import AttackRun, Detection, NetworkData
 from app.models.ml import MLDataset, ModelVersion
 from app.models.reports import Report, ReportSchedule
@@ -23,9 +22,8 @@ __all__ = [
     "Chapter", "Course", "LearningPath", "Lesson", "LessonStep", "Question", "Quiz", "QuizAttempt",
     "UserLessonProgress", "UserStepProgress",
     "OsCommandLog", "OsMachine", "OsSession",
-    "ActivityDay", "AuditLog", "SystemSetting", "Badge", "Notification", "Role", "User", "UserBadge",
+    "AuditLog", "SystemSetting", "Notification", "Role", "User",
     "UserProfile", "UserSession", "XPLedger",
-    "Mission", "MissionStep", "UserMission", "UserMissionStep",
     "MLDataset", "ModelVersion",
     "AttackRun", "Detection", "NetworkData", "Alert", "Report", "ReportSchedule",
 ]

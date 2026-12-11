@@ -26,33 +26,12 @@
 .player-next { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--text-2); }
 .player-next strong { color: var(--purple-400); }
 
-.stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin-top: auto; }
+.stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: auto; }
 .stat-head { display: flex; align-items: center; justify-content: space-between; }
 .stat-head .lucide { width: 16px; height: 16px; }
 .stat-value--coin, .icon--coin { color: var(--amber-400); }
-.icon--flame { color: #fb923c; }
 .icon--xp { color: var(--lime-400); }
-.icon--badge { color: var(--purple-400); }
 .stat-sub { font-size: var(--text-xs); color: var(--text-3); }
-
-/* ---------- Next reward ---------- */
-.reward-card {
-  background: radial-gradient(360px 240px at 80% 0%, rgba(139, 92, 246, 0.24), transparent 70%), var(--surface-1);
-  border-color: rgba(139, 92, 246, 0.35);
-}
-.reward-card .eyebrow { color: var(--purple-400); }
-.reward-level { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; margin: var(--space-2) 0 var(--space-1); }
-.reward-sub { color: var(--text-2); font-size: var(--text-sm); margin-bottom: var(--space-3); }
-.progress--purple .progress-fill { background: linear-gradient(90deg, var(--purple-500), var(--purple-400)); }
-.reward-divider { height: 1px; background: var(--line-1); margin: var(--space-5) 0; }
-.next-badge { display: flex; gap: var(--space-4); align-items: center; }
-.next-badge strong { display: block; font-family: var(--font-display); }
-.next-badge p { font-size: var(--text-sm); color: var(--text-2); }
-.streak-flame {
-  display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px;
-  background: rgba(251, 146, 60, 0.12); border: 1px solid rgba(251, 146, 60, 0.35); color: #fb923c;
-}
-.streak-flame .lucide { width: 24px; height: 24px; }
 
 /* ---------- Learning path track ---------- */
 .path-track {
@@ -90,7 +69,7 @@
 .lb-row { display: grid; grid-template-columns: 28px 30px 1fr auto; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm); border: 1px solid transparent; }
 .lb-row + .lb-row { margin-top: 2px; }
 .lb-pos { font-family: var(--font-display); font-weight: 700; color: var(--text-3); text-align: center; }
-.lb-row:nth-child(1) .lb-pos { color: var(--rarity-legendary); }
+.lb-row:nth-child(1) .lb-pos { color: var(--amber-400); }
 .lb-row:nth-child(2) .lb-pos { color: #cbd5e1; }
 .lb-row:nth-child(3) .lb-pos { color: #d6a06b; }
 .lb-name { display: grid; min-width: 0; }
@@ -105,16 +84,9 @@
 /* ---------- Activity ---------- */
 .activity-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--amber-tint); color: var(--amber-400); flex-shrink: 0; }
 .activity-icon .lucide { width: 15px; height: 15px; }
-.activity-icon--badge { background: var(--purple-tint); color: var(--purple-400); }
-.activity-icon--streak { background: rgba(251, 146, 60, 0.14); color: #fb923c; }
 .amounts { display: grid; justify-items: end; gap: 2px; flex-shrink: 0; }
 
 /* ---------- Achievements ---------- */
-.achv-progress { margin-bottom: var(--space-4); }
-.achv-earned { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
-.achv-chip { display: grid; justify-items: center; gap: 4px; width: 76px; text-align: center; font-size: var(--text-xs); color: var(--text-2); }
-.achv-next-title { margin-bottom: var(--space-2); }
-.achv-next .list-row { padding-left: var(--space-2); }
 .mini-progress { display: flex; align-items: center; gap: var(--space-2); margin-top: 4px; }
 .mini-progress .progress { flex: 1; height: 5px; }
 

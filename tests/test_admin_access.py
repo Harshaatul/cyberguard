@@ -8,7 +8,7 @@ from sqlalchemy import select
 from app import cli
 from app.models.academy import LessonStep
 from app.models.user import Role, User
-from tests.conftest import complete_onboarding, csrf_headers, register
+from tests.conftest import csrf_headers, register
 
 
 @pytest.fixture()
@@ -48,7 +48,6 @@ def test_registering_on_the_website_never_makes_an_admin(client, db_session_fact
 
 def test_admin_opens_locked_lessons_and_skips_steps(cli_db, client):
     register(client)
-    complete_onboarding(client)
     assert client.get("/api/academy/lessons/brute-force").status_code == 403  # trainee: locked
 
     assert cli.main(["promote", "defender_07"]) == 0

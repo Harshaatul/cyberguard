@@ -17,7 +17,7 @@ from app.ml.features import FEATURES, QUIET_VISITOR, extract, payload_features
 from app.models.ml import MLDataset, ModelVersion
 from app.services import ml_service
 from app.simulations.traffic import CLASSES, TRICKY_BENIGN, Vocabulary, observation
-from tests.conftest import complete_onboarding, csrf_headers, register
+from tests.conftest import csrf_headers, register
 
 SQLI = ["' OR 1=1--", "1' UNION SELECT username, password FROM users--", "admin'--", "1 AND SLEEP(5)#",
         "' OR 'a'='a", "1; DROP TABLE users--", "' UNION SELECT NULL,NULL--", "1' AND 1=CONVERT(int,@@version)--"]
@@ -170,7 +170,6 @@ def tiny_model(tmp_path, db_session_factory):
 
 def signed_in(client):
     register(client)
-    complete_onboarding(client)
     return client
 
 

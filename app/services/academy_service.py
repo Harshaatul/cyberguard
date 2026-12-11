@@ -22,7 +22,7 @@ Verifying a step (check_type)
 Rewards (all through gamification.rewards.award, so each is paid once)
 - step:<lesson>:<key>   per verified step      (10 XP, or more for practical challenges)
 - lesson:<slug>         when every step is done (50 XP, 10 coins)
-- course:<slug>         when every lesson is done (200 XP, 50 coins) + the course badge
+- course:<slug>         when every lesson is done (200 XP, 50 coins)
 - quiz:<chapter>:pass / :perfect  for optional self-checks
 """
 
@@ -32,9 +32,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-import app.gamification.badges  # noqa: F401  (registers badge rules)
 from app.academy.sandboxes import SANDBOXES
-from app.gamification.events import emit
 from app.gamification.rewards import RewardSummary, award
 from app.models.academy import (
     Chapter, Course, LearningPath, Lesson, LessonStep, Quiz, QuizAttempt,
@@ -177,7 +175,7 @@ def catalogue(db: Session, user: User) -> list[dict]:
             courses.append({
                 "slug": course.slug, "title": course.title, "description": course.description,
                 "difficulty": course.difficulty, "xp_reward": course.xp_reward,
-                "badge": course.badge_code, "chapters": chapters,
+                "chapters": chapters,
                 "lessons_total": total, "lessons_written": len(ordered), "lessons_completed": completed,
                 "percent": round(100 * completed / total) if total else 0,
                 "complete": course_is_complete(course, done), "next_lesson": next_lesson,
@@ -262,8 +260,6 @@ def _complete_step(db: Session, user: User, step: LessonStep) -> dict:
     if newly_completed and (step.xp_reward or step.coin_reward):
         summary.merge(award(db, user, f"step:{lesson.slug}:{step.key}", xp=step.xp_reward,
                             coins=step.coin_reward, reason=f"{lesson.title}: {step.title}"))
-    if newly_completed:
-        summary.merge(emit(db, user, "step.completed", step=step))
 
     progress = _ensure_progress(db, user, lesson)
     progress.current_step = min(step.order + 1, len(lesson.steps) - 1)
@@ -276,7 +272,6 @@ def _complete_step(db: Session, user: User, step: LessonStep) -> dict:
         lesson_completed = True
         summary.merge(award(db, user, f"lesson:{lesson.slug}", xp=lesson.xp_reward,
                             coins=lesson.coin_reward, reason=f"Lesson completed: {lesson.title}"))
-        summary.merge(emit(db, user, "lesson.completed", lesson=lesson))
 
         course = lesson.chapter.course
         db.flush()
@@ -284,7 +279,6 @@ def _complete_step(db: Session, user: User, step: LessonStep) -> dict:
             course_completed = True
             summary.merge(award(db, user, f"course:{course.slug}", xp=course.xp_reward,
                                 coins=course.coin_reward, reason=f"Course completed: {course.title}"))
-            summary.merge(emit(db, user, "course.completed", course=course))
 
     db.commit()
     return {"step_completed": True, "lesson_completed": lesson_completed,
@@ -400,9 +394,6 @@ def submit_quiz(db: Session, user: User, chapter_slug: str, answers: dict) -> di
     if score == 100:
         summary.merge(award(db, user, f"quiz:{chapter_slug}:perfect", xp=20,
                             reason=f"Perfect self-check: {quiz.title}"))
-        db.flush()
-        summary.merge(emit(db, user, "quiz.perfect", quiz=quiz))
-    summary.merge(emit(db, user, "quiz.submitted", quiz=quiz, score=score))
     db.commit()
     return {"score": score, "passed": passed, "pass_mark": quiz.pass_mark,
             "results": marked, "reward": summary.to_dict()}

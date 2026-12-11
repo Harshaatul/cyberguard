@@ -238,7 +238,7 @@ function load() {
     .map(([v, t]) => el("option", { value: v, selected: v === minutes }, t)));
   range.addEventListener("change", () => { minutes = Number(range.value); if (chart) { chart.destroy(); chart = null; } refresh(); });
   mount(root, [
-    el("div", { class: "missions-hero" }, [
+    el("div", { class: "page-hero" }, [
       el("div", {}, [el("span", { class: "eyebrow" }, "Operate"), el("h1", {}, "Security Events"),
         el("p", { class: "muted" }, "Every request the AI flags becomes an alert, grouped by source and attack. Critical alerts are escalated to administrators automatically. Responses are advice: CyberGuard never blocks or changes anything by itself.")]),
       el("div", { class: "lab-status" }, [range]),

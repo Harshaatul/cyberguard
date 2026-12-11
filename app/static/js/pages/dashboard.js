@@ -6,12 +6,12 @@
 import { api } from "../core/api.js";
 import { el, formatNumber, icon, mount, timeAgo } from "../core/dom.js";
 import { applyProgressBars, refreshIcons } from "../core/ui.js";
-import { periodicCard, resetsIn } from "../components/missions.js";
 
 const $ = (selector) => document.querySelector(selector);
 
-function avatarNode(avatar, size = "") {
-  return el("span", { class: `avatar avatar--${avatar.key} ${size}`.trim(), title: avatar.name }, icon(avatar.icon));
+// A plain circle with the first letter of the player's name.
+function avatarNode(name, size = "") {
+  return el("span", { class: `avatar ${size}`.trim(), "aria-hidden": "true" }, (name || "?").slice(0, 1));
 }
 
 function progressBar(percent, variant = "") {
@@ -28,12 +28,12 @@ function statTile(label, value, iconName, iconClass, sub) {
   ]);
 }
 
-function renderPlayer({ player, achievements }) {
+function renderPlayer({ player }) {
   const card = $("#player-card");
   const xpText = player.xp_for_next ? `${player.xp_into_level} / ${player.xp_for_next} XP` : "Max level";
   mount(card, [
     el("div", { class: "player-head" }, [
-      avatarNode(player.avatar, "avatar--xl"),
+      avatarNode(player.display_name, "avatar--xl"),
       el("div", { class: "player-id" }, [
         el("div", { class: "player-name" }, player.display_name),
         el("div", { class: "player-tags" }, [
@@ -56,46 +56,7 @@ function renderPlayer({ player, achievements }) {
     el("div", { class: "stat-row" }, [
       statTile("Total XP", formatNumber(player.total_xp), "zap", "icon--xp"),
       statTile("Coins", formatNumber(player.coins), "coins", "icon--coin"),
-      statTile("Day streak", String(player.streak), "flame", "icon--flame", `Best: ${player.longest_streak}`),
-      statTile("Badges", `${achievements.earned_count}/${achievements.total}`, "award", "icon--badge"),
     ]),
-  ]);
-}
-
-function renderNextReward({ next_reward: reward, player }) {
-  const card = $("#next-reward");
-  const badge = reward.badge;
-  mount(card, [
-    el("span", { class: "eyebrow" }, "Next reward"),
-    reward.level
-      ? el("div", {}, [
-        el("div", { class: "reward-level" }, `Level ${reward.level} · ${reward.rank_title}`),
-        el("p", { class: "reward-sub" }, `${formatNumber(reward.xp_needed)} XP to go`),
-        progressBar(player.level_percent, "progress--purple"),
-      ])
-      : el("div", { class: "reward-level" }, "Maximum rank reached"),
-    el("div", { class: "reward-divider" }),
-    badge
-      ? el("div", { class: "next-badge" }, [
-        el("div", { class: `badge-hex badge-hex--${badge.rarity} is-locked` }, icon(badge.icon)),
-        el("div", {}, [
-          el("span", { class: "hud-label" }, "Next badge"),
-          el("strong", {}, badge.name),
-          el("p", {}, badge.description),
-        ]),
-      ])
-      : el("p", { class: "muted" }, "Every badge earned. Impressive."),
-    reward.streak ? el("div", { class: "reward-divider" }) : null,
-    reward.streak
-      ? el("div", { class: "next-badge" }, [
-        el("span", { class: "streak-flame" }, icon("flame")),
-        el("div", {}, [
-          el("span", { class: "hud-label" }, "Streak bonus"),
-          el("strong", {}, `${reward.streak.days}-day streak: +${reward.streak.xp} XP, +${reward.streak.coins} coins`),
-          el("p", {}, `Train on ${reward.streak.remaining} more day${reward.streak.remaining === 1 ? "" : "s"} in a row.`),
-        ]),
-      ])
-      : null,
   ]);
 }
 
@@ -159,7 +120,7 @@ function renderLeaderboard({ leaderboard }) {
       ? el("div", { class: "lb-gap" }, "···") : null;
     return [gap, el("div", { class: `lb-row${row.is_you ? " is-you" : ""}` }, [
       el("span", { class: "lb-pos" }, String(row.position)),
-      avatarNode(row.avatar, "avatar--sm"),
+      avatarNode(row.name, "avatar--sm"),
       el("span", { class: "lb-name" }, [
         el("strong", {}, row.is_you ? `${row.name} (you)` : row.name),
         el("span", {}, `Level ${row.level}`),
@@ -196,8 +157,6 @@ function renderAcademy({ academy }) {
 }
 
 function activityKind(reason) {
-  if (reason.startsWith("Badge")) return ["award", "activity-icon--badge"];
-  if (reason.includes("streak")) return ["flame", "activity-icon--streak"];
   if (reason.startsWith("Lesson") || reason.startsWith("Course")) return ["graduation-cap", ""];
   return ["zap", ""];
 }
@@ -224,60 +183,14 @@ function renderActivity({ recent_activity: items }) {
   })));
 }
 
-function renderAchievements({ achievements }) {
-  $("#badge-count").textContent = `${achievements.earned_count} / ${achievements.total}`;
-  const percent = Math.round((100 * achievements.earned_count) / Math.max(1, achievements.total));
-  mount($("#achievements .achievements-body"), [
-    el("div", { class: "achv-progress" }, progressBar(percent, "progress--purple")),
-    achievements.recent.length
-      ? el("div", { class: "achv-earned" }, achievements.recent.map((badge) =>
-        el("div", { class: "achv-chip", title: badge.description }, [
-          el("div", { class: `badge-hex badge-hex--${badge.rarity}` }, icon(badge.icon)),
-          badge.name,
-        ])))
-      : el("p", { class: "muted" }, "No badges yet. Finish onboarding to earn your first."),
-    el("div", { class: "hud-label achv-next-title" }, "Up next"),
-    el("ul", { class: "list achv-next" }, achievements.next.map((badge) => el("li", { class: "list-row" }, [
-      el("div", { class: `badge-hex badge-hex--sm badge-hex--${badge.rarity} is-locked` }, icon(badge.icon)),
-      el("div", { class: "list-main" }, [
-        el("div", { class: "list-title" }, badge.name),
-        badge.progress
-          ? el("div", { class: "mini-progress" }, [
-            progressBar(Math.round((100 * badge.progress.current) / badge.progress.target)),
-            el("span", { class: "list-sub" }, `${badge.progress.current}/${badge.progress.target}`),
-          ])
-          : el("div", { class: "list-sub" }, badge.description),
-      ]),
-      el("span", { class: "xp-chip" }, `+${badge.xp_reward} XP`),
-    ]))),
-  ]);
-}
-
-async function loadDaily() {
-  const body = $("#daily-card .daily-body");
-  try {
-    const daily = await api("/api/missions/daily");
-    $("#daily-resets").textContent = resetsIn(daily.resets);
-    mount(body, daily.items.length ? el("div", { class: "periodic-list" }, daily.items.map(periodicCard))
-      : el("p", { class: "muted" }, "Nothing left to do today. See you tomorrow."));
-    applyProgressBars(body);
-  } catch (error) {
-    mount(body, el("p", { class: "muted" }, error.message));
-  }
-  refreshIcons();
-}
-
 async function load() {
-  loadDaily();
   try {
     const data = await api("/api/dashboard");
     renderPlayer(data);
-    renderNextReward(data);
     renderAcademy(data);
     renderWeeklyChart(data);
     renderLeaderboard(data);
     renderActivity(data);
-    renderAchievements(data);
     document.querySelectorAll("[aria-busy]").forEach((node) => node.setAttribute("aria-busy", "false"));
     refreshIcons();
     applyProgressBars();

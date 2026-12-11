@@ -11,12 +11,11 @@ from app.cli import main as cli
 from app.ml.predict import risk_level, risk_score
 from app.models.user import User, UserSession
 from app.services import session_service
-from tests.conftest import complete_onboarding, csrf_headers, register
+from tests.conftest import csrf_headers, register
 
 
 def signed_in(client):
     register(client)
-    complete_onboarding(client)
     return client
 
 

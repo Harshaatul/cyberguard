@@ -124,7 +124,7 @@ Built because the project needed them, not because the report asked for them:
 - **Safety backup before every restore**, and restores refused when the backup comes from a different database version.
 - **Self-protection rules** for administrators: no self-demotion or self-deletion, and at least one active administrator always remains.
 - **Request timing** with p50 / p95 / p99 on the Admin Panel.
-- **Gamified training:** Training Academy, Mission Center, CyberGuard Terminal, XP, levels and badges. This supports the report's teaching motivation (section 1.2).
+- **Gamified training:** Training Academy, CyberGuard Terminal, XP, levels and ranks. This supports the report's teaching motivation (section 1.2). (A Mission Center, badges, daily streaks and avatars were built earlier and then removed in December 2026 to keep the project close to the reported scope.)
 
 ## 4. Not built yet (candidates for future work)
 
@@ -160,6 +160,6 @@ Built because the project needed them, not because the report asked for them:
 **Performance**
 - Pages and API calls: 4-67 ms (all well under the report's 2 s and 10 s targets).
 - Memory: about 1-1.5 GB with all models loaded (target: under 2 GB).
-- Automated tests: 221, passing on SQLite and MariaDB.
+- Automated tests: 203, passing on SQLite and MariaDB.
 
 **Wording for the report:** the 79.3% NSL-KDD figure is typical for that test set, because KDDTest+ deliberately contains attack types that are absent from the training set. It shows that the method also works on a recognised public dataset; it is not the main result.

@@ -13,7 +13,7 @@ from app.models.lab import AttackRun, Detection, NetworkData
 from app.models.reports import Report, ReportSchedule
 from app.models.user import User, utcnow
 from app.services import report_service
-from tests.conftest import complete_onboarding, csrf_headers, register
+from tests.conftest import csrf_headers, register
 
 
 def seed(db_session_factory):
@@ -42,7 +42,6 @@ def post(client, path, body):
 
 def test_generate_and_download_every_format(client, db_session_factory):
     register(client)
-    complete_onboarding(client)
     seed(db_session_factory)
     created = post(client, "/api/reports", {"kind": "weekly"})
     assert created.status_code == 201, created.text
@@ -67,7 +66,6 @@ def test_generate_and_download_every_format(client, db_session_factory):
 
 def test_scope_and_validation(client, db_session_factory):
     register(client)
-    complete_onboarding(client)
     assert post(client, "/api/reports", {"kind": "weekly", "scope": "all"}).status_code == 403  # not an admin
     assert post(client, "/api/reports", {"kind": "yearly"}).status_code == 422
     now = utcnow()
@@ -82,13 +80,11 @@ def test_scope_and_validation(client, db_session_factory):
     client.cookies.clear()
     client.get("/login")
     register(client, username="someone_else", email="else@example.com")
-    complete_onboarding(client)
     assert client.get(f"/api/reports/{ok.json()['id']}").status_code == 404
 
 
 def test_scheduled_reports_are_made_and_announced(client, db_session_factory):
     register(client)
-    complete_onboarding(client)
     created = post(client, "/api/reports/schedules", {"kind": "daily", "hour": 9})
     assert created.status_code == 201
     with db_session_factory() as db:

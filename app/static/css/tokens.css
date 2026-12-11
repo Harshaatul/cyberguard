@@ -70,11 +70,6 @@
   --chart-bar-today: #a9e63e;
   --chart-grid: rgba(163, 179, 204, 0.10);
 
-  /* Badge rarity colours */
-  --rarity-common: #7dd3fc;
-  --rarity-rare: #60a5fa;
-  --rarity-epic: #b18cff;
-  --rarity-legendary: #fbbf24;
 
   /* ---- Typography ---- */
   --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;

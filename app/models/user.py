@@ -5,7 +5,7 @@ User accounts and player profiles.
 `user_sessions` -> every login (the report's Session entity): when it started, when it was
                    last used, and whether it was ended. A session ends after 30 minutes
                    without activity (SESSION_IDLE_MINUTES), at logout, or when revoked.
-`user_profiles` -> your game state (level, XP, coins, streak, avatar).
+`user_profiles` -> your game state (level, XP, coins).
 
 They are separate tables so that login code never needs to touch game data,
 and game code never needs to touch password hashes.
@@ -91,15 +91,11 @@ class UserProfile(Base):
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
     display_name: Mapped[str] = mapped_column(String(40))
-    avatar_key: Mapped[str] = mapped_column(String(40), default="sentinel")
     # Cached totals. From Phase 2 the XP ledger is the source of truth and updates these.
     total_xp: Mapped[int] = mapped_column(Integer, default=0)
     coins: Mapped[int] = mapped_column(Integer, default=0)
     level: Mapped[int] = mapped_column(Integer, default=1)
-    current_streak: Mapped[int] = mapped_column(Integer, default=0)
-    longest_streak: Mapped[int] = mapped_column(Integer, default=0)
     timezone: Mapped[str] = mapped_column(String(64), default="Asia/Kolkata")
-    onboarding_done: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
 
     user: Mapped[User] = relationship(back_populates="profile")

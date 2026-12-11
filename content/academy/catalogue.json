@@ -13,7 +13,6 @@
         "description": "Six short lessons that give you the vocabulary and the core defences.",
         "xp_reward": 200,
         "coin_reward": 50,
-        "badge": "foundations-graduate",
         "chapters": [
           {
             "slug": "core-ideas",
@@ -51,7 +50,6 @@
         "title": "Networks and Defence",
         "difficulty": "beginner",
         "description": "IP addresses, ports, protocols, DNS, firewalls and traffic analysis.",
-        "badge": "network-guardian",
         "chapters": [
           {
             "slug": "how-networks-talk",
@@ -91,7 +89,6 @@
         "title": "Inside a Web App",
         "difficulty": "intermediate",
         "description": "HTTP, HTTPS, cookies and sessions, login flaws, input validation and secure coding.",
-        "badge": "web-defender",
         "chapters": [
           {
             "slug": "how-the-web-works",
@@ -132,7 +129,6 @@
         "description": "The attacks every SOC analyst must recognise, each with a hands-on sandbox.",
         "xp_reward": 200,
         "coin_reward": 50,
-        "badge": "attack-analyst",
         "chapters": [
           {
             "slug": "injection-attacks",
@@ -178,7 +174,6 @@
         "title": "SOC Analyst Essentials",
         "difficulty": "advanced",
         "description": "Event monitoring, log analysis, threat classification, incident response, risk and reporting.",
-        "badge": "soc-analyst",
         "chapters": [
           {
             "slug": "the-soc",

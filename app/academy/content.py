@@ -5,7 +5,7 @@ content/academy/catalogue.json      paths -> course -> chapters (lesson order, u
 content/academy/lessons/<slug>.json one file per lesson, with its six steps
 content/academy/quizzes/<slug>.json one optional self-check per chapter
 
-Runs at every server start (like the badges). It is safe to run repeatedly:
+Runs at every server start. It is safe to run repeatedly:
 rows are matched by their slug/key and updated in place, so learners' progress is kept.
 If a file has a mistake, a ContentError explains which file and what is wrong.
 """
@@ -139,7 +139,6 @@ def sync_academy(db: Session) -> dict:
             "path": path, "title": c["title"], "description": c.get("description", ""),
             "difficulty": c.get("difficulty", "beginner"), "order": 0,
             "xp_reward": c.get("xp_reward", 200), "coin_reward": c.get("coin_reward", 50),
-            "badge_code": c.get("badge"),
         })
         db.flush()
         counts["paths"] += 1

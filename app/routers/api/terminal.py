@@ -3,7 +3,7 @@ CyberGuard Terminal API (the commands themselves travel over the WebSocket /ws/t
 
 | Method | Path                     | What it does                                              |
 |--------|--------------------------|-----------------------------------------------------------|
-| GET    | /api/terminal/guide      | Field Guide challenges, your progress, badge progress      |
+| GET    | /api/terminal/guide      | Field Guide challenges and your progress                    |
 | GET    | /api/terminal/commands   | Every command with a one-line summary (quick reference)    |
 """
 

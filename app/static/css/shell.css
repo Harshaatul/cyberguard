@@ -72,7 +72,7 @@
 }
 .sidebar-toggle { display: none; }
 
-/* The heads-up display (HUD): level, XP, rank, coins, streak */
+/* The heads-up display (HUD): level, XP, rank, coins */
 .hud { display: flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; }
 .hud-block {
   display: flex; align-items: center; gap: var(--space-3);
@@ -93,7 +93,6 @@
 .hud-xp-numbers { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-2); }
 .hud-icon { color: var(--cyan-400); }
 .hud-icon--coin { color: var(--amber-400); }
-.hud-icon--flame { color: #fb923c; }
 
 .topbar-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 .notif-dot {
@@ -123,7 +122,7 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1280px) {
-  .hud-block--rank, .hud-block--streak { display: none; }
+  .hud-block--rank { display: none; }
 }
 
 @media (max-width: 1024px) {

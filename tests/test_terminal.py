@@ -1,6 +1,6 @@
 """
 CyberGuard Terminal over the WebSocket: login and origin checks, commands, saved state,
-Field Guide rewards (paid once), badges, and the terminal inside the Brute Force lesson.
+Field Guide rewards (paid once), the commands-run count, and the terminal inside the Brute Force lesson.
 """
 
 import pytest
@@ -8,9 +8,9 @@ from sqlalchemy import func, select
 from starlette.websockets import WebSocketDisconnect
 
 from app.models.cgos import OsCommandLog
-from app.models.gamification import Badge, UserBadge, XPLedger
+from app.models.gamification import XPLedger
 from app.models.user import User
-from tests.conftest import complete_onboarding, register
+from tests.conftest import register
 
 ORIGIN = {"origin": "http://testserver"}
 
@@ -18,7 +18,6 @@ ORIGIN = {"origin": "http://testserver"}
 @pytest.fixture()
 def player(client):
     register(client)
-    complete_onboarding(client)
     return client
 
 
@@ -120,7 +119,7 @@ def test_field_guide_challenge_pays_once(player, db_session_factory):
             XPLedger.source_key == "terminal:read-readme")) == 1
 
 
-def test_log_detective_badge_after_all_log_challenges(player, db_session_factory):
+def test_all_log_challenges_pay_once_each(player, db_session_factory):
     commands = [
         'grep "Failed password" /var/log/auth.log | wc -l',
         "grep \"Failed password\" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn",
@@ -128,34 +127,28 @@ def test_log_detective_badge_after_all_log_challenges(player, db_session_factory
         "grep -i union /var/log/shop/access.log",
         "cut -d: -f2,3 /var/log/blog/access.log | uniq -c",
         'grep "UFW BLOCK" /var/log/firewall.log | grep -o "SRC=[0-9.]*" | sort | uniq -c | sort -rn',
+        'grep -E "<script|onerror|onload" /var/log/blog/comments.log',
     ]
     with open_terminal(player) as socket:
         term = Terminal(socket)
         for line in commands:
             reply = term.run(line)
-            assert reply["solved"], line
-            assert not reply["reward"]["badges"]
-        last = term.run('grep -E "<script|onerror|onload" /var/log/blog/comments.log')
-        assert [b["code"] for b in last["reward"]["badges"]] == ["log-detective"]
-
-
-def test_command_line_cadet_badge_at_100_commands(player, db_session_factory):
+            assert reply["solved"] and reply["reward"]["xp"] > 0, line
+        assert term.run(commands[0])["solved"] == []  # solving again pays nothing
     with db_session_factory() as db:
-        badge = db.scalar(select(Badge).where(Badge.code == "command-line-cadet"))
-        badge.criteria_params_json = {"count": 5}  # same rule, smaller number, faster test
-        db.commit()
+        assert db.scalar(select(func.count()).select_from(XPLedger).where(
+            XPLedger.source_key.like("terminal:%"))) == len(commands)
+
+
+def test_commands_run_counts_only_successful_commands(player, db_session_factory):
     with open_terminal(player) as socket:
         term = Terminal(socket)
         for _ in range(3):
             term.run("pwd")
         term.run("cat nothing-here")  # failed commands do not count
-        assert not (term.run("ls")["reward"] or {}).get("badges")
-        badge_reply = term.run("whoami")
-        assert [b["code"] for b in badge_reply["reward"]["badges"]] == ["command-line-cadet"]
+        assert term.run("whoami")["commands_run"] == 4
     with db_session_factory() as db:
-        assert db.scalar(select(func.count()).select_from(OsCommandLog)) == 6
-        assert db.scalar(select(func.count()).select_from(UserBadge).join(Badge).where(
-            Badge.code == "command-line-cadet")) == 1
+        assert db.scalar(select(func.count()).select_from(OsCommandLog)) == 5
 
 
 def test_rate_limit(player):
@@ -235,7 +228,7 @@ def test_lesson_terminal_completes_the_detect_step(player, db_session_factory):
         assert done["step"]["step_completed"] is True
         assert "203.0.113.77" in done["step"]["success_text"]
         reward = done["step"]["reward"]
-        assert reward["xp"] - sum(m["xp"] for m in reward.get("missions", [])) == 40  # without daily missions
+        assert reward["xp"] == 40
     with db_session_factory() as db:
         assert db.scalar(select(UserStepProgress).where(UserStepProgress.step_id == step_id)) is not None
         assert db.get(LessonStep, step_id).check_type == "command_output"

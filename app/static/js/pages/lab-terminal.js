@@ -43,13 +43,13 @@ async function handleResult(reply) {
   }
   const reward = reply.reward;
   if (reward) announceProgress();
-  if (reward && (reward.badges.length || reward.leveled_up)) {
+  if (reward && reward.leveled_up) {
     if (!reply.solved.length) guide = await api("/api/terminal/guide");
     await showReward(reward);
     terminal.focus();
   }
   renderStats();
-  if (reply.solved.length || (reward && reward.badges.length)) renderGuide();
+  if (reply.solved.length) renderGuide();
 }
 
 // ------------------------------------------------------------------ header stats
@@ -113,31 +113,13 @@ function challengeItem(challenge) {
   ]);
 }
 
-function badgeRow({ name, iconName, earned, value, max, note }) {
-  return el("div", { class: `guide-badge${earned ? " is-earned" : ""}` }, [
-    el("span", { class: "guide-badge-icon" }, icon(iconName)),
-    el("div", {}, [
-      el("strong", {}, [name, el("span", {}, earned ? "earned" : `${Math.min(value, max)} / ${max}`)]),
-      earned ? el("span", { class: "guide-cat-desc" }, note)
-        : el("div", { class: "progress" }, el("div", { class: "progress-fill", "data-progress": String(Math.round((100 * value) / max)) })),
-    ]),
-  ]);
-}
-
 function challengesTab() {
-  const logs = guide.categories.find((c) => c.key === guide.log_category);
   return [
     ...guide.categories.map((category) => el("section", { class: "guide-cat" }, [
       el("div", { class: "guide-cat-head" }, [el("h3", {}, category.title), el("span", {}, `${category.solved}/${category.total}`)]),
       el("p", { class: "guide-cat-desc" }, category.description),
       ...category.challenges.map(challengeItem),
     ])),
-    el("div", { class: "guide-badges" }, [
-      badgeRow({ name: "Log Detective", iconName: "file-search", earned: guide.badges["log-detective"],
-        value: logs ? logs.solved : 0, max: logs ? logs.total : 1, note: "Every log challenge solved." }),
-      badgeRow({ name: "Command Line Cadet", iconName: "terminal", earned: guide.badges["command-line-cadet"],
-        value: guide.commands_run, max: guide.cadet_target, note: "100 commands run successfully." }),
-    ]),
   ];
 }
 

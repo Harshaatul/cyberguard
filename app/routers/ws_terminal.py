@@ -79,8 +79,7 @@ async def terminal_socket(websocket: WebSocket, db: Session = Depends(get_db)):
         context, ready = await run_in_threadpool(
             lambda: terminal_service.open_terminal(
                 db, user, lesson_slug=websocket.query_params.get("lesson"),
-                step_id=int(step) if step.isdigit() else None,
-                mission_code=websocket.query_params.get("mission") or None))
+                step_id=int(step) if step.isdigit() else None))
     except TerminalError as error:
         await websocket.send_json({"type": "error", "message": error.message, "fatal": True})
         await websocket.close(code=CLOSE_FORBIDDEN if error.status_code == 403 else CLOSE_POLICY)

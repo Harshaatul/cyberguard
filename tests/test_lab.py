@@ -21,7 +21,7 @@ from app.lab.pcap import build
 from app.lab.target import ShopDatabase, create_target_app
 from app.models.lab import AttackRun, Detection, NetworkData
 from app.services import lab_service
-from tests.conftest import complete_onboarding, csrf_headers, register
+from tests.conftest import csrf_headers, register
 
 
 def free_port() -> int:
@@ -77,7 +77,6 @@ def model(db_session_factory, tmp_path):
 
 def signed_in(client, name="defender_07", email="def@example.com"):
     register(client, username=name, email=email)
-    complete_onboarding(client)
     return client
 
 

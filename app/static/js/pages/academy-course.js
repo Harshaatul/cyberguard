@@ -53,7 +53,6 @@ async function load() {
           el("span", { class: "tag tag--cyan" }, course.difficulty),
           el("span", { class: "tag tag--muted" }, `${course.lessons_completed}/${course.lessons_total} lessons`),
           el("span", { class: "tag tag--lime" }, `+${course.xp_reward} XP on completion`),
-          course.badge ? el("span", { class: "tag tag--purple" }, [icon("award"), "Course badge"]) : null,
         ]),
         !path.unlocked ? el("p", { class: "path-lock" }, [icon("lock"), path.unlock_text]) : null,
       ]),

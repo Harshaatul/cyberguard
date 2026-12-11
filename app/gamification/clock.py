@@ -1,5 +1,5 @@
 """
-Time helpers for streaks.
+Time helpers: dates in the player's own time zone (used by the weekly XP chart).
 
 A "day" must be the player's LOCAL day. If you train at 11 pm in India, that counts for
 today, even though it is already tomorrow in UTC.

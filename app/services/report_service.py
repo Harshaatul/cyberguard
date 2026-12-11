@@ -28,7 +28,6 @@ from app.models.academy import QuizAttempt, UserLessonProgress
 from app.models.alerts import SEVERITIES, Alert
 from app.models.gamification import Notification, XPLedger
 from app.models.lab import AttackRun, Detection, NetworkData
-from app.models.missions import UserMission
 from app.models.reports import Report, ReportSchedule
 from app.models.user import User, utcnow
 from app.services.audit_service import log_action
@@ -104,8 +103,6 @@ def build(db: Session, owner: User, start: datetime, end: datetime, scope: str) 
     training = {
         "lessons_completed": db.scalar(select(func.count()).select_from(UserLessonProgress).where(
             mine(UserLessonProgress.user_id), UserLessonProgress.completed_at >= start, UserLessonProgress.completed_at < end)) or 0,
-        "missions_completed": db.scalar(select(func.count()).select_from(UserMission).where(
-            mine(UserMission.user_id), UserMission.completed_at >= start, UserMission.completed_at < end)) or 0,
         "quizzes_passed": db.scalar(select(func.count()).select_from(QuizAttempt).where(
             mine(QuizAttempt.user_id), QuizAttempt.passed.is_(True), QuizAttempt.submitted_at >= start, QuizAttempt.submitted_at < end)) or 0,
         # MySQL returns SUM() as a Decimal, which JSON cannot store, so turn it into an int.
@@ -256,8 +253,8 @@ def to_html(report: Report) -> str:
         "<h2>Top sources</h2>" + table(["Source address", "Flagged requests", "Attack"], [[s["ip"], _fmt(s["requests"]), s["type"]] for s in c["top_sources"]]),
         "<h2>Recommended responses</h2>" + ("".join(f"<h3>{e(r['name'])}</h3><ol>" + "".join(f"<li>{e(x)}</li>" for x in r["actions"]) + "</ol>"
                                                     for r in c["recommendations"]) or "<p class='muted'>No attacks in this period.</p>"),
-        "<h2>Training activity</h2>" + table(["Lessons completed", "Missions completed", "Quizzes passed", "XP earned"],
-            [[c["training"]["lessons_completed"], c["training"]["missions_completed"], c["training"]["quizzes_passed"], _fmt(c["training"]["xp_earned"])]]),
+        "<h2>Training activity</h2>" + table(["Lessons completed", "Quizzes passed", "XP earned"],
+            [[c["training"]["lessons_completed"], c["training"]["quizzes_passed"], _fmt(c["training"]["xp_earned"])]]),
         "<h2>AI model</h2>" + (f"<p>Model v{model['version']} ({e(model['kind'])}): test accuracy {_fmt(model['accuracy'], 'pct')}, macro F1 {e(str(model['macro_f1']))}.</p>"
                                  if model else "<p class='muted'>No model was trained.</p>"),
         "<h2>Notes</h2><ul>" + "".join(f"<li>{e(n)}</li>" for n in c["notes"]) + "</ul>",
@@ -325,7 +322,7 @@ def to_pdf(report: Report) -> bytes:
         story.append(Paragraph(f"<b>{e(r['name'])}</b>: " + " ".join(f"{i}. {e(x)}" for i, x in enumerate(r["actions"], 1)), body))
     t = c["training"]
     story.append(Paragraph("Training activity", h2))
-    table(["Lessons", "Missions", "Quizzes passed", "XP"], [[t["lessons_completed"], t["missions_completed"], t["quizzes_passed"], t["xp_earned"]]])
+    table(["Lessons", "Quizzes passed", "XP"], [[t["lessons_completed"], t["quizzes_passed"], t["xp_earned"]]])
     story.append(Paragraph("Notes", h2))
     for note in c["notes"]:
         story.append(Paragraph(f"• {e(note)}", body))

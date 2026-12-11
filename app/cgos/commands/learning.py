@@ -88,12 +88,11 @@ CG_USAGE = """cg - your CyberGuard assistant inside the terminal
   cg challenges   the Field Guide challenges and which ones you solved
   cg hint [N]     a hint for the next unsolved challenge (N = 1, 2 or 3)
   cg lesson       what this lesson's terminal task asks you to do
-  cg mission      the current terminal task of this mission (in a mission terminal)
   cg reset        restore this machine to how it was at the start"""
 
 
 @command("cg", category="learning", summary="CyberGuard helper: status, hints, challenges, reset",
-         usage="cg status | cg challenges | cg hint [N] | cg lesson | cg mission | cg reset",
+         usage="cg status | cg challenges | cg hint [N] | cg lesson | cg reset",
          description=CG_USAGE.split("\n", 2)[2],
          examples=[("cg hint", "Stuck? Get a nudge"), ("cg reset", "Undo everything you changed")])
 def cg(sh, io, args):
@@ -108,7 +107,7 @@ def cg(sh, io, args):
             io.line("  - every file you created or changed is removed")
             io.line("  - every file you deleted comes back")
             io.line("  - you go back to your home folder")
-            io.line("Your XP, badges and solved challenges are NOT affected.")
+            io.line("Your XP and solved challenges are NOT affected.")
             io.line("To continue, type:  " + io.color("cg reset --confirm", "36"))
             return 0
         sh.reset_requested = True
@@ -128,7 +127,7 @@ def cg(sh, io, args):
                 raise UsageError("cg: usage: cg hint [1|2|3]")
             number = int(args[1])
         io.out(hooks.hint_text(io, number))
-    elif action in ("lesson", "mission", "task"):
+    elif action in ("lesson", "task"):
         io.out(hooks.lesson_text(io))
     else:
         io.err(f"cg: unknown action '{action}'\n{CG_USAGE}")

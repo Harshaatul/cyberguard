@@ -1,1 +1,1 @@
-"""Gamification engine: levels and ranks now; ledger, badges and streaks from Phase 2."""
+"""Gamification engine: the XP ledger, levels and ranks, and coins."""

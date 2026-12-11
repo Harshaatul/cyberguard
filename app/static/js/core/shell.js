@@ -9,7 +9,7 @@ import {
   applyProgressBars, formatLocalTimes, refreshIcons, setupPasswordToggles, toast,
 } from "./ui.js";
 
-const NOTIFICATION_ICONS = { level_up: "chevrons-up", badge: "award", mission: "target", streak: "flame", alert: "shield-alert" };
+const NOTIFICATION_ICONS = { level_up: "chevrons-up", alert: "shield-alert", system: "file-text" };
 
 function setupDropdowns() {
   const buttons = document.querySelectorAll("[data-dropdown]");
@@ -55,7 +55,7 @@ function setupNotifications() {
       const data = await api("/api/notifications");
       if (data.items.length === 0) {
         mount(list, el("li", { class: "dropdown-empty" },
-          "No notifications yet. Level-ups, badges and missions will appear here."));
+          "No notifications yet. Level-ups and security alerts will appear here."));
       } else {
         mount(list, data.items.map((item) => el("li", { class: `notif-item${item.read ? "" : " is-unread"}` }, [
           icon(NOTIFICATION_ICONS[item.kind] || "bell"),
@@ -110,7 +110,6 @@ function setupHud() {
       set("level", hud.level);
       set("rank", hud.rank_title);
       set("coins", hud.coins);
-      set("streak", `${hud.streak} ${hud.streak === 1 ? "day" : "days"}`);
       set("xp", hud.xp_for_next ? `${hud.xp_into_level} / ${hud.xp_for_next}` : "MAX");
       document.querySelectorAll('[data-hud="xp-fill"]').forEach((bar) => {
         bar.dataset.progress = hud.percent;

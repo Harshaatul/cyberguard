@@ -40,7 +40,7 @@ async function load() {
     const status = await api("/api/lab/status");
     const url = status.target.url;
     mount(root, [
-      el("div", { class: "missions-hero" }, [
+      el("div", { class: "page-hero" }, [
         el("div", {}, [el("span", { class: "eyebrow" }, "Practice"), el("h1", {}, "Website Security Lab"),
           el("p", { class: "muted" }, "Attack ShopLab by hand, in your own browser tab, the way a penetration tester would. CyberGuard collects every request the shop receives and the AI judges it live below. Nothing leaves this computer.")]),
         el("div", { class: "lab-status" }, [

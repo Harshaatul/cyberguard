@@ -24,13 +24,10 @@ from app.database import SessionLocal
 from app.dependencies import MaintenanceMode, PasswordChangeRequired, maintenance_gate
 from app.academy.content import ContentError, sync_academy
 from app.cgos.machines import MachineError, sync_machines
-from app.gamification.seed import sync_badges
-from app.missions.content import sync_missions
 from app.routers import pages, sandbox_pages
 from app.routers.api import academy as academy_api
 from app.routers.api import admin as admin_api
 from app.routers.api import auth as auth_api
-from app.routers.api import missions as missions_api
 from app.routers.api import alerts as alerts_api
 from app.routers.api import lab as lab_api
 from app.routers.api import reports as reports_api
@@ -54,16 +51,14 @@ ERROR_TEXT = {
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Runs once when the server starts: load content files (badges, lessons, machines) into the database."""
+    """Runs once when the server starts: load content files (lessons, machines) into the database."""
     from app.logging_setup import setup as setup_logging
     try:
         with SessionLocal() as db:
             from app.services import settings_service
             setup_logging(str(settings_service.get(db, "log_level")))
-            sync_badges(db)
             sync_academy(db)
             sync_machines(db)
-            sync_missions(db)
             from app.services.lab_service import stale_cleanup
             stale_cleanup(db)  # simulations cut off by a server stop are marked terminated
         import os
@@ -101,7 +96,6 @@ def create_app() -> FastAPI:
     app.include_router(pages.router)
     app.include_router(auth_api.router)
     app.include_router(player_api.router)
-    app.include_router(missions_api.router)
     app.include_router(ml_api.router)
     app.include_router(lab_api.router)
     app.include_router(alerts_api.router)

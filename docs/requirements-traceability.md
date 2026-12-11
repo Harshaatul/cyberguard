@@ -161,14 +161,14 @@ Paths are relative to the project folder. Measurements were taken on the develop
 | HTTPS, protected database connections | as stated | Runs on 127.0.0.1. `COOKIE_SECURE=true` for HTTPS deployments; the MySQL user has rights on its own database only. | Partly (HTTPS is a deployment step) |
 | WCAG 2.1 AA, responsive | as stated | Keyboard-usable tabs and forms, labels on inputs, colour plus icons/text for status, every page checked at 390 px width | Partly (no formal audit) |
 | Daily backups, restoration within one hour | as stated | Automatic daily backup; restore of the development database (38,161 rows) takes seconds | Done |
-| PEP 8, modular design, Git, unit tests, external config, configurable logging, pinned dependencies | as stated | 221 automated tests pass on SQLite and on MariaDB (a MySQL-compatible server); `tests/test_migrations.py` checks the migrations match the models; `requirements.txt` fully pinned; `.env` plus Admin Panel settings; log level setting | Done |
+| PEP 8, modular design, Git, unit tests, external config, configurable logging, pinned dependencies | as stated | 203 automated tests pass on SQLite and on MariaDB (a MySQL-compatible server); `tests/test_migrations.py` checks the migrations match the models; `requirements.txt` fully pinned; `.env` plus Admin Panel settings; log level setting | Done |
 | Windows 10/11 and Ubuntu | as stated | Developed and tested on Linux. Earlier versions ran on two Windows laptops (Python 3.11 and 3.13), and every pinned package has Windows builds for both. | Done (run this version once on Windows to confirm) |
 
 ## 5. Data entities (report 4.4)
 
 | Report entity | Table(s) | Notes |
 | --- | --- | --- |
-| User | `users`, `user_profiles` | Profile holds XP, level and avatar |
+| User | `users`, `user_profiles` | Profile holds XP, level and coins |
 | Session | `user_sessions` | Stores only a SHA-256 hash of the session id |
 | Attack | `attack_runs` | Type, parameters, status, timings |
 | Detection | `detections` | Class, confidence, risk score, risk band, model version, votes |

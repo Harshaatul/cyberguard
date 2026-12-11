@@ -6,7 +6,7 @@ os_machines     - the practice machines (filesystem image + lab network), loaded
 os_sessions     - one terminal per learner per place (the free lab, or one lesson): the
                   current folder and the learner's own file changes (the "overlay").
 os_command_log  - every command line typed, with its exit code. Powers `history`,
-                  the Command Line Cadet badge, and an audit trail.
+                  the commands-run count, and an audit trail.
 """
 
 from datetime import datetime

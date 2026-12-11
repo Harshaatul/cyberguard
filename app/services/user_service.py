@@ -18,7 +18,6 @@ def to_user_out(user: User) -> UserOut:
         created_at=user.created_at,
         profile=ProfileOut(
             display_name=profile.display_name,
-            avatar_key=profile.avatar_key,
             level=progress.level,
             rank_title=progress.rank_title,
             total_xp=profile.total_xp,
@@ -26,7 +25,5 @@ def to_user_out(user: User) -> UserOut:
             xp_for_next=progress.xp_for_next,
             level_percent=progress.percent,
             coins=profile.coins,
-            current_streak=profile.current_streak,
-            onboarding_done=profile.onboarding_done,
         ),
     )

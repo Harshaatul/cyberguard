@@ -4,15 +4,13 @@ CyberGuard Terminal service: connects the simulated shell to the database, rewar
 One terminal = one row in os_sessions, identified by (user, machine, scope):
 - scope "lab"            the free CyberGuard Terminal page with the Field Guide challenges
 - scope "lesson:<slug>"  the terminal inside a lesson step (its own files and folder)
-- scope "mission:<code>" the terminal of a Mission Center story mission
 
 For every command line:
 1. rate limit (30 commands per 10 seconds per user), length limit (512 characters)
 2. run it in the Shell against the machine image + this session's overlay
 3. save the overlay and current folder; log the line in os_command_log
-4. lab: check every unsolved Field Guide challenge; lesson: check the step's command_output check;
-   mission: check the mission's unfinished terminal steps (mission_service.check_terminal)
-5. pay rewards through the reward engine (once each, as always) and update badges
+4. lab: check every unsolved Field Guide challenge; lesson: check the step's command_output check
+5. pay XP through the reward engine (once each, as always)
 """
 
 from dataclasses import dataclass
@@ -22,7 +20,6 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-import app.gamification.badges  # noqa: F401  (registers badge rules)
 from app.cgos.challenges import load_guide
 from app.cgos.checks import matches
 from app.cgos.commands import CATEGORIES
@@ -30,12 +27,11 @@ from app.cgos.commands.learning import primary_commands
 from app.cgos.machines import DEFAULT_MACHINE, Machine, MachineError, compile_machine, get_machine
 from app.cgos.shell import MAX_LINE, Shell
 from app.cgos.vfs import VirtualFS
-from app.gamification.events import emit
 from app.gamification.levels import progress_for_xp
 from app.gamification.rewards import RewardSummary, award
 from app.models.academy import LessonStep, UserStepProgress
 from app.models.cgos import OsCommandLog, OsSession
-from app.models.gamification import Badge, UserBadge, XPLedger
+from app.models.gamification import XPLedger
 from app.models.user import User
 from app.security.rate_limit import SlidingWindowLimiter
 from app.services import academy_service
@@ -59,7 +55,6 @@ class TerminalContext:
     session_id: int
     scope: str
     lesson_step_id: int | None = None
-    mission_code: str | None = None
 
 
 def machine_now() -> datetime:
@@ -93,17 +88,10 @@ def _get_or_create_session(db: Session, user: User, machine: Machine, scope: str
 # ----------------------------------------------------------------------------- opening a terminal
 
 def open_terminal(db: Session, user: User, *, lesson_slug: str | None = None,
-                  step_id: int | None = None, mission_code: str | None = None) -> tuple[TerminalContext, dict]:
+                  step_id: int | None = None) -> tuple[TerminalContext, dict]:
     step = None
     panel: dict = {}
-    if mission_code is not None:
-        from app.services import mission_service
-        try:
-            panel = mission_service.terminal_settings(db, user, mission_code)
-        except mission_service.MissionError as error:
-            raise TerminalError(error.status_code, error.message) from error
-        mission_code = panel["code"]
-    elif lesson_slug is not None or step_id is not None:
+    if lesson_slug is not None or step_id is not None:
         step = db.get(LessonStep, step_id) if step_id is not None else None
         if step is None or step.lesson.slug != lesson_slug:
             raise TerminalError(404, "This lesson step does not exist.")
@@ -120,21 +108,17 @@ def open_terminal(db: Session, user: User, *, lesson_slug: str | None = None,
     except MachineError as error:
         raise TerminalError(503, str(error)) from error
 
-    scope = f"lesson:{lesson_slug}" if step else (f"mission:{mission_code}" if mission_code else LAB_SCOPE)
+    scope = f"lesson:{lesson_slug}" if step else LAB_SCOPE
     start_cwd = panel.get("cwd", machine.user["home"])
     session = _get_or_create_session(db, user, machine, scope, start_cwd)
-    if step or mission_code:
+    if step:
         session.cwd = start_cwd  # every visit to the lesson starts in the folder the lesson needs
     db.commit()
 
-    context = TerminalContext(session_id=session.id, scope=scope, lesson_step_id=step.id if step else None,
-                              mission_code=mission_code)
+    context = TerminalContext(session_id=session.id, scope=scope, lesson_step_id=step.id if step else None)
     if step:
         motd = (f"CyberGuard Terminal on {machine.hostname}. Type the commands from the lesson; "
                 "'cg lesson' repeats the task, 'cg hint' gives a nudge.\n")
-    elif mission_code:
-        motd = (f"CyberGuard Terminal on {machine.hostname}, mission {mission_code}. "
-                "'cg mission' shows the current task, 'cg hint' gives a nudge.\n")
     else:
         motd = machine.motd
     ready = {
@@ -190,17 +174,12 @@ def execute(db: Session, user: User, context: TerminalContext, line: str) -> dic
 
     summary = RewardSummary()
     solved = _check_challenges(db, user, result, summary) if context.scope == LAB_SCOPE else []
-    summary.merge(emit(db, user, "terminal.command"))
     db.commit()
 
     step = _check_lesson_step(db, user, context, result) if context.lesson_step_id else None
-    mission = None
-    if context.mission_code:
-        from app.services import mission_service
-        mission = mission_service.check_terminal(db, user, context.mission_code, result)
     return reply(result.output, result.exit_code, clear=result.clear, reset=result.reset_requested,
                  solved=solved, reward=None if summary.is_empty else summary.to_dict(), step=step,
-                 mission=mission, commands_run=commands_run(db, user))
+                 commands_run=commands_run(db, user))
 
 
 def solved_keys(db: Session, user: User) -> set[str]:
@@ -226,7 +205,6 @@ def _check_challenges(db: Session, user: User, result, summary: RewardSummary) -
         summary.merge(reward)
         solved.append({"key": challenge.key, "title": challenge.title, "xp": challenge.xp,
                        "coins": challenge.coins})
-        summary.merge(emit(db, user, "terminal.challenge_solved", challenge=challenge, solved=done))
     return solved
 
 
@@ -267,11 +245,6 @@ def complete(db: Session, user: User, context: TerminalContext, line: str) -> di
 
 # ----------------------------------------------------------------------------- the `cg` helper
 
-def _owned_badges(db: Session, user: User, codes: tuple[str, ...]) -> set[str]:
-    return set(db.scalars(select(Badge.code).join(UserBadge).where(
-        UserBadge.user_id == user.id, Badge.code.in_(codes))))
-
-
 class Hooks:
     """What `cg status`, `cg hint` ... need from the rest of CyberGuard."""
 
@@ -294,8 +267,7 @@ class Hooks:
                  else f"  XP           {profile.total_xp}",
                  f"  Coins        {profile.coins}",
                  f"  Field Guide  {len(solved & {c.key for c in guide.challenges})} of {len(guide.challenges)} solved",
-                 f"  Commands     {count} run successfully"
-                 + ("" if count >= 100 else f"  ({100 - count} more for the Command Line Cadet badge)")]
+                 f"  Commands     {count} run successfully"]
         return "\n".join(lines) + "\n"
 
     def challenges_text(self, io) -> str:
@@ -310,19 +282,10 @@ class Hooks:
         lines.append("Details and hints are in the Field Guide next to the terminal, or: cg hint")
         return "\n".join(lines) + "\n"
 
-    def _mission_task(self) -> dict:
-        from app.services import mission_service
-        return mission_service.terminal_hint(self.db, self.user, self.context.mission_code)
-
     def hint_text(self, io, number: int | None) -> str:
         if self.context.lesson_step_id:
             hints = self._panel().get("hints", [])
             title = "this lesson task"
-        elif self.context.mission_code:
-            task = self._mission_task()
-            if not task:
-                return io.color("Every terminal task of this mission is done. Check the mission page.", "32") + "\n"
-            hints, title = list(task["hints"]), f"'{task['title']}'"
         else:
             solved = solved_keys(self.db, self.user)
             nxt = next((c for c in load_guide().challenges if c.key not in solved), None)
@@ -339,12 +302,6 @@ class Hooks:
         return text
 
     def lesson_text(self, io) -> str:
-        if self.context.mission_code:
-            task = self._mission_task()
-            if not task:
-                return io.color("Every terminal task of this mission is done. Check the mission page.", "32") + "\n"
-            return (io.color(f"Mission {self.context.mission_code}: {task['title']}", "1") + "\n  "
-                    + task["instruction"] + "\n")
         panel = self._panel()
         if not panel:
             return ("This is the free lab: no lesson is attached. The Field Guide next to the terminal lists "
@@ -357,7 +314,6 @@ class Hooks:
 def field_guide(db: Session, user: User) -> dict:
     guide = load_guide()
     solved = solved_keys(db, user)
-    owned = _owned_badges(db, user, ("command-line-cadet", "log-detective"))
     categories = []
     for key, title, description in guide.categories:
         items = [{**c.public(), "solved": c.key in solved} for c in guide.challenges if c.category == key]
@@ -367,8 +323,7 @@ def field_guide(db: Session, user: User) -> dict:
     return {
         "categories": categories,
         "solved": sum(c["solved"] for c in categories), "total": len(guide.challenges),
-        "commands_run": count, "cadet_target": 100,
-        "badges": {"command-line-cadet": "command-line-cadet" in owned, "log-detective": "log-detective" in owned},
+        "commands_run": count,
         "log_category": guide.log_category,
     }
 

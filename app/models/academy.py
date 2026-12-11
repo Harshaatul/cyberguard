@@ -48,7 +48,6 @@ class Course(Base):
     order: Mapped[int] = mapped_column(Integer, default=0)
     xp_reward: Mapped[int] = mapped_column(Integer, default=200)
     coin_reward: Mapped[int] = mapped_column(Integer, default=50)
-    badge_code: Mapped[str | None] = mapped_column(String(60), nullable=True)
 
     path: Mapped[LearningPath] = relationship(back_populates="courses")
     chapters: Mapped[list["Chapter"]] = relationship(back_populates="course", order_by="Chapter.order")

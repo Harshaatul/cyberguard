@@ -12,7 +12,7 @@ from app.models.gamification import Notification
 from app.models.lab import AttackRun, Detection, NetworkData
 from app.models.user import Role, User, utcnow
 from app.services import alert_service
-from tests.conftest import complete_onboarding, csrf_headers, register
+from tests.conftest import csrf_headers, register
 
 
 def flagged(db, run_id, ip, label, risk, seconds=0, n=1):
@@ -32,7 +32,6 @@ def flagged(db, run_id, ip, label, risk, seconds=0, n=1):
 
 def setup_users(client, db_session_factory):
     register(client)
-    complete_onboarding(client)
     with db_session_factory() as db:
         trainee = db.scalar(select(User))
         admin = User(username="chief", email="chief@example.com", password_hash="x", role=Role.ADMIN)
@@ -115,7 +114,6 @@ def test_alert_api_actions_search_and_privacy(client, db_session_factory):
     client.cookies.clear()
     client.get("/login")
     register(client, username="other_user", email="other@example.com")
-    complete_onboarding(client)
     assert client.get("/api/alerts", params={"status": ""}).json()["total"] == 0
     assert client.get(f"/api/alerts/{sqli}").status_code == 404
 

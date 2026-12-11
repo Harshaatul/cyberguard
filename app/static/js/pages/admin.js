@@ -633,7 +633,7 @@ function start() {
     show(next);
   });
   mount(root, [
-    el("div", { class: "missions-hero" }, [el("div", {}, [el("span", { class: "eyebrow" }, "Admin"), el("h1", {}, "Admin Panel"),
+    el("div", { class: "page-hero" }, [el("div", {}, [el("span", { class: "eyebrow" }, "Admin"), el("h1", {}, "Admin Panel"),
       el("p", { class: "muted" }, "Keep CyberGuard healthy: users and roles, settings and maintenance mode, backups, logs and AI model versions. Every change here is recorded in the audit log.")])]),
     bar, panel,
   ]);

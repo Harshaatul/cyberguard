@@ -7,9 +7,9 @@ import json
 from sqlalchemy import select
 
 from app.academy.content import ACADEMY_DIR
-from app.models import User, UserBadge, XPLedger
+from app.models import User, XPLedger
 from app.services import academy_service
-from tests.conftest import complete_onboarding, csrf_headers, register
+from tests.conftest import csrf_headers, register
 
 # Inputs that reach each sandbox goal, used to walk through lessons in tests.
 GOAL_INPUTS = {
@@ -50,13 +50,12 @@ def finish_lesson(client, slug):
     return last.json()
 
 
-def onboarded(client):
+def signed_up(client):
     register(client)
-    complete_onboarding(client)
 
 
 def test_only_first_path_and_lesson_start_open(client):
-    onboarded(client)
+    signed_up(client)
     paths = {p["slug"]: p for p in client.get("/api/academy/paths").json()}
     assert paths["fundamentals"]["unlocked"] is True
     assert paths["common-attacks"]["unlocked"] is False
@@ -66,13 +65,13 @@ def test_only_first_path_and_lesson_start_open(client):
 
 
 def test_locked_lesson_cannot_be_opened_by_url(client):
-    onboarded(client)
+    signed_up(client)
     assert client.get("/api/academy/lessons/cia-triad").status_code == 403
     assert client.get("/api/academy/lessons/sql-injection").status_code == 403
 
 
 def test_lesson_json_never_contains_answers(client):
-    onboarded(client)
+    signed_up(client)
     text = client.get("/api/academy/lessons/intro-to-cybersecurity").text
     assert '"answer"' not in text and "check_params" not in text
     # After unlocking, the SQLi detect step's attacker IP must still not be revealed as an answer.
@@ -81,7 +80,7 @@ def test_lesson_json_never_contains_answers(client):
 
 
 def test_steps_must_be_done_in_order(client):
-    onboarded(client)
+    signed_up(client)
     lesson = client.get("/api/academy/lessons/intro-to-cybersecurity").json()
     defend = lesson["steps"][-1]
     response = client.post(f"/api/academy/steps/{defend['id']}/done", headers=csrf_headers(client))
@@ -89,7 +88,7 @@ def test_steps_must_be_done_in_order(client):
 
 
 def test_wrong_sort_does_not_complete_step(client):
-    onboarded(client)
+    signed_up(client)
     lesson = client.get("/api/academy/lessons/intro-to-cybersecurity").json()
     h = csrf_headers(client)
     for step in lesson["steps"][:3]:
@@ -102,7 +101,7 @@ def test_wrong_sort_does_not_complete_step(client):
 
 
 def test_finishing_a_lesson_pays_once_and_unlocks_the_next(client, db_session_factory):
-    onboarded(client)
+    signed_up(client)
     result = finish_lesson(client, "intro-to-cybersecurity")
     assert result["lesson_completed"] is True
     with db_session_factory() as db:
@@ -116,13 +115,8 @@ def test_finishing_a_lesson_pays_once_and_unlocks_the_next(client, db_session_fa
     assert client.get("/api/academy/lessons/cia-triad").status_code == 200
 
 
-def own_xp(reward: dict) -> int:
-    """XP for the action itself, without any daily or weekly mission it happened to complete."""
-    return reward["xp"] - sum(m["xp"] for m in reward.get("missions", []))
-
-
 def test_sandbox_goal_is_checked_by_the_server(client):
-    onboarded(client)
+    signed_up(client)
     finish_lesson(client, "intro-to-cybersecurity")
     finish_lesson(client, "cia-triad")
     finish_lesson(client, "threats-and-vulnerabilities")
@@ -136,27 +130,27 @@ def test_sandbox_goal_is_checked_by_the_server(client):
     assert weak["goal_reached"] is False and weak["step_completed"] is False
     strong = client.post(f"/api/academy/steps/{try_step['id']}/run",
                          json={"inputs": {"password": "river-candle-orbit-mango-42"}}, headers=h).json()
-    assert strong["step_completed"] is True and own_xp(strong["reward"]) == 75
+    assert strong["step_completed"] is True and strong["reward"]["xp"] == 75
 
 
-def test_completing_course_grants_badge_and_unlocks_attack_path(client, db_session_factory):
-    onboarded(client)
+def test_completing_course_pays_once_and_unlocks_attack_path(client, db_session_factory):
+    signed_up(client)
     for slug in ["intro-to-cybersecurity", "cia-triad", "threats-and-vulnerabilities",
                  "authentication-vs-authorization", "password-security"]:
         finish_lesson(client, slug)
     last = finish_lesson(client, "encryption-fundamentals")
     assert last["course_completed"] is True
-    assert any(b["code"] == "foundations-graduate" for b in last["reward"]["badges"])
     paths = {p["slug"]: p for p in client.get("/api/academy/paths").json()}
     assert paths["common-attacks"]["unlocked"] is True
     assert client.get("/api/academy/lessons/sql-injection").status_code == 200
     with db_session_factory() as db:
         user = db.scalar(select(User))
-        assert db.scalar(select(UserBadge).where(UserBadge.user_id == user.id)) is not None
+        keys = set(db.scalars(select(XPLedger.source_key).where(XPLedger.user_id == user.id)))
+        assert "course:security-foundations" in keys
 
 
 def test_full_sql_injection_lesson(client):
-    onboarded(client)
+    signed_up(client)
     for slug in ["intro-to-cybersecurity", "cia-triad", "threats-and-vulnerabilities",
                  "authentication-vs-authorization", "password-security", "encryption-fundamentals"]:
         finish_lesson(client, slug)
@@ -169,7 +163,7 @@ def test_full_sql_injection_lesson(client):
 
 
 def test_wrong_ip_does_not_complete_detect_step(client, db_session_factory):
-    onboarded(client)
+    signed_up(client)
     for slug in ["intro-to-cybersecurity", "cia-triad", "threats-and-vulnerabilities",
                  "authentication-vs-authorization", "password-security", "encryption-fundamentals"]:
         finish_lesson(client, slug)
@@ -181,20 +175,20 @@ def test_wrong_ip_does_not_complete_detect_step(client, db_session_factory):
 
 
 def test_self_check_hides_answers_and_pays_once(client):
-    onboarded(client)
+    signed_up(client)
     view = client.get("/api/academy/quizzes/core-ideas").json()
     assert "answer" not in json.dumps(view["questions"])
     answers = json.loads((ACADEMY_DIR / "quizzes" / "core-ideas.json").read_text())["questions"]
     perfect = {q["key"]: q["answer"] for q in answers}
     h = csrf_headers(client)
     first = client.post("/api/academy/quizzes/core-ideas", json={"answers": perfect}, headers=h).json()
-    assert first["score"] == 100 and own_xp(first["reward"]) == 50
+    assert first["score"] == 100 and first["reward"]["xp"] == 50
     second = client.post("/api/academy/quizzes/core-ideas", json={"answers": perfect}, headers=h).json()
-    assert own_xp(second["reward"]) == 0
+    assert second["reward"]["xp"] == 0
 
 
 def test_xss_preview_is_isolated(client):
-    onboarded(client)
+    signed_up(client)
     for slug in ["intro-to-cybersecurity", "cia-triad", "threats-and-vulnerabilities",
                  "authentication-vs-authorization", "password-security", "encryption-fundamentals",
                  "sql-injection"]:
@@ -213,7 +207,7 @@ def test_xss_preview_is_isolated(client):
 
 
 def test_academy_pages_render(client):
-    onboarded(client)
+    signed_up(client)
     assert client.get("/academy").status_code == 200
     assert client.get("/academy/course/security-foundations").status_code == 200
     assert client.get("/academy/lesson/intro-to-cybersecurity").status_code == 200

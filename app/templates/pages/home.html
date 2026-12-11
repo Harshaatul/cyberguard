@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Command Center{% endblock %}
-{% block styles %}<link rel="stylesheet" href="/static/css/pages/home.css">
-<link rel="stylesheet" href="/static/css/pages/missions.css">{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/pages/home.css">{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -19,27 +18,21 @@
     <div class="skeleton skeleton--block"></div>
   </section>
 
-  <section class="card reward-card span-4" id="next-reward" aria-label="Next reward" aria-busy="true">
-    <div class="skeleton skeleton--block"></div>
+  <section class="card span-4" id="leaderboard" aria-label="Leaderboard preview">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="trophy"></i>Leaderboard</h2>
+      <span class="tag tag--muted">All time</span>
+    </div>
+    <div class="leaderboard-body"><div class="skeleton skeleton--block"></div></div>
   </section>
 
   <!-- Training Academy: live progress per path, filled by dashboard.js -->
-  <section class="card span-8" id="academy-card" aria-label="Training Academy">
+  <section class="card span-12" id="academy-card" aria-label="Training Academy">
     <div class="card-header">
       <h2 class="card-title"><i data-lucide="graduation-cap"></i>Training Academy</h2>
       <a class="tag tag--cyan" href="/academy">Open the Academy</a>
     </div>
     <div class="academy-body"><div class="skeleton skeleton--block"></div></div>
-  </section>
-
-  <!-- Daily missions: today's three, filled by dashboard.js from GET /api/missions/daily -->
-  <section class="card span-4" id="daily-card" aria-label="Daily missions">
-    <div class="card-header">
-      <h2 class="card-title"><i data-lucide="calendar-check"></i>Daily missions</h2>
-      <span class="tag tag--muted" id="daily-resets"></span>
-    </div>
-    <div class="daily-body"><div class="skeleton skeleton--block"></div></div>
-    <div class="card-foot"><a href="/missions">Open the Mission Center</a></div>
   </section>
 
   <section class="card span-8" aria-label="Weekly XP">
@@ -51,28 +44,12 @@
     <table class="visually-hidden" id="weekly-table"><caption>XP earned per day</caption><thead><tr><th>Day</th><th>XP</th></tr></thead><tbody></tbody></table>
   </section>
 
-  <section class="card span-4" id="leaderboard" aria-label="Leaderboard preview">
-    <div class="card-header">
-      <h2 class="card-title"><i data-lucide="trophy"></i>Leaderboard</h2>
-      <span class="tag tag--muted">All time</span>
-    </div>
-    <div class="leaderboard-body"><div class="skeleton skeleton--block"></div></div>
-  </section>
-
-  <section class="card span-4 span-md-6" id="activity" aria-label="Recent activity">
+  <section class="card span-4" id="activity" aria-label="Recent activity">
     <div class="card-header"><h2 class="card-title"><i data-lucide="history"></i>Recent activity</h2></div>
     <div class="activity-body"><div class="skeleton skeleton--block"></div></div>
   </section>
 
-  <section class="card span-4 span-md-6" id="achievements" aria-label="Achievement progress">
-    <div class="card-header">
-      <h2 class="card-title"><i data-lucide="award"></i>Achievements</h2>
-      <span class="mono muted" id="badge-count"></span>
-    </div>
-    <div class="achievements-body"><div class="skeleton skeleton--block"></div></div>
-  </section>
-
-  <section class="card span-4" aria-label="Threat analytics">
+  <section class="card span-12" aria-label="Threat analytics">
     <div class="card-header"><h2 class="card-title"><i data-lucide="shield-alert"></i>Threat analytics</h2></div>
     <div class="locked-panel">
       <i data-lucide="radar"></i>

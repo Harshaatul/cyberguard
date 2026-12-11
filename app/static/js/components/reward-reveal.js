@@ -28,7 +28,7 @@ export function announceProgress() {
 
 export function showReward(reward) {
   return new Promise((resolve) => {
-    if (!reward || (reward.xp === 0 && reward.coins === 0 && reward.badges.length === 0)) {
+    if (!reward || (reward.xp === 0 && reward.coins === 0)) {
       resolve();
       return;
     }
@@ -46,11 +46,6 @@ export function showReward(reward) {
         el("div", { class: "reward-total reward-total--xp" }, [xpValue, el("span", { class: "hud-label" }, "XP")]),
         el("div", { class: "reward-total reward-total--coins" }, [coinValue, el("span", { class: "hud-label" }, "Coins")]),
       ]),
-      reward.badges.length ? el("div", { class: "reward-badges" }, reward.badges.map((badge) =>
-        el("div", { class: "reward-badge" }, [
-          el("div", { class: `badge-hex badge-hex--${badge.rarity}` }, icon(badge.icon)),
-          el("div", {}, [el("strong", {}, `Badge: ${badge.name}`), el("span", {}, badge.description)]),
-        ]))) : null,
       reward.leveled_up ? el("p", { class: "reward-levelup" },
         `Level ${reward.level} reached. You are now a ${reward.rank_title}.`) : null,
       button,

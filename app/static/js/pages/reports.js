@@ -134,7 +134,7 @@ async function openReport(id) {
       el("h3", {}, "Top sources"),
       table(["Source", "Flagged requests", "Attack"], c.top_sources.map((s) => [s.ip, s.requests, s.type])),
       el("h3", {}, "Training activity"),
-      table(["Lessons", "Missions", "Quizzes passed", "XP"], [[c.training.lessons_completed, c.training.missions_completed, c.training.quizzes_passed, c.training.xp_earned]]),
+      table(["Lessons", "Quizzes passed", "XP"], [[c.training.lessons_completed, c.training.quizzes_passed, c.training.xp_earned]]),
       el("ul", { class: "intel-facts" }, c.notes.map((n) => el("li", {}, n))),
     ]);
     refreshIcons();
@@ -146,7 +146,7 @@ async function openReport(id) {
 
 async function load() {
   mount(root, [
-    el("div", { class: "missions-hero" }, [el("div", {}, [el("span", { class: "eyebrow" }, "Operate"), el("h1", {}, "Reports"),
+    el("div", { class: "page-hero" }, [el("div", {}, [el("span", { class: "eyebrow" }, "Operate"), el("h1", {}, "Reports"),
       el("p", { class: "muted" }, "Security reports from the Attack Lab: simulations, how well the AI detected them, alerts and responses, top sources and training activity. Download as PDF, HTML or CSV.")])]),
     el("div", { class: "report-forms" }, [generateForm(), scheduleForm()]),
     previewBox,
